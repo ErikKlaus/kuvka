@@ -40,7 +40,6 @@ Aturan 4 juga berlaku untuk aset. Claude tidak pernah mengunduh gambar, fon, ata
 | Butir | Isi |
 |---|---|
 | Nama | Kuvka |
-| Slogan | Play together, makin kompak. |
 | Jenis | Gim kuis multipemain daring berupa aplikasi ponsel |
 | Pemain | 2 sampai 4 orang per room |
 | Bahasa antarmuka | Indonesia santai dengan istilah gim berbahasa Inggris |

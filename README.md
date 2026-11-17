@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/hero.svg" alt="Kuvka: play together, makin kompak" width="100%"/>
+<img src="docs/hero.svg" alt="Kuvka" width="100%"/>
 
 <br/>
 
