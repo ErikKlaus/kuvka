@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280" role="img" aria-labelledby="t d">
+  <title id="t">Eight Kuvka game modes</title>
+  <desc id="d">Eight shape buddies bounce in turn: Speed Battle, Survival, Tag Team, Know Your Partner, Heart to Heart, This or That, Doodle Date and Arcade Rush.</desc>
+  <style>
+    text { font-family: "Trebuchet MS", "Arial Rounded MT Bold", Verdana, sans-serif; }
+    .b { animation: bounce 2.4s ease-in-out infinite; }
+    .shadow { transform-box: fill-box; transform-origin: center; animation: shadow 2.4s ease-in-out infinite; }
+    .eye { transform-box: fill-box; transform-origin: center; animation: blink 4s infinite; }
+    @keyframes bounce { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-22px); } 55% { transform: translateY(0); } 65% { transform: translateY(-5px); } 75% { transform: translateY(0); } }
+    @keyframes shadow { 0%,100% { transform: scale(1); opacity: 0.35; } 40% { transform: scale(0.7); opacity: 0.2; } 55% { transform: scale(1); opacity: 0.35; } }
+    @keyframes blink { 0%,92%,100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <rect width="1200" height="280" rx="36" fill="#FFF7FA"/>
+  <rect x="3" y="3" width="1194" height="274" rx="33" fill="none" stroke="#FFD6E5" stroke-width="3"/>
+
+  <g transform="translate(75,0)">
+    <ellipse class="shadow" cx="0" cy="196" rx="34" ry="7" fill="#4A1D35" opacity="0.35"/>
+    <g transform="translate(0,130)"><g class="b" style="animation-delay:0s">
+      <circle r="38" fill="#FFE08A"/>
+      <g class="eye"><circle cx="-12" cy="-4" r="4.5" fill="#4A1D35"/><circle cx="12" cy="-4" r="4.5" fill="#4A1D35"/></g>
+      <path d="M-8 8 Q0 17 8 8" fill="none" stroke="#4A1D35" stroke-width="3" stroke-linecap="round"/>
+    </g></g>
+    <text y="232" font-size="15" font-weight="800" fill="#4A1D35" text-anchor="middle">Speed Battle</text>
+    <text y="252" font-size="12" font-weight="600" fill="#7A4A63" text-anchor="middle">2-4 players</text>
+  </g>
+
+  <g transform="translate(225,0)">
+    <ellipse class="shadow" cx="0" cy="196" rx="34" ry="7" fill="#4A1D35" opacity="0.35"/>
+    <g transform="translate(0,130)"><g class="b" style="animation-delay:0.3s">
+      <rect x="-34" y="-34" width="68" height="68" rx="20" fill="#A8E6CF"/>
+      <g class="eye"><circle cx="-12" cy="-4" r="4.5" fill="#4A1D35"/><circle cx="12" cy="-4" r="4.5" fill="#4A1D35"/></g>
+      <path d="M-8 8 Q0 17 8 8" fill="none" stroke="#4A1D35" stroke-width="3" stroke-linecap="round"/>
+    </g></g>
+    <text y="232" font-size="15" font-weight="800" fill="#4A1D35" text-anchor="middle">Survival</text>
+    <text y="252" font-size="12" font-weight="600" fill="#7A4A63" text-anchor="middle">2-4 players</text>
+  </g>
+
+  <g transform="translate(375,0)">
+    <ellipse class="shadow" cx="0" cy="196" rx="34" ry="7" fill="#4A1D35" opacity="0.35"/>
+    <g transform="translate(0,130)"><g class="b" style="animation-delay:0.6s">
+      <rect x="-26" y="-40" width="52" height="80" rx="26" fill="#B9C2FF"/>
+      <g class="eye"><circle cx="-9" cy="-6" r="4.5" fill="#4A1D35"/><circle cx="9" cy="-6" r="4.5" fill="#4A1D35"/></g>
+      <path d="M-7 8 Q0 16 7 8" fill="none" stroke="#4A1D35" stroke-width="3" stroke-linecap="round"/>
+    </g></g>
+    <text y="232" font-size="15" font-weight="800" fill="#4A1D35" text-anchor="middle">Tag Team</text>
+    <text y="252" font-size="12" font-weight="600" fill="#7A4A63" text-anchor="middle">4 players</text>
+  </g>
+
+  <g transform="translate(525,0)">
+    <ellipse class="shadow" cx="0" cy="196" rx="34" ry="7" fill="#4A1D35" opacity="0.35"/>
+    <g transform="translate(0,130)"><g class="b" style="animation-delay:0.9s">
+      <g fill="#E9DDFB"><circle cx="0" cy="-22" r="19"/><circle cx="0" cy="22" r="19"/><circle cx="-22" cy="0" r="19"/><circle cx="22" cy="0" r="19"/><circle r="22"/></g>
+      <g class="eye"><circle cx="-10" cy="-4" r="4.5" fill="#4A1D35"/><circle cx="10" cy="-4" r="4.5" fill="#4A1D35"/></g>
+      <path d="M-7 8 Q0 16 7 8" fill="none" stroke="#4A1D35" stroke-width="3" stroke-linecap="round"/>
+    </g></g>
+    <text y="232" font-size="15" font-weight="800" fill="#4A1D35" text-anchor="middle">Know Your Partner</text>
+    <text y="252" font-size="12" font-weight="600" fill="#7A4A63" text-anchor="middle">2 or 4 players</text>
+  </g>
+
+  <g transform="translate(675,0)">
+    <ellipse class="shadow" cx="0" cy="196" rx="34" ry="7" fill="#4A1D35" opacity="0.35"/>
+    <g transform="translate(0,130)"><g class="b" style="animation-delay:1.2s">
+      <path d="M0 36 C-52 0 -34 -40 0 -16 C34 -40 52 0 0 36Z" fill="#FF9EC0" stroke="#FF9EC0" stroke-width="8" stroke-linejoin="round"/>
+      <g class="eye"><circle cx="-11" cy="-4" r="4.5" fill="#4A1D35"/><circle cx="11" cy="-4" r="4.5" fill="#4A1D35"/></g>
+      <path d="M-7 9 Q0 17 7 9" fill="none" stroke="#4A1D35" stroke-width="3" stroke-linecap="round"/>
+    </g></g>
+    <text y="232" font-size="15" font-weight="800" fill="#4A1D35" text-anchor="middle">Heart to Heart</text>
+    <text y="252" font-size="12" font-weight="600" fill="#7A4A63" text-anchor="middle">2 or 4 players</text>
+  </g>
+
+  <g transform="translate(825,0)">
+    <ellipse class="shadow" cx="0" cy="196" rx="34" ry="7" fill="#4A1D35" opacity="0.35"/>
+    <g transform="translate(0,130)"><g class="b" style="animation-delay:1.5s">
+      <polygon points="0,-34 34,0 0,34 -34,0" fill="#FFB8D2" stroke="#FFB8D2" stroke-width="10" stroke-linejoin="round"/>
+      <g class="eye"><circle cx="-10" cy="-4" r="4.5" fill="#4A1D35"/><circle cx="10" cy="-4" r="4.5" fill="#4A1D35"/></g>
+      <path d="M-7 8 Q0 16 7 8" fill="none" stroke="#4A1D35" stroke-width="3" stroke-linecap="round"/>
+    </g></g>
+    <text y="232" font-size="15" font-weight="800" fill="#4A1D35" text-anchor="middle">This or That</text>
+    <text y="252" font-size="12" font-weight="600" fill="#7A4A63" text-anchor="middle">2 or 4 players</text>
+  </g>
+
+  <g transform="translate(975,0)">
+    <ellipse class="shadow" cx="0" cy="196" rx="34" ry="7" fill="#4A1D35" opacity="0.35"/>
+    <g transform="translate(0,130)"><g class="b" style="animation-delay:1.8s">
+      <rect x="-30" y="-30" width="60" height="60" rx="14" fill="#FFE08A" transform="rotate(12)"/>
+      <g class="eye"><circle cx="-12" cy="-4" r="4.5" fill="#4A1D35"/><circle cx="12" cy="-4" r="4.5" fill="#4A1D35"/></g>
+      <path d="M-8 8 Q0 17 8 8" fill="none" stroke="#4A1D35" stroke-width="3" stroke-linecap="round"/>
+    </g></g>
+    <text y="232" font-size="15" font-weight="800" fill="#4A1D35" text-anchor="middle">Doodle Date</text>
+    <text y="252" font-size="12" font-weight="600" fill="#7A4A63" text-anchor="middle">2 or 4 players</text>
+  </g>
+
+  <g transform="translate(1125,0)">
+    <ellipse class="shadow" cx="0" cy="196" rx="34" ry="7" fill="#4A1D35" opacity="0.35"/>
+    <g transform="translate(0,130)"><g class="b" style="animation-delay:2.1s">
+      <polygon points="0,-34 36,26 -36,26" fill="#B9C2FF" stroke="#B9C2FF" stroke-width="12" stroke-linejoin="round"/>
+      <g class="eye"><circle cx="-10" cy="2" r="4.5" fill="#4A1D35"/><circle cx="10" cy="2" r="4.5" fill="#4A1D35"/></g>
+      <path d="M-7 14 Q0 22 7 14" fill="none" stroke="#4A1D35" stroke-width="3" stroke-linecap="round"/>
+    </g></g>
+    <text y="232" font-size="15" font-weight="800" fill="#4A1D35" text-anchor="middle">Arcade Rush</text>
+    <text y="252" font-size="12" font-weight="600" fill="#7A4A63" text-anchor="middle">2-4 players</text>
+  </g>
+</svg>
