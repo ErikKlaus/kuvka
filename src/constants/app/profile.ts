@@ -29,9 +29,7 @@ export type ProfileSummaryStat = (typeof PROFILE_SUMMARY_STATS)[number];
 // Batas isi layar profil dan riwayat.
 export const PROFILE_LIMITS = {
   favoriteModes: 3,
-  homeHistoryItems: 5,
   maxDrawingsPerPlayer: 100,
-  galleryPairsPerPage: 12,
 } as const;
 
 // Kata yang harus diketik untuk menghapus akun.

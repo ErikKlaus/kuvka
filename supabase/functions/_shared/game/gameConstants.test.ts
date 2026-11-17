@@ -7,6 +7,7 @@ import { ROOM_CODE_ALPHABET, canTransition } from './roomStatus.ts';
 import { isValidRoomCode, parseInviteLink } from './validation.ts';
 import { rankSurvival } from './survival.ts';
 import { copyKeyFor } from './errorCodes.ts';
+import { HISTORY_PAGE_SIZE, MAX_PAGE_LIMIT, clampPageLimit } from './limits.ts';
 
 assert.strictEqual(GAME_MODES.length, 8);
 assert.strictEqual(MODE_RULES.TAG_TEAM.minPlayers, 4);
@@ -43,3 +44,8 @@ const ranked = rankSurvival([
 ]);
 assert.strictEqual(ranked[0].playerId, 'b');
 assert.strictEqual(copyKeyFor('NOPE'), 'SERVER_ERROR');
+
+assert.strictEqual(clampPageLimit(500), MAX_PAGE_LIMIT);
+assert.strictEqual(clampPageLimit(0), 1);
+assert.strictEqual(clampPageLimit(Number.NaN), HISTORY_PAGE_SIZE);
+assert.strictEqual(clampPageLimit(12.9), 12);

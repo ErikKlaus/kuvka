@@ -28,6 +28,18 @@ export const HOLD_MAX_MS = 30000;
 // Jumlah pertandingan terakhir di beranda.
 export const HOME_HISTORY_LIMIT = 5;
 
+// Batas baris per panggilan halaman, ditegakkan RPC daftar berhalaman.
+export const MAX_PAGE_LIMIT = 50;
+
+// Ukuran halaman riwayat main.
+export const HISTORY_PAGE_SIZE = 20;
+
+// Memotong p_limit ke rentang sah 1 sampai MAX_PAGE_LIMIT. O(1).
+export function clampPageLimit(requested: number): number {
+  if (!Number.isFinite(requested)) return HISTORY_PAGE_SIZE;
+  return Math.min(Math.max(Math.trunc(requested), 1), MAX_PAGE_LIMIT);
+}
+
 // Memeriksa apakah pemain terhubung dari last_seen_at. O(1).
 export function isConnected(lastSeenMs: number, nowMs: number): boolean {
   return nowMs - lastSeenMs < CONNECTED_THRESHOLD_MS;

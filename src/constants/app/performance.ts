@@ -43,6 +43,12 @@ export const FLATLIST_CONFIG = {
   windowSize: 5,
 } as const;
 
+// Anggaran tambahan: baris per panggilan halaman dan koneksi WebSocket per klien.
+export const TRANSPORT_BUDGET = {
+  maxRowsPerPageCall: 50,
+  websocketConnectionsPerClient: 1,
+} as const;
+
 // Ritme pengiriman skor arcade dan pembaruan HUD.
 export const ARCADE_SUBMIT = {
   periodicSubmitMs: 10000,

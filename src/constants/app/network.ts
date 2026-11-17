@@ -1,3 +1,12 @@
+// Transport kejadian langsung: WebSocket (WSS) lewat Supabase Realtime, tanpa polling.
+export const REALTIME_TRANSPORT = 'websocket' as const;
+
+// Jumlah koneksi WebSocket per klien, dibagi semua channel.
+export const MAX_WEBSOCKET_CONNECTIONS = 1;
+
+// Transport lain yang dilarang untuk menunggu kejadian.
+export const FORBIDDEN_REALTIME_TRANSPORTS = ['polling', 'long-polling', 'sse', 'raw-websocket'] as const;
+
 // Interval heartbeat ke server dalam milidetik.
 export const HEARTBEAT_INTERVAL_MS = 10000;
 

@@ -242,7 +242,7 @@ Every number, token, string and rule lives in one typed place. Components import
 | `src/constants/motion/` | Durations, easings, springs, 56 component presets, screen transitions, Lite Mode and reduced-motion rules |
 | `src/constants/motion/choreography/` | Mascot poses, shape buddies, confetti, hearts, hero blobs, countdown, results, Heart Catch, Doodle, per-screen entrances |
 | `src/constants/app/` | Routes, env names, storage keys, assets, performance budget, network, accessibility, haptics, releases, open questions |
-| `src/constants/screens/` | Catalog of the 50 canvas screens, user flows, 90 requirements, release plan |
+| `src/constants/screens/` | Catalog of the 50 canvas screens, user flows, 95 requirements, release plan |
 | `src/copy/` | All UI text: `COPY` merges `copyFlow.ts` and `copyStates.ts` |
 | `supabase/functions/_shared/game/` | Pure `@game` rules: modes, settings, scoring, bots, Heart Catch, doodle limits, error codes, realtime events |
 

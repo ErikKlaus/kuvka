@@ -12,8 +12,8 @@ import { SCREEN_TRANSITIONS, USER_FLOWS, nextScreens } from './userFlows';
 
 const TEMPLATE_PATH = 'D:/Users/Erik/git/kuvka-design/template.html';
 const EXPECTED_SCREEN_COUNT = 50;
-const EXPECTED_REQUIREMENT_COUNT = 90;
-const EXPECTED_FR_COUNT = 67;
+const EXPECTED_REQUIREMENT_COUNT = 95;
+const EXPECTED_FR_COUNT = 69;
 
 const templateTitles = [...readFileSync(TEMPLATE_PATH, 'utf8').matchAll(/<h2>([^<]*)<\/h2>/g)].map(
   (match) => (match[1] ?? '').replace('&amp;', '&'),
