@@ -131,7 +131,8 @@ The look is soft, round and warm. Soft pink leads, plum text keeps it readable.
 | Navigation | Expo Router |
 | State | Zustand for room and session, React Context for theme and settings |
 | Backend | Supabase: Postgres, Auth, Realtime, Edge Functions |
-| Realtime | One private channel per room, events sent from inside the database transaction |
+| Realtime | WebSocket (WSS) through Supabase Realtime, one private channel per room, one connection per client, no polling. Events are sent from inside the database transaction |
+| Lists | Always paged from the backend with a cursor, never loaded all at once. History is 20 rows per page and Gallery is 12 pairs, with a 50-row cap per call |
 | Game rules | Pure `@game` module shared by the app and the `game-engine` Edge Function |
 | Canvas | `@shopify/react-native-skia` for Doodle Date, Arcade Rush and Gallery |
 | Animation | `react-native-reanimated`, UI thread only |
@@ -230,6 +231,22 @@ kuvka/
 ```
 
 Planned folders from `CLAUDE.md`: `supabase/migrations`, `supabase/functions`, `supabase/seed`.
+
+## Constants
+
+Every number, token, string and rule lives in one typed place. Components import them and never hard-code values.
+
+| Folder | Holds |
+|---|---|
+| `src/constants/design/` | Spacing, radius, typography, shadows, component sizes and states, mode visuals, mascot spec, layout |
+| `src/constants/motion/` | Durations, easings, springs, 56 component presets, screen transitions, Lite Mode and reduced-motion rules |
+| `src/constants/motion/choreography/` | Mascot poses, shape buddies, confetti, hearts, hero blobs, countdown, results, Heart Catch, Doodle, per-screen entrances |
+| `src/constants/app/` | Routes, env names, storage keys, assets, performance budget, network, accessibility, haptics, releases, open questions |
+| `src/constants/screens/` | Catalog of the 50 canvas screens, user flows, 90 requirements, release plan |
+| `src/copy/` | All UI text: `COPY` merges `copyFlow.ts` and `copyStates.ts` |
+| `supabase/functions/_shared/game/` | Pure `@game` rules: modes, settings, scoring, bots, Heart Catch, doodle limits, error codes, realtime events |
+
+Motion presets are plain data with no Reanimated import, so unit tests run without a device.
 
 ## Docs
 

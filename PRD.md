@@ -3,7 +3,7 @@
 | Butir | Isi |
 |---|---|
 | Produk | Kuvka, gim kuis multipemain untuk pasangan dan teman |
-| Versi dokumen | 1.0 |
+| Versi dokumen | 1.1 |
 | Tanggal | 17 November 2026 |
 | Pemilik produk | Rik |
 | Status | Eksperimen pribadi, belum dirilis ke toko aplikasi |
@@ -64,6 +64,8 @@ Pembeda Kuvka:
 | G4 | Lancar pada perangkat acuan | Memenuhi anggaran `CLAUDE.md` bagian 19.2 |
 | G5 | Aman dan privat | Tidak ada data pemain yang terbaca oleh orang di luar room-nya |
 | G6 | Biaya operasi nol | Seluruh layanan berada pada paket gratis |
+| G7 | Stack tetap dan realtime lewat WebSocket | Aplikasi hanya memakai React Native, Supabase, dan Cloudflare R2, dengan semua kejadian langsung lewat WebSocket (bagian 12.1) |
+| G8 | Daftar data ringan | Setiap daftar yang dapat tumbuh diambil per halaman dari backend (bagian 12.2) |
 
 ### 3.2 Non-sasaran
 
@@ -72,6 +74,7 @@ Hal berikut sengaja tidak dibangun. Claude tidak menambahkannya tanpa permintaan
 - Room publik, pencarian lawan acak, daftar teman, dan obrolan teks atau suara.
 - Papan peringkat global, mata uang dalam gim, pembelian, dan iklan.
 - Notifikasi dorong.
+- Backend atau penyimpanan gambar selain Supabase dan Cloudflare R2, kerangka UI selain React Native, serta transport realtime selain WebSocket Supabase Realtime (termasuk polling).
 - Efek suara, musik, dan video.
 - Versi web dan PWA.
 - Gim arcade selain Heart Catch.
@@ -249,6 +252,7 @@ Berlaku untuk semua mode kuis.
 | FR-GAL-03 | Simpan ke ponsel | P2 | Jika pemain menekan "Simpan Gambar" dan memberi izin, maka gambar tersimpan di galeri ponsel | W9 | 19.7 |
 | FR-GAL-04 | Hapus gambar | P2 | Jika pemain mengonfirmasi hapus, maka gambarnya hilang permanen dan gambar pasangannya tetap ada | N10 | 4.14 |
 | FR-GAL-05 | Gallery kosong | P2 | Jika belum ada gambar, maka layar kosong tampil dengan ajakan bermain | N9 | 10.8 |
+| FR-GAL-06 | Gallery berhalaman | P2 | Jika pemain membuka Gallery, maka hanya 12 pasang gambar pertama diminta ke backend. Jika pemain menggulir mendekati ujung, maka 12 pasang berikutnya diminta dengan kursor. Jika data habis, maka tidak ada permintaan baru. Jika satu halaman gagal, maka baris galat dengan "Coba Lagi" tampil dan halaman yang sudah ada tetap terlihat | 06 | 9.9 |
 
 ### 8.9 Profil, Riwayat, dan Pengaturan
 
@@ -257,6 +261,7 @@ Berlaku untuk semua mode kuis.
 | FR-PROF-01 | Profil | P1 | Jika pemain membuka Profil, maka nama, avatar, Match, Win, Kekompakan, pasangan tersering, dan tiga mode favorit tampil | P1 | 10.7 |
 | FR-PROF-02 | Edit profil | P1 | Jika nama kosong atau lebih dari 20 karakter, maka "Simpan" nonaktif dan pesan galat tampil | P2 | 10.7 |
 | FR-PROF-03 | Riwayat main | P1 | Jika pemain membuka riwayat, maka pertandingan selesai tampil dari yang terbaru dan dapat disaring | W6 | Belum tercatat (bagian 15) |
+| FR-PROF-07 | Riwayat berhalaman | P1 | Jika pemain membuka riwayat, maka hanya 20 baris pertama diminta ke backend. Jika pemain menggulir mendekati ujung, maka 20 baris berikutnya diminta dengan kursor. Jika data habis, maka tidak ada permintaan baru. Jika pemain memilih filter, maka server yang menyaring | W6 | 9.9 |
 | FR-PROF-04 | Pengaturan perangkat | P1 | Jika pemain mengubah Lite Mode, maskot bergerak, getar, atau konfirmasi Clear, maka pilihan itu bertahan setelah aplikasi ditutup | P3 | 10.7 |
 | FR-PROF-05 | Hapus semua gambar | P2 | Jika pemain mengonfirmasi, maka semua gambarnya terhapus permanen | P3, N10 | 10.7 |
 | FR-PROF-06 | Hapus akun | P1 | Jika pemain mengetik "HAPUS" dan mengonfirmasi, maka akun, profil, dan gambarnya terhapus, dan namanya pada riwayat pemain lain menjadi "Pemain" | W8 | 10.7 |
@@ -282,6 +287,8 @@ Berlaku untuk semua mode kuis.
 | NFR-RT-02 | Server sebagai sumber kebenaran | Ponsel hanya mengirim niat. Skor, waktu, dan perpindahan status diputuskan server |
 | NFR-RT-03 | Tahan terhadap event yang hilang | Aplikasi mengambil snapshot saat tersambung kembali, saat kembali ke latar depan, dan saat tenggat lewat 2 detik tanpa event |
 | NFR-RT-04 | Tanpa race condition | Setiap risiko pada tabel `CLAUDE.md` bagian 8 memiliki penanganannya |
+| NFR-RT-05 | WebSocket sebagai transport | Semua kejadian langsung (status room, ronde, skor, presence, skor arcade) berjalan lewat satu koneksi WebSocket Supabase Realtime. Tidak ada polling HTTP untuk menunggu kejadian. Saat koneksi putus, aplikasi menyambung ulang dengan jeda 1, 2, 4, lalu 8 detik dan mengambil snapshot |
+| NFR-PAGE-01 | Paginasi dari backend | Setiap daftar yang dapat tumbuh diambil per halaman lewat kursor dengan maksimal 50 baris per panggilan. Klien tidak memuat seluruh data di awal dan tidak memakai `offset` (`CLAUDE.md` 9.9) |
 
 ### 9.2 Performa, Keamanan, dan Mutu
 
@@ -296,6 +303,7 @@ Berlaku untuk semua mode kuis.
 | NFR-A11Y-01 | Aksesibilitas | Target sentuh minimal 48 dp, kontras WCAG 2.1 AA, status tidak hanya lewat warna, dan label untuk pembaca layar | 10.3, 10.5 |
 | NFR-A11Y-02 | Aksesibilitas | Tidak ada teks terpotong pada skala fon sistem 1,3 kali | 9.8, 10.9 |
 | NFR-COST-01 | Biaya | Semua layanan berjalan pada paket gratis | 12 |
+| NFR-STACK-01 | Stack | Aplikasi memakai React Native (Expo), Supabase, dan Cloudflare R2 saja. Tidak ada backend, penyimpanan gambar, atau transport realtime lain | 6 |
 | NFR-QUAL-01 | Mutu kode | Mengikuti standar kode, aturan komentar, penamaan, dan bahasa | 9 |
 | NFR-QUAL-02 | Pengujian | TDD dengan unit test untuk `@game`, service, store, hook, dan komponen | 11 |
 | NFR-COMPAT-01 | Kompatibilitas | Android 8 ke atas, orientasi tegak, lebar layar 320 sampai 430 dp | 9.8, 19.1 |
@@ -336,13 +344,39 @@ Rincian lengkap berada pada `CLAUDE.md` bagian 6 sampai 8.
 |---|---|
 | Aplikasi | React Native dengan Expo, TypeScript strict |
 | Backend | Supabase: Postgres, Auth, Realtime, Edge Functions |
-| Realtime | Satu channel privat per room, event dikirim dari dalam transaksi basis data |
+| Realtime | WebSocket (WSS) lewat Supabase Realtime. Satu channel privat per room, event dikirim dari dalam transaksi basis data |
+| Daftar data | Diambil per halaman dari backend dengan kursor, tidak dimuat sekaligus |
 | Logika gim | Modul murni `@game`, dipakai aplikasi dan Edge Function `game-engine` |
 | Gambar konten | Cloudflare R2 |
 | Gambar pemain | Data goresan di tabel `drawings` |
 | Kanvas | Skia untuk Doodle Date, Arcade Rush, dan Gallery |
 
 Tidak ada server yang selalu menyala. Pergantian ronde dipicu ponsel pemain dan diputuskan server lewat compare-and-set.
+
+### 12.1 Tech Stack Tetap
+
+Tiga pilar berikut ditetapkan dan tidak diganti selama tahap eksperimen. Mengganti salah satunya memerlukan keputusan pemilik produk dan pembaruan dokumen ini.
+
+| Pilar | Peran | Alasan |
+|---|---|---|
+| **React Native (Expo)** | Seluruh antarmuka Android dan iOS | Satu basis kode, jalan di ponsel kelas pemula |
+| **Supabase** | Satu-satunya backend: basis data, autentikasi, realtime, fungsi server | Paket gratis, tanpa server yang dirawat (G6) |
+| **Cloudflare R2** | Satu-satunya penyimpanan gambar konten | Tanpa biaya egress, paket gratis (G6) |
+
+Pembagian jalur komunikasi:
+
+- **WebSocket (WSS)** membawa semua kejadian langsung: status room, soal, hasil ronde, skor, presence, dan skor arcade. Aplikasi memakai satu koneksi untuk semua channel. Polling tidak dipakai.
+- **HTTPS** membawa aksi tunggal pemain (RPC dan Edge Function), snapshot room, dan pengambilan halaman data.
+
+### 12.2 Pengambilan Data Berhalaman
+
+Daftar yang dapat bertambah panjang selalu diambil per halaman dari backend.
+
+- Layar meminta halaman pertama saat dibuka dan halaman berikutnya hanya saat pemain menggulir mendekati ujung daftar.
+- Aplikasi tidak memuat seluruh data di awal lalu memotongnya di sisi klien.
+- Berlaku untuk riwayat main (W6, 20 baris per halaman) dan Gallery (06, 12 pasang gambar per halaman). Riwayat singkat di Beranda (02) berisi 5 baris dan tidak berhalaman.
+- Penyaringan riwayat dikerjakan server, bukan klien.
+- Aturan teknis rinci: `CLAUDE.md` bagian 9.9.
 
 ## 13. Ketergantungan dan Tugas Pemilik Produk
 
@@ -366,6 +400,8 @@ Claude tidak dapat mengerjakan butir berikut. Pekerjaan terkait menunggu sampai 
 | Risiko | Dampak | Mitigasi |
 |---|---|---|
 | Batas paket gratis Supabase terlampaui atau proyek dijeda | Gim tidak dapat dimainkan | Layar memuat yang sabar (N1), pemilik produk memantau dasbor |
+| Koneksi WebSocket sering putus pada jaringan lemah | Event ronde terlewat | Snapshot saat tersambung kembali, jeda sambung ulang 1, 2, 4, 8 detik, `round_no` pada setiap event (NFR-RT-03) |
+| Daftar riwayat atau Gallery tumbuh besar | Layar lambat, data terbuang | Paginasi berkursor dari backend, maksimal 50 baris per panggilan (NFR-PAGE-01) |
 | SQL, RLS, Edge Function, dan Realtime tidak tercakup uji otomatis | Cacat lolos ke penguji | Fungsi SQL dibuat tipis, perhitungan di `@game` yang teruji, advisor Supabase dijalankan setelah tiap migrasi |
 | Skor Arcade Rush berasal dari ponsel | Pemain dapat berbuat curang sampai batas atas | Batas skor per detik di server. Risiko diterima karena room privat |
 | Aset berhak cipta dari pencarian Google | Masalah hukum bila tersebar | Status `placeholder`, APK hanya untuk penguji, diganti sebelum rilis publik |
@@ -442,3 +478,6 @@ dan migrasi berisi constraint unik beserta fungsi submit_answer.
 | Lite Mode | Tampilan tanpa animasi untuk perangkat lemah |
 | Negative case | Keadaan gagal, kosong, atau terputus yang memiliki tampilannya sendiri |
 | `@game` | Modul aturan gim murni yang dipakai aplikasi dan server |
+| WebSocket (WSS) | Koneksi dua arah yang tetap terbuka. Dipakai Supabase Realtime untuk mengirim kejadian langsung tanpa polling |
+| Kursor | Penanda posisi (`created_at` dan `id` baris terakhir) yang dikirim ke backend untuk meminta halaman berikutnya |
+| Paginasi | Pengambilan daftar sebagian demi sebagian dari backend, bukan sekaligus |

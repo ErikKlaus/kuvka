@@ -46,6 +46,9 @@ Aturan 4 juga berlaku untuk aset. Claude tidak pernah mengunduh gambar, fon, ata
 | Platform utama | Android dan iOS lewat React Native. Android menjadi sasaran pertama |
 | Karakter visual | Lembut, hangat, ramah perempuan, dominan soft pink |
 | Biaya operasi | Rp0 (lihat bagian 12) |
+| Stack tetap | React Native (Expo) untuk aplikasi, Supabase untuk backend, Cloudflare R2 untuk gambar konten (bagian 6) |
+| Transport realtime | WebSocket (WSS) lewat Supabase Realtime (bagian 7.7) |
+| Pengambilan daftar | Selalu per halaman dari backend, tidak memuat semua data di awal (bagian 9.9) |
 
 Kuvka mempertemukan pasangan dan teman dalam kuis singkat. Satu pertandingan berlangsung 3 sampai 5 menit.
 
@@ -320,7 +323,7 @@ Layar Gallery:
 
 - Menampilkan gambar pemain berdampingan dengan gambar pasangannya pada ronde yang sama, beserta tema, tanggal, dan reaksi.
 - Hanya peserta room terkait yang dapat melihat sebuah gambar.
-- Layar memuat 12 pasang gambar per muatan dengan satu RPC `list_gallery`.
+- Layar memuat 12 pasang gambar per halaman dengan satu RPC `list_gallery` berkursor. Halaman berikutnya diminta ke backend saat pemain menggulir mendekati ujung daftar (bagian 9.9). Seluruh Gallery tidak dimuat di awal.
 - Daftar memakai `FlatList`, sehingga kanvas kecil hanya digambar saat terlihat.
 - Tombol "Simpan Gambar" menyimpan gambar sebagai PNG ke galeri ponsel (bagian 19.7).
 - Pemain dapat menghapus gambarnya sendiri. Penghapusan bersifat permanen.
@@ -496,7 +499,7 @@ Nada tulisan hangat dan mendukung. Hindari ejekan atas jawaban salah, kata kasar
 | Navigasi | React Navigation (native stack) | Transisi layar bawaan platform |
 | State | Zustand untuk state room dan sesi, React Context untuk tema dan pengaturan | Ringan dan tanpa boilerplate |
 | Backend | Supabase: Postgres, Auth, Realtime, Edge Functions | Satu layanan tanpa server yang harus dirawat |
-| Realtime | Supabase Realtime: Broadcast dan Presence pada channel privat | Semua pemain menerima kejadian ronde secara serentak |
+| Realtime | Supabase Realtime lewat WebSocket (WSS): Broadcast dan Presence pada channel privat | Semua pemain menerima kejadian ronde secara serentak, tanpa polling |
 | Logika server | Fungsi Postgres (RPC) dan satu Edge Function `game-engine` | Aturan gim tidak dapat diubah dari ponsel pemain |
 | Autentikasi | Supabase Auth dengan Google (ID token native) | Login satu ketukan |
 | Berkas gambar | Cloudflare R2 (bucket publik) | Penyimpanan gambar tanpa biaya egress |
@@ -510,7 +513,20 @@ Nada tulisan hangat dan mendukung. Hindari ejekan atas jawaban salah, kata kasar
 | Pengolah aset | `sharp` (dependensi pengembangan) | Mengubah ukuran dan format gambar lokal |
 | Build | EAS Build paket gratis atau build lokal | Tanpa biaya |
 
-Jangan menambah dependensi di luar tabel ini tanpa persetujuan. Yang sengaja tidak dipakai: Django, Redis, pustaka UI siap pakai (React Native Paper, NativeBase), Redux, Recoil, Jotai, React Query, `axios`, NativeWind, Detox, Appium, WebView, dan layanan pencatat galat jarak jauh.
+Tiga pilar berikut tetap. Tidak ada yang diganti, ditambah pesaingnya, atau dilewati tanpa persetujuan pemilik produk.
+
+| Pilar | Peran | Yang dilarang |
+|---|---|---|
+| React Native dengan Expo | Seluruh antarmuka aplikasi Android dan iOS | WebView, versi web, dan kerangka UI lain |
+| Supabase | Satu-satunya backend: Postgres, Auth, Realtime, Edge Functions | Server buatan sendiri, Django, Firebase, dan layanan backend lain |
+| Cloudflare R2 | Satu-satunya penyimpanan gambar konten: bendera, gambar soal, ilustrasi | Penyimpanan gambar lain. Gambar pemain tidak masuk R2 (bagian 4.14) |
+
+Komunikasi antara aplikasi dan backend dibagi dua jalur:
+
+- **WebSocket (WSS)** untuk semua kejadian langsung: status room, ronde, skor, presence, dan skor arcade. Jalurnya satu koneksi milik klien Supabase Realtime (bagian 7.7).
+- **HTTPS** untuk aksi tunggal pemain lewat RPC dan Edge Function, serta untuk mengambil snapshot dan halaman data (bagian 9.9). HTTPS tidak dipakai untuk menunggu kejadian.
+
+Jangan menambah dependensi di luar tabel ini tanpa persetujuan. Yang sengaja tidak dipakai: Django, Redis, pustaka UI siap pakai (React Native Paper, NativeBase), Redux, Recoil, Jotai, React Query, `axios`, NativeWind, Detox, Appium, WebView, pustaka WebSocket atau Socket.IO terpisah, polling HTTP, dan layanan pencatat galat jarak jauh.
 
 Konsekuensi pilihan ini:
 
@@ -605,7 +621,7 @@ Kolom `kind` membedakan jawaban tentang diri sendiri dan tebakan atas jawaban pa
 
 Seorang pemain dianggap terhubung bila `last_seen_at` berumur kurang dari 25 detik.
 
-Riwayat pertandingan dibaca dari `rooms` berstatus `FINISHED`. Statistik pemain dihitung dari `room_players` yang memiliki `user_id` melalui agregasi. Jangan membuat tabel riwayat, statistik, atau pengaturan terpisah.
+Riwayat pertandingan dibaca dari `rooms` berstatus `FINISHED`, per halaman lewat RPC `list_history` (bagian 9.9). Statistik pemain dihitung dari `room_players` yang memiliki `user_id` melalui agregasi. Jangan membuat tabel riwayat, statistik, atau pengaturan terpisah.
 
 ### 7.5 Aturan Supabase
 
@@ -644,6 +660,13 @@ Pengaktifan penyedia Google, client ID, dan skema tautan dikerjakan pemilik proy
 
 Satu room memakai satu channel privat bernama `room:{room_id}`. Hanya anggota room yang dapat berlangganan, dijaga oleh policy pada `realtime.messages`.
 
+Transport memakai WebSocket:
+
+- Semua kejadian langsung berjalan lewat WebSocket (WSS) milik Supabase Realtime. Polling, long polling, dan Server-Sent Events dilarang.
+- Aplikasi membuat satu klien Supabase dan satu koneksi WebSocket yang dipakai semua channel. Aplikasi tidak membuka WebSocket mentah dan tidak memakai pustaka WebSocket lain.
+- Klien tidak menunggu kejadian dengan memanggil RPC berulang. RPC dan Edge Function hanya dipanggil karena aksi pemain, tenggat, atau penyambungan ulang.
+- Saat WebSocket putus, aplikasi menyambung ulang dengan jeda 1, 2, 4, lalu 8 detik (bagian 19.5), lalu mengambil snapshot lewat `get_room_state`.
+
 | Asal | Event | Isi |
 |---|---|---|
 | Server | `room.state` | Snapshot lengkap room: pengaturan, pemain, tim, status |
@@ -678,7 +701,8 @@ Fungsi Postgres (RPC), semuanya ber-`security definer` dengan `search_path` koso
 | `submit_arcade_score` | Menyimpan skor arcade terakhir dengan upsert |
 | `heartbeat` | Memperbarui `last_seen_at` |
 | `get_room_state` | Mengembalikan snapshot room dalam satu panggilan |
-| `get_profile_summary`, `list_gallery`, `update_profile`, `delete_drawing` | Data profil dan galeri |
+| `get_profile_summary`, `update_profile`, `delete_drawing` | Data profil dan penghapusan gambar |
+| `list_gallery`, `list_history` | Daftar berhalaman dengan kursor: menerima `p_limit` dan `p_cursor`, mengembalikan `items` dan `next_cursor` (bagian 9.9) |
 | `apply_settings`, `apply_round_start`, `apply_round_result` | Hanya dapat dipanggil peran `service_role` dari Edge Function |
 
 Edge Function `game-engine` menerima empat aksi dari klien yang sudah login:
@@ -880,7 +904,7 @@ create function public.submit_answer(p_room_id uuid, p_round_no int, p_kind text
 - Batas atas per operasi realtime: O(p) dengan p jumlah pemain (maksimum 4).
 - Pemilihan soal mengambil daftar ID layak main, lalu mengambil contoh acak di `@game`: O(k) untuk k soal. `order by random()` dilarang.
 - Pencarian keanggotaan memakai `Set` atau `Map`. Perulangan bersarang atas data yang sama dilarang bila ada alternatif O(n).
-- Daftar panjang memakai `FlatList` dengan `keyExtractor` yang stabil. `ScrollView` berisi `map` hanya untuk daftar pendek yang panjangnya tetap.
+- Daftar panjang memakai `FlatList` dengan `keyExtractor` yang stabil. `ScrollView` berisi `map` hanya untuk daftar pendek yang panjangnya tetap. Daftar yang dapat tumbuh diambil per halaman dari backend (bagian 9.9).
 
 ### 9.6 Query Basis Data
 
@@ -890,7 +914,7 @@ create function public.submit_answer(p_room_id uuid, p_round_no int, p_kind text
 - Sisipan massal memakai satu perintah `insert` dengan banyak baris.
 - Query menyebut kolom yang dibutuhkan. `select *` dilarang.
 - Event Realtime membawa data yang dibutuhkan layar, sehingga klien tidak mengambil ulang data setelah setiap event.
-- Indeks: `questions(category_id, is_active)`, `rooms(code)`, `rooms(status, created_at)`, `room_players(room_id)`, `room_players(user_id)`, `answers(room_id, round_no)`, `drawings(player_id)`.
+- Indeks: `questions(category_id, is_active)`, `rooms(code)`, `rooms(status, created_at)`, `room_players(room_id)`, `room_players(user_id, joined_at desc, id desc)` untuk kursor riwayat, `answers(room_id, round_no)`, `drawings(player_id, created_at desc, id desc)` untuk kursor Gallery.
 
 ### 9.7 Bahasa
 
@@ -958,6 +982,23 @@ Hal khusus platform:
 - Skala fon sistem dihormati sampai 1,3 kali lewat `maxFontSizeMultiplier`.
 - Status jaringan dibaca dari NetInfo. Saat luring, aplikasi menampilkan layar luring dan mencoba lagi saat jaringan kembali.
 - Tombol kembali Android pada layar permainan membuka dialog konfirmasi keluar.
+
+### 9.9 Paginasi dan Pengambilan Data
+
+Aturan ini berlaku untuk setiap daftar yang dapat bertambah panjang: riwayat main, Gallery, dan daftar lain yang ditambahkan kemudian.
+
+- Aplikasi selalu meminta data ke backend per halaman. Memuat seluruh data di awal lalu memotongnya di klien dilarang.
+- Satu panggilan RPC mengembalikan satu halaman. Layar memanggil halaman pertama saat dibuka. Halaman berikutnya hanya diminta saat pemain menggulir mendekati ujung daftar (`onEndReached` pada `FlatList`, `onEndReachedThreshold` 0,5).
+- Paginasi memakai kursor (keyset), bukan `offset`. Kursor berisi (`created_at`, `id`) dari baris terakhir halaman sebelumnya. `offset` dilarang karena biayanya naik seiring jumlah halaman dan hasilnya bergeser saat ada baris baru.
+- RPC menerima `p_limit` dan `p_cursor`, lalu mengembalikan `items` dan `next_cursor` (kosong bila data habis). Server membatasi `p_limit` paling banyak 50. Query mengambil `p_limit + 1` baris untuk mengetahui ada tidaknya halaman berikutnya, tanpa `count(*)`.
+- Urutan query sama dengan urutan indeks kursor (bagian 9.6). Satu halaman berbiaya O(log n + limit).
+- Ukuran halaman: riwayat main 20 baris, Gallery 12 pasang gambar. Riwayat singkat di Beranda berisi 5 baris tanpa halaman lanjutan.
+- Penyaringan dan pengurutan dikerjakan server lewat parameter RPC, contoh `p_mode`. Klien tidak menyaring daftar yang sudah dimuat sebagai pengganti filter server.
+- Klien menambahkan halaman baru ke akhir daftar, membuang baris ber-`id` ganda, dan mengambil ulang halaman pertama saat pemain menarik layar untuk menyegarkan.
+- Klien menolak panggilan ganda: `onEndReached` diabaikan selama satu panggilan berjalan atau saat `next_cursor` kosong.
+- Kaki daftar menampilkan indikator memuat. Bila satu halaman gagal, baris galat dengan "Coba Lagi" tampil dan halaman yang sudah termuat tetap terlihat.
+- Daftar kecil berukuran tetap, seperti 4 pemain, 8 mode, 6 warna, dan opsi soal, tidak berhalaman.
+- Unit test service memeriksa bahwa kursor diteruskan dengan benar dan tidak ada panggilan baru saat `next_cursor` kosong.
 
 ## 10. Panduan UI/UX
 
@@ -1353,6 +1394,7 @@ Selesaikan satu tahap beserta unit test-nya sebelum memulai tahap berikutnya.
 - Setiap fungsi, komponen, hook, dan fungsi SQL baru memiliki satu komentar sesuai bagian 9.4.
 - Tidak ada N+1, kode mati, impor tak terpakai, gaya inline, tipe `any`, atau `console.log`.
 - Operasi atas state bersama mengikuti bagian 8.
+- Kejadian langsung berjalan lewat WebSocket (bagian 7.7). Daftar yang dapat tumbuh diambil per halaman dari backend dengan kursor (bagian 9.9).
 - Teks antarmuka baru berasal dari `copy.ts` dan mengikuti bagian 5.
 - Nama berkas, identifier, dan isi berkas berbahasa Inggris, sedangkan komentar berbahasa Indonesia (bagian 9.7).
 - Tampilan baru memakai token bagian 10.2 dan dikerjakan dengan kedua skill desain.
@@ -1434,6 +1476,8 @@ Kuvka harus berjalan lancar pada ponsel Android kelas pemula: RAM 2 GB, prosesor
 | Benda aktif pada Heart Catch | 24 |
 | Partikel confetti | 24 |
 | SVG per layar (maskot, shape buddies, ikon) | 12 komponen |
+| Baris per panggilan halaman | 50 paling banyak |
+| Koneksi WebSocket per klien | 1 |
 
 ### 19.3 Render dan Animasi
 
@@ -1464,7 +1508,8 @@ Aplikasi mengaktifkan Lite Mode secara otomatis bila salah satu kondisi berikut 
 - `round.closed` membawa alamat gambar soal berikutnya agar aplikasi memuatnya selama layar hasil ronde tampil.
 - Satu layar memuat paling banyak satu ilustrasi dari R2.
 - Layar Doodle Date, Arcade Rush, dan Gallery dimuat malas, sehingga Skia baru bekerja saat dibutuhkan.
-- Satu room memakai satu channel Realtime, ditambah satu channel pasangan pada Heart to Heart. Polling tidak dipakai.
+- Satu room memakai satu channel Realtime, ditambah satu channel pasangan pada Heart to Heart. Semua channel berbagi satu koneksi WebSocket (bagian 7.7). Polling tidak dipakai.
+- Daftar berhalaman memuat halaman pertama saat layar dibuka dan halaman berikutnya hanya saat digulir (bagian 9.9).
 - Event hanya membawa data yang berubah. Snapshot penuh `room.state` dikirim saat lobi berubah dan diambil ulang sesuai bagian 7.7.
 - Penyambungan ulang memakai jeda 1, 2, 4, lalu 8 detik.
 - Saat aplikasi masuk latar belakang, heartbeat berhenti. Saat kembali, aplikasi mengambil snapshot lebih dahulu.
