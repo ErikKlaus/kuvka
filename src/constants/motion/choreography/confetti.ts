@@ -172,7 +172,10 @@ function makeParticle(preset: ConfettiPreset, rng: () => number): ConfettiPartic
 }
 
 // Rencana confetti murni dan deterministik, O(n), paling banyak 24 partikel.
-export function confettiPlan(preset: ConfettiPresetName, seed: number): readonly ConfettiParticle[] {
+export function confettiPlan(
+  preset: ConfettiPresetName,
+  seed: number,
+): readonly ConfettiParticle[] {
   const config: ConfettiPreset = CONFETTI_PRESETS[preset];
   const rng = mulberry32(seed);
   const count = Math.min(config.count, CONFETTI_MAX_PARTICLES);
@@ -182,10 +185,14 @@ export function confettiPlan(preset: ConfettiPresetName, seed: number): readonly
 }
 
 // Offset partikel pada detik t sejak mulai: gerak dengan drag linear dan gravitasi tetap.
-export function confettiOffset(p: ConfettiParticle, seconds: number): readonly [x: number, y: number] {
+export function confettiOffset(
+  p: ConfettiParticle,
+  seconds: number,
+): readonly [x: number, y: number] {
   const decay = (1 - Math.exp(-p.drag * seconds)) / p.drag;
   const x = p.vxPxPerSec * decay;
-  const y = (p.vyPxPerSec + p.gravityPxPerSec2 / p.drag) * decay - (p.gravityPxPerSec2 / p.drag) * seconds;
+  const y =
+    (p.vyPxPerSec + p.gravityPxPerSec2 / p.drag) * decay - (p.gravityPxPerSec2 / p.drag) * seconds;
   return [x, y];
 }
 

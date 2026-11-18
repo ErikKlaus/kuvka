@@ -22,7 +22,11 @@ export function isEliminated(lives: number): boolean {
 }
 
 // Survival selesai bila tersisa satu peserta atau ronde habis.
-export function isSurvivalFinished(aliveCount: number, round: number, totalRounds: number): boolean {
+export function isSurvivalFinished(
+  aliveCount: number,
+  round: number,
+  totalRounds: number,
+): boolean {
   return aliveCount < SURVIVAL_MIN_ALIVE || round >= totalRounds;
 }
 

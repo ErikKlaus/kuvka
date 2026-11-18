@@ -24,13 +24,13 @@ Daftar kerja tunggal proyek, dipecah dari `PRD.md` (apa), `CLAUDE.md` (bagaimana
 
 | Tahap | Prefix | Butir | Selesai | Berjalan | Terblokir | Batal | Sisa |
 |---|---|---|---|---|---|---|---|
-| Tahap 1 dan 2: Kerangka, tooling, tema, komponen dasar | SETUP 28, UI 46, DOC 12 | 86 | 0 | 0 | 0 | 0 | 86 |
+| Tahap 1 dan 2: Kerangka, tooling, tema, komponen dasar | SETUP 28, UI 46, DOC 12 | 86 | 24 | 0 | 4 | 0 | 58 |
 | Tahap 3 dan 4: Basis data, RLS, seed, autentikasi, navigasi | DB 40, AUTH 29 | 69 | 0 | 0 | 0 | 0 | 69 |
 | Tahap 5 dan 6: Modul @game, room, lobi, realtime | GAME 33, ROOM 45 | 78 | 0 | 0 | 0 | 0 | 78 |
 | Tahap 7 sampai 10: Game engine, Speed Battle, bot, mode lain | ENG 33, BOT 12, MODE 33 | 78 | 0 | 0 | 0 | 0 | 78 |
 | Tahap 11 sampai 13: Doodle Date, Gallery, Arcade Rush, profil | DOODLE 32, ARC 27, PROF 28 | 87 | 0 | 0 | 0 | 0 | 87 |
 | Tahap 13 sampai 15: Negative case, aksesibilitas, rilis | NEG 23, A11Y 22, REL 16 | 61 | 0 | 0 | 0 | 0 | 61 |
-| **Total** | | **459** | **0** | **0** | **0** | **0** | **459** |
+| **Total** | | **459** | **24** | **0** | **4** | **0** | **431** |
 
 Prefix: SETUP kerangka dan tooling, UI tema dan komponen, DOC dokumen dan aset, DB basis data, AUTH autentikasi dan navigasi, GAME modul `@game`, ROOM lobi dan realtime, ENG game engine dan Speed Battle, BOT bot, MODE mode lain, DOODLE Doodle Date dan Gallery, ARC Arcade Rush, PROF profil dan pengaturan, NEG negative case, A11Y aksesibilitas dan performa, REL rilis.
 
@@ -44,115 +44,119 @@ Menyiapkan kerangka Expo, tooling mutu, tema, komponen dasar, maskot, dan dokume
 
 ### Tahap 1: Kerangka dan Tooling (SETUP)
 
-- [ ] **SETUP-01** Hapus kode template Expo yang tidak terpakai
+- [x] **SETUP-01** Hapus kode template Expo yang tidak terpakai
   - Rujukan: CLAUDE.md 9.1 (tanpa dead code), 15 tahap 1
   - Selesai bila: `src/app/explore.tsx`, `src/components/{animated-icon*,app-tabs*,hint-row,web-badge,external-link}`, `scripts/reset-project.js`, aset `react-logo*`, `expo-badge*`, `tutorial-web.png` terhapus; aplikasi tetap terkompilasi
   - Bergantung: -
-- [ ] **SETUP-02** Aktifkan TypeScript strict dan larang `any`
+- [x] **SETUP-02** Aktifkan TypeScript strict dan larang `any`
   - Rujukan: CLAUDE.md 9.2, 6
   - Selesai bila: `tsconfig.json` memuat `strict: true` dan `noUncheckedIndexedAccess`; `npm run typecheck` lulus pada kode yang ada
   - Bergantung: SETUP-01
-- [ ] **SETUP-03** Definisikan alias impor satu kali di `tsconfig.json`
+- [x] **SETUP-03** Definisikan alias impor satu kali di `tsconfig.json`
   - Rujukan: CLAUDE.md 7.1 (disesuaikan dengan expo-router: kode di `src/`, rute di `src/app`)
   - Selesai bila: `@components`, `@screens`, `@navigation`, `@services`, `@stores`, `@hooks`, `@theme`, `@copy`, `@utils`, `@types`, `@game`, `@constants` terdaftar; `@game` menunjuk `supabase/functions/_shared/game`
   - Bergantung: SETUP-02
-- [ ] **SETUP-04** Pastikan Metro membaca alias dari `tsconfig.json`
+- [x] **SETUP-04** Pastikan Metro membaca alias dari `tsconfig.json`
   - Rujukan: CLAUDE.md 7.1 (alias dibaca Babel dan Metro dari sana)
   - Selesai bila: impor `@game/...` dan `@copy/...` terselesaikan saat bundling; tidak ada definisi alias ganda di berkas lain
   - Bergantung: SETUP-03
-- [ ] **SETUP-05** Putuskan peta folder expo-router terhadap struktur 7.1
+- [x] **SETUP-05** Putuskan peta folder expo-router terhadap struktur 7.1
   - Rujukan: CLAUDE.md 7.1, 7.2; PRD 12
   - Selesai bila: catatan keputusan di README.md menjelaskan bahwa `src/app` hanya berisi rute tipis yang merender `@screens`; folder `components`, `screens`, `services`, `stores`, `hooks`, `utils`, `types` dibuat sesuai kebutuhan tugas berikutnya
   - Bergantung: SETUP-01
-- [ ] **SETUP-06** Pasang dan konfigurasikan Prettier
+- [x] **SETUP-06** Pasang dan konfigurasikan Prettier
   - Rujukan: CLAUDE.md 9.2 (panjang baris 100)
   - Selesai bila: `.prettierrc` dengan `printWidth: 100`; skrip `format:check` lulus
   - Bergantung: SETUP-02
-- [ ] **SETUP-07** Konfigurasikan ESLint dasar dengan integrasi Prettier
+- [x] **SETUP-07** Konfigurasikan ESLint dasar dengan integrasi Prettier
   - Rujukan: CLAUDE.md 9.2, 19.6
   - Selesai bila: `npm run lint` menjalankan ESLint dan pemeriksaan Prettier tanpa galat pada kode yang ada
   - Bergantung: SETUP-06
-- [ ] **SETUP-08** Tambahkan aturan ESLint khusus Kuvka
+- [x] **SETUP-08** Tambahkan aturan ESLint khusus Kuvka
   - Rujukan: CLAUDE.md 9.2, 9.8, 19.6, 7.1
   - Selesai bila: aturan menolak gaya inline, `console.log`, `any`, `@ts-ignore`, dan impor relatif bertingkat `../../../`; satu berkas fixture membuktikan tiap aturan menyala
   - Bergantung: SETUP-07, SETUP-03
-- [ ] **SETUP-09** Pasang Jest dengan preset `jest-expo` dan pemetaan alias
+- [x] **SETUP-09** Pasang Jest dengan preset `jest-expo` dan pemetaan alias
   - Rujukan: CLAUDE.md 11, 6
   - Selesai bila: `jest.config` memetakan semua alias dari `tsconfig.json`; `npm test` menjalankan `appConstants.test.ts`, `copyFlow.test.ts`, `copyStates.test.ts` tanpa jaringan
   - Bergantung: SETUP-03
-- [ ] **SETUP-10** Pasang React Native Testing Library dan satu uji komponen contoh
+- [x] **SETUP-10** Pasang React Native Testing Library dan satu uji komponen contoh
   - Rujukan: CLAUDE.md 11
   - Selesai bila: `@testing-library/react-native` terpasang; uji `renders text from copy` lulus
   - Bergantung: SETUP-09
-- [ ] **SETUP-11** Pasang Husky dan lint-staged
+- [x] **SETUP-11** Pasang Husky dan lint-staged
   - Rujukan: CLAUDE.md 9.2 (lint dan format otomatis sebelum commit), 6
   - Selesai bila: hook `pre-commit` menjalankan lint-staged (ESLint dan Prettier pada berkas berubah); commit dengan pelanggaran lint ditolak
   - Bergantung: SETUP-07
-- [ ] **SETUP-12** Tambahkan typecheck dan suite uji ke hook `pre-commit`
+- [x] **SETUP-12** Tambahkan typecheck dan suite uji ke hook `pre-commit`
   - Rujukan: CLAUDE.md 11 (seluruh suite sebelum commit), 16
   - Selesai bila: `pre-commit` menjalankan `npm run typecheck` dan `npm test`; kegagalan salah satunya membatalkan commit
   - Bergantung: SETUP-11, SETUP-13
-- [ ] **SETUP-13** Tambahkan skrip npm `typecheck`, `test`, `lint`, `format`, `optimize-assets`
+- [x] **SETUP-13** Tambahkan skrip npm `typecheck`, `test`, `lint`, `format`, `optimize-assets`
   - Rujukan: CLAUDE.md 14
   - Selesai bila: kelima skrip ada di `package.json` sesuai tabel perintah bagian 14; skrip `reset-project` dihapus
   - Bergantung: SETUP-09
-- [ ] **SETUP-14** Tulis `fileNaming.test.ts` untuk pola nama berkas
+- [x] **SETUP-14** Tulis `fileNaming.test.ts` untuk pola nama berkas
   - Rujukan: CLAUDE.md 9.3, 9.7
   - Selesai bila: uji `rejects file names that break the naming table` memeriksa `src/` dan `supabase/` dan menolak `utils2.ts`, `NewLobby.tsx`, `final.styles.ts`
   - Bergantung: SETUP-09
-- [ ] **SETUP-15** Pasang dependensi stack tabel 6 lewat `npx expo install`
+- [x] **SETUP-15** Pasang dependensi stack tabel 6 lewat `npx expo install`
   - Rujukan: CLAUDE.md 6 (tidak menambah di luar tabel), 2 aturan 4
   - Selesai bila: `@shopify/react-native-skia`, `react-native-svg`, `zustand`, `@react-native-async-storage/async-storage`, `expo-secure-store`, `expo-haptics`, `expo-media-library`, `@react-native-community/netinfo`, `@supabase/supabase-js` terpasang; tidak ada paket di luar tabel
   - Bergantung: SETUP-01
-- [ ] **SETUP-16** Konversi `app.json` menjadi `app.config.ts`
+- [x] **SETUP-16** Konversi `app.json` menjadi `app.config.ts`
   - Rujukan: CLAUDE.md 6, 9.8, 12; NFR performa PRD 9.2
   - Selesai bila: `app.config.ts` mengunci orientasi tegak, skema `kuvka`, paket Android, Hermes aktif, plugin Skia dan Reanimated; `app.json` dihapus
   - Bergantung: SETUP-02
-- [ ] **SETUP-17** Terapkan skema tautan `kuvka://r/{code}`
+- [x] **SETUP-17** Terapkan skema tautan `kuvka://r/{code}`
   - Rujukan: CLAUDE.md 4.1, 7.6, 13; PRD 8.2
   - Selesai bila: intent filter Android untuk `kuvka://r/*` terdaftar; uji `parses a valid invite link` pada `parseInviteLink` menolak kode bukan 6 karakter dan mengabaikan parameter lain
   - Bergantung: SETUP-16, SETUP-09
-- [ ] **SETUP-18** Buat `eas.json` dengan profil `development`, `preview`, `production`
+- [x] **SETUP-18** Buat `eas.json` dengan profil `development`, `preview`, `production`
   - Rujukan: CLAUDE.md 12, 14
   - Selesai bila: `preview` menghasilkan APK, `development` memakai development client; tidak ada rahasia di berkas
   - Bergantung: SETUP-16
-- [ ] **SETUP-19** Tambahkan `expo-dev-client` dan dokumentasikan alur development build
+- [x] **SETUP-19** Tambahkan `expo-dev-client` dan dokumentasikan alur development build
   - Rujukan: CLAUDE.md 6 (Skia tidak jalan di Expo Go), 14
   - Selesai bila: README.md menjelaskan `npx expo run:android` dan `npx expo start --dev-client`
   - Bergantung: SETUP-15, SETUP-18
-- [ ] **SETUP-20** Buat `.env.example` dan pembaca variabel lingkungan bertipe
+- [x] **SETUP-20** Buat `.env.example` dan pembaca variabel lingkungan bertipe
   - Rujukan: CLAUDE.md 12, 13; `src/constants/app/env.ts`
   - Selesai bila: `.env.example` memuat empat nama `EXPO_PUBLIC_*` tanpa nilai; uji `throws when a required env var is missing` lulus
   - Bergantung: SETUP-09
-- [ ] **SETUP-21** Perbarui `.gitignore` untuk `assets_raw/`, `assets_out/`, `.env`
+- [x] **SETUP-21** Perbarui `.gitignore` untuk `assets_raw/`, `assets_out/`, `.env`
   - Rujukan: CLAUDE.md 18.2, 12
   - Selesai bila: ketiganya diabaikan git; `.env.example` tetap terlacak
   - Bergantung: -
-- [ ] **SETUP-22** Tulis uji skrip `optimize-assets` untuk batas ukuran
+- [x] **SETUP-22** Tulis uji skrip `optimize-assets` untuk batas ukuran
   - Rujukan: CLAUDE.md 18.3, 19.6
   - Selesai bila: uji `rejects a file above the size limit` menyebut nama berkas dan ukurannya, dan menolak dimensi di atas batas per jenis
   - Bergantung: SETUP-09
-- [ ] **SETUP-23** Implementasikan `scripts/optimizeAssets.ts` dengan `sharp`
+- [x] **SETUP-23** Implementasikan `scripts/optimizeAssets.ts` dengan `sharp`
   - Rujukan: CLAUDE.md 6 (`sharp` dependensi pengembangan), 18.2, 18.3
   - Selesai bila: skrip mengubah ukuran dan format dari `assets_raw/` ke `assets_out/` (WebP q75/q80, SVG teroptimasi), membuang EXIF; uji SETUP-22 lulus
   - Bergantung: SETUP-22, SETUP-13
-- [ ] **SETUP-24** Muat fon Lilita One dan Plus Jakarta Sans lewat `expo-font` saat splash
+- [!] **SETUP-24** Muat fon Lilita One dan Plus Jakarta Sans lewat `expo-font` saat splash
+  - Diblokir: fon belum ada di assets/fonts (DEP-04, tugas pemilik produk) dan DOC-03 belum dikerjakan.
   - Rujukan: CLAUDE.md 10.2, 19.5; DEP-04
   - Selesai bila: layar pertama tampil setelah fon siap; uji `falls back to the system font when loading fails` pada hook `useAppFonts` lulus
   - Bergantung: DOC-03, SETUP-15
-- [ ] **SETUP-25** Susun `_layout.tsx` akar dengan urutan provider
+- [!] **SETUP-25** Susun `_layout.tsx` akar dengan urutan provider
+  - Diblokir: butuh ThemeProvider (UI-03) dan DeviceSettingsProvider (UI-05) dari tahap 2.
   - Rujukan: CLAUDE.md 6, 7.2, 9.8
   - Selesai bila: `src/app/_layout.tsx` membungkus SafeAreaProvider, ThemeProvider, DeviceSettingsProvider, dan Error Boundary; tanpa logika bisnis di berkas rute
   - Bergantung: UI-03, UI-05, SETUP-24
-- [ ] **SETUP-26** Pasang Error Boundary akar dengan layar "Ups, ada yang salah"
+- [!] **SETUP-26** Pasang Error Boundary akar dengan layar "Ups, ada yang salah"
+  - Diblokir: butuh copy pusat (UI-02) dan layar galat (UI-39) dari tahap 2.
   - Rujukan: CLAUDE.md 9.8, 10.8; PRD 8.10; N11
   - Selesai bila: uji `shows the fallback screen when a child throws` lulus; tombol "Coba Lagi" dan "Balik ke Home" dari `copy.ts`
   - Bergantung: UI-02, UI-39, SETUP-10
-- [ ] **SETUP-27** Buang gaya global dan komponen UI template
+- [!] **SETUP-27** Buang gaya global dan komponen UI template
+  - Diblokir: butuh komponen Text dan View Kuvka (UI-07, UI-08) sebagai pengganti.
   - Rujukan: CLAUDE.md 9.2 (tanpa gaya global), 9.7
   - Selesai bila: `src/global.css`, `src/components/ui`, `themed-text.tsx`, `themed-view.tsx` diganti komponen Kuvka atau dihapus; tidak ada string UI di berkas rute
   - Bergantung: UI-07, UI-08
-- [ ] **SETUP-28** Rapikan README.md sebagai panduan pengembang berbahasa Inggris
+- [x] **SETUP-28** Rapikan README.md sebagai panduan pengembang berbahasa Inggris
   - Rujukan: CLAUDE.md 9.7, 2 aturan 8, 14
   - Selesai bila: README.md memuat prasyarat, perintah, variabel lingkungan, peta folder, dan tautan ke TASK.md; lolos `/stop-slop`
   - Bergantung: SETUP-19, SETUP-20

@@ -93,10 +93,19 @@ export interface RouteParams {
 }
 
 // Rute yang dimuat malas karena memakai Skia.
-export const LAZY_ROUTES = ['DoodleCanvas', 'ArcadeArena', 'Gallery'] as const satisfies readonly RouteName[];
+export const LAZY_ROUTES = [
+  'DoodleCanvas',
+  'ArcadeArena',
+  'Gallery',
+] as const satisfies readonly RouteName[];
 
 // Rute yang boleh dibuka tanpa sesi login.
-export const PUBLIC_ROUTES = ['Login', 'Loading', 'Offline', 'ServerError'] as const satisfies readonly RouteName[];
+export const PUBLIC_ROUTES = [
+  'Login',
+  'Loading',
+  'Offline',
+  'ServerError',
+] as const satisfies readonly RouteName[];
 
 // Rute permainan tempat tombol kembali Android membuka dialog keluar.
 export const GAME_ROUTES = [
@@ -127,7 +136,7 @@ export function buildInviteLink(code: string): string {
 // Ambil kode room dari tautan undangan, null bila tautan tidak sah. O(1)
 export function parseInviteLink(url: string): string | null {
   const match = INVITE_LINK_PATTERN.exec(url);
-  return match ? match[1] : null;
+  return match?.[1] ?? null;
 }
 
 // Isi path dinamis dengan parameter rute. O(k) untuk k parameter.

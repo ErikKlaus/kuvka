@@ -1,4 +1,4 @@
-import { Palette } from '@/constants/theme';
+import { Palette } from '@constants/theme';
 
 import { ExtraColors } from './extraColors';
 

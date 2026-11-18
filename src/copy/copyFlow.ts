@@ -205,8 +205,7 @@ export const COPY_FLOW = {
       title: 'Tag Team',
       yourTurn: 'Giliran kamu!',
       partnerTurn: 'Giliran pasangan',
-      partnerAnswering: (name: string): string =>
-        `${name} lagi jawab. Kamu main di next round ya`,
+      partnerAnswering: (name: string): string => `${name} lagi jawab. Kamu main di next round ya`,
       teamLine: (teamName: string, first: string, second: string): string =>
         `${teamName} · ${first} dan ${second}`,
       teamLineWithYou: (teamName: string, partner: string): string =>
@@ -222,7 +221,8 @@ export const COPY_FLOW = {
         `${name} lagi jawab soal yang sama tentang dirinya`,
       match: "It's a Match!",
       noMatch: 'Belum match, coba lagi di next round',
-      matchExplain: 'Jawaban yang sama bikin kalian dapet 100 pts. Next round gantian, kamu yang ditebak.',
+      matchExplain:
+        'Jawaban yang sama bikin kalian dapet 100 pts. Next round gantian, kamu yang ditebak.',
     },
     heartToHeart: {
       title: 'Heart to Heart',
@@ -410,7 +410,10 @@ export const COPY_FLOW = {
         minutes: 5,
         steps: [
           { title: 'Baca soalnya', body: 'Semua pemain dapet soal dan 4 pilihan yang sama.' },
-          { title: 'Jawab secepat mungkin', body: 'Jawaban nggak bisa diubah. Makin cepet, makin gede poinnya.' },
+          {
+            title: 'Jawab secepat mungkin',
+            body: 'Jawaban nggak bisa diubah. Makin cepet, makin gede poinnya.',
+          },
           { title: 'Lihat klasemen', body: 'Skor tertinggi di akhir game jadi pemenang.' },
         ],
       },
@@ -419,7 +422,10 @@ export const COPY_FLOW = {
         bots: false,
         minutes: 5,
         steps: [
-          { title: 'Satu orang jadi subjek', body: 'Subjek jawab soal tentang dirinya. Perannya gantian tiap ronde.' },
+          {
+            title: 'Satu orang jadi subjek',
+            body: 'Subjek jawab soal tentang dirinya. Perannya gantian tiap ronde.',
+          },
           { title: 'Pasangan nebak', body: 'Pasangan nebak jawaban subjek buat soal yang sama.' },
           { title: 'Cocokin jawabannya', body: 'Jawaban yang sama bikin kalian dapet 100 pts.' },
         ],
@@ -482,8 +488,14 @@ export const COPY_FLOW = {
         minutes: 10,
         steps: [
           { title: 'Dapet satu tema', body: 'Semua pemain dapet tema gambar yang sama.' },
-          { title: 'Gambar di kanvas', body: 'Kamu nggak bisa lihat gambar pasangan selama nggambar.' },
-          { title: 'Kasih reaksi', body: 'Lihat hasilnya bareng, lalu pilih Cute!, LOL, atau Masterpiece.' },
+          {
+            title: 'Gambar di kanvas',
+            body: 'Kamu nggak bisa lihat gambar pasangan selama nggambar.',
+          },
+          {
+            title: 'Kasih reaksi',
+            body: 'Lihat hasilnya bareng, lalu pilih Cute!, LOL, atau Masterpiece.',
+          },
         ],
       },
       arcadeRush: {

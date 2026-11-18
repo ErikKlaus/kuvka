@@ -47,7 +47,12 @@ export const CATCH_MISSED = {
 
 // Kilat combo saat pengali naik ke x2 atau x3.
 export const COMBO_FLASH = {
-  x2: { label: 'Combo x2', scalePeak: 1.2, durationMs: 420, flashColor: 'butter-300' as ColorToken },
+  x2: {
+    label: 'Combo x2',
+    scalePeak: 1.2,
+    durationMs: 420,
+    flashColor: 'butter-300' as ColorToken,
+  },
   x3: { label: 'Combo x3', scalePeak: 1.35, durationMs: 520, flashColor: 'pink-400' as ColorToken },
   holdMs: 600,
   fadeMs: 240,
@@ -89,4 +94,9 @@ export const HEART_CATCH_HUD = {
 } as const;
 
 // Lite Mode: tanpa kilau dan cincin, hanya angka skor berganti.
-export const HEART_CATCH_LITE = { sparkle: false, flash: false, basketWobble: false, floatText: true } as const;
+export const HEART_CATCH_LITE = {
+  sparkle: false,
+  flash: false,
+  basketWobble: false,
+  floatText: true,
+} as const;

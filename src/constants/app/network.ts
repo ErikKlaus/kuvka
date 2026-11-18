@@ -5,7 +5,12 @@ export const REALTIME_TRANSPORT = 'websocket' as const;
 export const MAX_WEBSOCKET_CONNECTIONS = 1;
 
 // Transport lain yang dilarang untuk menunggu kejadian.
-export const FORBIDDEN_REALTIME_TRANSPORTS = ['polling', 'long-polling', 'sse', 'raw-websocket'] as const;
+export const FORBIDDEN_REALTIME_TRANSPORTS = [
+  'polling',
+  'long-polling',
+  'sse',
+  'raw-websocket',
+] as const;
 
 // Interval heartbeat ke server dalam milidetik.
 export const HEARTBEAT_INTERVAL_MS = 10000;
@@ -67,5 +72,5 @@ export const NET_INFO_CODES = {
 // Ambil jeda sambung ulang untuk percobaan ke-n, berhenti di jeda terakhir. O(1)
 export function getReconnectDelayMs(attempt: number): number {
   const lastIndex = RECONNECT_DELAYS_MS.length - 1;
-  return RECONNECT_DELAYS_MS[Math.min(Math.max(attempt, 0), lastIndex)];
+  return RECONNECT_DELAYS_MS[Math.min(Math.max(attempt, 0), lastIndex)] ?? 0;
 }

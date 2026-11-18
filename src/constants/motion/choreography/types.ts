@@ -44,7 +44,8 @@ export type ShapeKind =
 export type ConfettiShape = 'circle' | 'roundedSquare' | 'heart';
 
 // Nama preset confetti yang tersedia.
-export type ConfettiPresetName = 'MATCH' | 'WINNER' | 'PERFECT_SYNC' | 'NEW_HIGH_SCORE' | 'LEVEL_UP';
+export type ConfettiPresetName =
+  'MATCH' | 'WINNER' | 'PERFECT_SYNC' | 'NEW_HIGH_SCORE' | 'LEVEL_UP';
 
 // Preset masuk elemen layar.
 export type EntrancePreset = 'fadeUp' | 'pop' | 'slideIn' | 'none';

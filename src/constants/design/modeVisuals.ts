@@ -1,4 +1,4 @@
-import { Palette } from '@/constants/theme';
+import { Palette } from '@constants/theme';
 
 import { ExtraColors } from './extraColors';
 
@@ -149,10 +149,22 @@ export type CategoryVisualSpec = {
 
 // Cip kategori: warna palet tetap per kategori agar dikenali tanpa membaca
 export const CategoryVisuals = {
-  GENERAL_KNOWLEDGE: { label: 'General Knowledge', color: Palette['butter-300'], shape: ShapeKind.circle },
-  GUESS_THE_COUNTRY: { label: 'Guess the Country', color: Palette['mint-300'], shape: ShapeKind.roundedSquare },
+  GENERAL_KNOWLEDGE: {
+    label: 'General Knowledge',
+    color: Palette['butter-300'],
+    shape: ShapeKind.circle,
+  },
+  GUESS_THE_COUNTRY: {
+    label: 'Guess the Country',
+    color: Palette['mint-300'],
+    shape: ShapeKind.roundedSquare,
+  },
   RELATIONSHIP: { label: 'Relationship', color: Palette['pink-200'], shape: ShapeKind.heart },
-  PARTNERS_FAMILY: { label: "Partner's Family", color: Palette['lavender-200'], shape: ShapeKind.fourPetal },
+  PARTNERS_FAMILY: {
+    label: "Partner's Family",
+    color: Palette['lavender-200'],
+    shape: ShapeKind.fourPetal,
+  },
   DAILY_VIBES: { label: 'Daily Vibes', color: Palette['pink-200'], shape: ShapeKind.diamond },
   DATE_AND_TRAVEL: { label: 'Date & Travel', color: Palette['pink-200'], shape: ShapeKind.diamond },
   ANIMALS: { label: 'Animals', color: Palette['butter-300'], shape: ShapeKind.tiltedSquare },

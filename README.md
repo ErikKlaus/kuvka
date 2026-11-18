@@ -170,14 +170,18 @@ Target device: 2 GB RAM, 4 cores, 720p, Android 8+, weak 4G.
 
 Kuvka uses Skia, so it needs a development build. **Expo Go will not run it.**
 
+Prerequisites: Node 20 or newer, npm, and an Android emulator or device.
+
 ```bash
 git clone https://github.com/ErikKlaus/kuvka.git
 cd kuvka
 npm install
-npx expo start
+cp .env.example .env        # then fill in the public values below
+npx expo run:android        # builds and installs the development build once
+npx expo start --dev-client # starts Metro for the installed development build
 ```
 
-Planned environment variables go in a local `.env`. Only public values belong there.
+Environment variables go in a local `.env`. Only public values belong there.
 
 | Variable | Value |
 |---|---|
@@ -190,14 +194,25 @@ Never commit the `service_role` key or R2 access keys.
 
 ### Scripts
 
-| Command | Status | Does |
-|---|---|---|
-| `npm start` | Available | Starts the dev server |
-| `npm run android` | Available | Starts the dev server and opens Android |
-| `npm run lint` | Available | Runs ESLint through Expo |
-| `npm run typecheck` | Planned | `tsc` without emit |
-| `npm test` | Planned | Unit tests |
-| `npm run optimize-assets` | Planned | Resizes and converts images from `assets_raw` to `assets_out` |
+| Command | Does |
+|---|---|
+| `npm start` | Starts the dev server |
+| `npm run android` | Starts the dev server and opens Android |
+| `npm run lint` | Runs ESLint and the Prettier check |
+| `npm run format` | Formats the repository with Prettier |
+| `npm run typecheck` | `tsc` without emit |
+| `npm test` | Runs the unit tests with Jest |
+| `npm run optimize-assets` | Resizes and converts images from `assets_raw` to `assets_out` |
+
+A pre-commit hook runs lint-staged, `npm run typecheck` and `npm test`. A commit with a lint or type error is rejected.
+
+### Aliases
+
+Import aliases live once in `tsconfig.json` and are read by Metro, Jest and ESLint: `@components`, `@screens`, `@navigation`, `@services`, `@stores`, `@hooks`, `@theme`, `@copy`, `@utils`, `@types`, `@constants` and `@game` (which points at `supabase/functions/_shared/game`). Deep relative imports such as `../../../` are banned by ESLint.
+
+### Routing
+
+Routes use expo-router, so `src/app` holds only thin route files that render a component from `@screens`. Screens, components, services, stores and hooks live in their own folders under `src`, as `CLAUDE.md` section 7.1 describes. Folders are created when a task needs them.
 
 ## Roadmap
 
@@ -220,17 +235,18 @@ Public rooms, random opponents, friend lists, chat, global leaderboards, in-game
 
 ```
 kuvka/
-├── src/                 App code: screens, components, hooks, theme
+├── src/                 App code: app (routes), screens, constants, copy
 ├── assets/              App icons, splash, brand/ logo variants
 │   └── brand/           Wordmark and monogram in 8 colorways
-├── scripts/             Project scripts
+├── scripts/             optimizeAssets and its tests
 ├── docs/                README artwork
 ├── PRD.md               What we build and why (Indonesian)
 ├── CLAUDE.md            How we build it: rules, tokens, architecture (Indonesian)
-└── Kuvka Mobile UI UX v2.html   Design canvas, 51 screens
+├── TASK.md              Work list, one checkbox per task
+└── Kuvka Mobile UI UX v2.html   Design canvas, 50 screens
 ```
 
-Planned folders from `CLAUDE.md`: `supabase/migrations`, `supabase/functions`, `supabase/seed`.
+Planned folders from `CLAUDE.md`: `supabase/migrations`, `supabase/functions` and `supabase/seed`. `supabase/functions/_shared/game` already exists.
 
 ## Constants
 

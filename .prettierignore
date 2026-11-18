@@ -1,0 +1,9 @@
+node_modules
+.expo
+dist
+assets
+docs
+*.md
+*.html
+package-lock.json
+expo-env.d.ts

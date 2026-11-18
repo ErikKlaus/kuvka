@@ -104,12 +104,40 @@ export const DEFAULT_LOCK_ROOM = false;
 
 // Pengaturan yang relevan per mode, sisanya disembunyikan dan kembali ke bawaan.
 export const SETTINGS_BY_MODE: Readonly<Record<GameMode, readonly SettingKey[]>> = {
-  SPEED_BATTLE: ['category', 'rounds', 'answerTime', 'questionStyle', 'difficulty', 'bots', 'botLevel', 'lockRoom'],
+  SPEED_BATTLE: [
+    'category',
+    'rounds',
+    'answerTime',
+    'questionStyle',
+    'difficulty',
+    'bots',
+    'botLevel',
+    'lockRoom',
+  ],
   KNOW_YOUR_PARTNER: ['category', 'rounds', 'answerTime', 'questionStyle', 'lockRoom'],
   HEART_TO_HEART: ['category', 'rounds', 'answerTime', 'questionStyle', 'lockRoom'],
   THIS_OR_THAT: ['category', 'rounds', 'answerTime', 'questionStyle', 'lockRoom'],
-  SURVIVAL: ['category', 'rounds', 'answerTime', 'questionStyle', 'difficulty', 'lives', 'bots', 'botLevel', 'lockRoom'],
-  TAG_TEAM: ['category', 'rounds', 'answerTime', 'questionStyle', 'difficulty', 'bots', 'botLevel', 'lockRoom'],
+  SURVIVAL: [
+    'category',
+    'rounds',
+    'answerTime',
+    'questionStyle',
+    'difficulty',
+    'lives',
+    'bots',
+    'botLevel',
+    'lockRoom',
+  ],
+  TAG_TEAM: [
+    'category',
+    'rounds',
+    'answerTime',
+    'questionStyle',
+    'difficulty',
+    'bots',
+    'botLevel',
+    'lockRoom',
+  ],
   DOODLE_DATE: ['category', 'rounds', 'roundTime', 'questionStyle', 'lockRoom'],
   ARCADE_RUSH: ['rounds', 'roundTime', 'bots', 'botLevel', 'lockRoom'],
 };

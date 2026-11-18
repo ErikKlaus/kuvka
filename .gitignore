@@ -41,3 +41,12 @@ example
 # generated native folders
 /ios
 /android
+
+# raw and processed assets (CLAUDE.md 18.2)
+assets_raw/
+assets_out/
+
+# local environment
+.env
+.env.local
+coverage/

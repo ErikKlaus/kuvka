@@ -30,7 +30,12 @@ export const SUPABASE_ROLES = {
 } as const;
 
 // Data yang tidak boleh masuk log.
-export const LOG_FORBIDDEN_DATA = ['accessToken', 'refreshToken', 'googleIdToken', 'email'] as const;
+export const LOG_FORBIDDEN_DATA = [
+  'accessToken',
+  'refreshToken',
+  'googleIdToken',
+  'email',
+] as const;
 
 // Prinsip keamanan aplikasi sebagai daftar tetap.
 export const SECURITY_PRINCIPLES = {

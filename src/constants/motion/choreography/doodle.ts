@@ -54,9 +54,23 @@ export interface DoodleReactionMotion {
 
 // Tiga reaksi: Cute! lembut, LOL bergoyang, Masterpiece paling besar.
 export const DOODLE_REACTIONS = {
-  cute: { label: 'Cute!', popScale: 1.12, popMs: 240, floatRisePx: 32, floatMs: 700, haptic: false },
+  cute: {
+    label: 'Cute!',
+    popScale: 1.12,
+    popMs: 240,
+    floatRisePx: 32,
+    floatMs: 700,
+    haptic: false,
+  },
   lol: { label: 'LOL', popScale: 1.15, popMs: 260, floatRisePx: 36, floatMs: 760, haptic: false },
-  masterpiece: { label: 'Masterpiece', popScale: 1.22, popMs: 300, floatRisePx: 44, floatMs: 900, haptic: true },
+  masterpiece: {
+    label: 'Masterpiece',
+    popScale: 1.22,
+    popMs: 300,
+    floatRisePx: 44,
+    floatMs: 900,
+    haptic: true,
+  },
 } as const satisfies Record<string, DoodleReactionMotion>;
 
 // Nama reaksi gambar yang tersedia.

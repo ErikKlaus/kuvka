@@ -29,10 +29,7 @@ export const STROKE_HEX_COLORS = {
 } as const;
 
 // Enam warna goresan sah: dua token dan empat heksa.
-export const STROKE_COLORS = [
-  ...STROKE_TOKEN_COLORS,
-  ...Object.values(STROKE_HEX_COLORS),
-] as const;
+export const STROKE_COLORS = [...STROKE_TOKEN_COLORS, ...Object.values(STROKE_HEX_COLORS)] as const;
 
 // Tipe union warna goresan.
 export type StrokeColor = (typeof STROKE_COLORS)[number];

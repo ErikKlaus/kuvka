@@ -29,7 +29,14 @@ export const SERI_NIH: readonly CueStep[] = [
 
 // Urutan "It's a Match!": spanduk memantul, hati naik, kartu perbandingan, kekompakan.
 export const ITS_A_MATCH: readonly CueStep[] = [
-  { id: 'matchBanner', delayMs: 0, durationMs: 360, preset: 'pop', confetti: 'MATCH', haptic: true },
+  {
+    id: 'matchBanner',
+    delayMs: 0,
+    durationMs: 360,
+    preset: 'pop',
+    confetti: 'MATCH',
+    haptic: true,
+  },
   { id: 'heartsRise', delayMs: 100, durationMs: 1800, preset: 'none' },
   { id: 'compareCardLeft', delayMs: 260, durationMs: 320, preset: 'slideIn' },
   { id: 'compareCardRight', delayMs: 340, durationMs: 320, preset: 'slideIn' },
@@ -41,7 +48,14 @@ export const ITS_A_MATCH: readonly CueStep[] = [
 export const PERFECT_SYNC: readonly CueStep[] = [
   { id: 'heartLeftTravel', delayMs: 0, durationMs: 700, preset: 'slideIn' },
   { id: 'heartRightTravel', delayMs: 0, durationMs: 700, preset: 'slideIn' },
-  { id: 'heartMerge', delayMs: 700, durationMs: 380, preset: 'pop', confetti: 'PERFECT_SYNC', haptic: true },
+  {
+    id: 'heartMerge',
+    delayMs: 700,
+    durationMs: 380,
+    preset: 'pop',
+    confetti: 'PERFECT_SYNC',
+    haptic: true,
+  },
   { id: 'syncPercent', delayMs: 1000, durationMs: 900, preset: 'none' },
   { id: 'syncTitle', delayMs: 1100, durationMs: 340, preset: 'pop' },
   { id: 'actionButtons', delayMs: 1700, durationMs: 320, preset: 'fadeUp' },
@@ -100,9 +114,30 @@ export interface ResultBanner {
 
 // Banner "Yes, bener!", "Oops, belum tepat", dan "Time's Up!". Nada salah lembut, tanpa goyang.
 export const RESULT_BANNERS = {
-  correct: { label: 'Yes, bener!', preset: 'pop', durationMs: 320, bounceScale: 1.08, haptic: true, confetti: false },
-  wrong: { label: 'Oops, belum tepat', preset: 'fadeUp', durationMs: 280, bounceScale: 1, haptic: false, confetti: false },
-  timeUp: { label: "Time's Up!", preset: 'slideIn', durationMs: 300, bounceScale: 1.04, haptic: false, confetti: false },
+  correct: {
+    label: 'Yes, bener!',
+    preset: 'pop',
+    durationMs: 320,
+    bounceScale: 1.08,
+    haptic: true,
+    confetti: false,
+  },
+  wrong: {
+    label: 'Oops, belum tepat',
+    preset: 'fadeUp',
+    durationMs: 280,
+    bounceScale: 1,
+    haptic: false,
+    confetti: false,
+  },
+  timeUp: {
+    label: "Time's Up!",
+    preset: 'slideIn',
+    durationMs: 300,
+    bounceScale: 1.04,
+    haptic: false,
+    confetti: false,
+  },
 } as const satisfies Record<string, ResultBanner>;
 
 // Nama banner hasil ronde yang tersedia.

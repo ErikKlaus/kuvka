@@ -18,6 +18,9 @@ export const HAPTIC_EVENTS = {
 export type HapticEvent = keyof typeof HAPTIC_EVENTS;
 
 // Getar hanya berjalan bila pengaturan getar bernilai ON. O(1)
-export function getHapticStrength(event: HapticEvent, hapticsSetting: 'ON' | 'OFF'): HapticStrength | null {
+export function getHapticStrength(
+  event: HapticEvent,
+  hapticsSetting: 'ON' | 'OFF',
+): HapticStrength | null {
   return hapticsSetting === 'ON' ? HAPTIC_EVENTS[event] : null;
 }

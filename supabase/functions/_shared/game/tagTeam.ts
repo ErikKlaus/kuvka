@@ -14,11 +14,12 @@ export function responderIndex(roundNo: number): number {
   return (roundNo - 1) % TAG_TEAM_MEMBERS_PER_TEAM;
 }
 
-// Memilih satu penjawab tiap tim dari anggota terurut. O(1) untuk dua tim.
+// Memilih satu penjawab tiap tim dari anggota terurut, tim tanpa anggota di giliran itu dilewati. O(1)
 export function pickResponders(
   teams: Readonly<Record<TeamId, readonly string[]>>,
   roundNo: number,
 ): readonly string[] {
   const index = responderIndex(roundNo);
-  return [teams.A[index], teams.B[index]];
+  const responders = [teams.A[index], teams.B[index]];
+  return responders.filter((id): id is string => id !== undefined);
 }

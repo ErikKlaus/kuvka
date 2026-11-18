@@ -26,7 +26,7 @@ export function isValidDisplayName(name: string): boolean {
 // Mengambil kode dari tautan undangan, null bila tidak sah.
 export function parseInviteLink(link: string): string | null {
   const match = INVITE_LINK_PATTERN.exec(link);
-  return match ? match[1] : null;
+  return match?.[1] ?? null;
 }
 
 // Membentuk tautan undangan dari kode.

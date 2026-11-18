@@ -101,10 +101,34 @@ export interface PoseEnterSpec {
 
 // Transisi masuk ke tiap pose. Pose lama memudar selama crossfadeMs.
 export const MASCOT_POSE_ENTER = {
-  GREETING: { durationMs: 420, scaleFrom: 0.85, translateYFrom: 24, crossfadeMs: 180, curve: 'outBack' },
-  HAPPY: { durationMs: 320, scaleFrom: 0.9, translateYFrom: 10, crossfadeMs: 160, curve: 'outBack' },
-  THINKING: { durationMs: 260, scaleFrom: 0.97, translateYFrom: 4, crossfadeMs: 200, curve: 'outCubic' },
-  SURPRISED_SOFT: { durationMs: 240, scaleFrom: 1.06, translateYFrom: -4, crossfadeMs: 150, curve: 'outCubic' },
+  GREETING: {
+    durationMs: 420,
+    scaleFrom: 0.85,
+    translateYFrom: 24,
+    crossfadeMs: 180,
+    curve: 'outBack',
+  },
+  HAPPY: {
+    durationMs: 320,
+    scaleFrom: 0.9,
+    translateYFrom: 10,
+    crossfadeMs: 160,
+    curve: 'outBack',
+  },
+  THINKING: {
+    durationMs: 260,
+    scaleFrom: 0.97,
+    translateYFrom: 4,
+    crossfadeMs: 200,
+    curve: 'outCubic',
+  },
+  SURPRISED_SOFT: {
+    durationMs: 240,
+    scaleFrom: 1.06,
+    translateYFrom: -4,
+    crossfadeMs: 150,
+    curve: 'outCubic',
+  },
   SLEEPING: { durationMs: 600, scaleFrom: 1, translateYFrom: 6, crossfadeMs: 360, curve: 'sine' },
 } as const satisfies Record<MascotPose, PoseEnterSpec>;
 
@@ -153,7 +177,12 @@ export const MASCOT_STATE_POSE = {
 } as const satisfies Record<MascotState, MascotPose>;
 
 // Mode berpasangan yang menampilkan Kavi di samping Kuvi.
-export const KAVI_PAIR_MODES: readonly ModeId[] = ['knowYourPartner', 'heartToHeart', 'thisOrThat', 'doodleDate'];
+export const KAVI_PAIR_MODES: readonly ModeId[] = [
+  'knowYourPartner',
+  'heartToHeart',
+  'thisOrThat',
+  'doodleDate',
+];
 
 // Kemunculan Kavi: tertunda, geser dari kanan, ayun berlawanan fase dengan Kuvi.
 export const KAVI_ENTRANCE = {

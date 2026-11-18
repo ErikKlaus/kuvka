@@ -327,7 +327,8 @@ export const COPY_STATES = {
     seriousNote: 'Soalnya agak serius',
     scrollHint: 'Geser buat lihat semua',
     differentAnswersTitle: 'Jawaban kalian beda, dan itu nggak apa-apa',
-    differentAnswersBody: 'Kalian saling paham walau pilihannya nggak sama. Seru buat diobrolin abis main.',
+    differentAnswersBody:
+      'Kalian saling paham walau pilihannya nggak sama. Seru buat diobrolin abis main.',
     expandStory: 'Lihat cerita lengkap',
     collapseStory: 'Tutup cerita',
     sceneThemeLabel: 'Gambar ini:',
@@ -371,7 +372,8 @@ export const COPY_STATES = {
     timerBar: (seconds: number) => `Sisa waktu ${seconds} detik`,
     readingTimer: (seconds: number) => `Waktu baca, jawaban kebuka dalam ${seconds} detik`,
     lockedIn: 'Jawaban sudah dikunci, Locked in',
-    waitingOthers: (answered: number, total: number) => `${answered} dari ${total} pemain sudah jawab`,
+    waitingOthers: (answered: number, total: number) =>
+      `${answered} dari ${total} pemain sudah jawab`,
     lives: (n: number, total: number) => `Nyawa tersisa ${n} dari ${total}`,
     questionCard: (story: string | null, question: string) =>
       story === null ? question : `${story}. ${question}`,
@@ -383,11 +385,13 @@ export const COPY_STATES = {
     statusAway: 'Away',
     statusLocked: 'Locked in',
     brushSize: (label: string) => `Ukuran kuas ${label}`,
-    colorSwatch: (name: string, selected: boolean) => `Warna ${name}${selected ? ', terpilih' : ''}`,
+    colorSwatch: (name: string, selected: boolean) =>
+      `Warna ${name}${selected ? ', terpilih' : ''}`,
     undo: 'Undo, batalkan goresan terakhir',
     clear: 'Clear, kosongkan kanvas',
     done: 'Done, selesai menggambar',
-    avatarColor: (name: string, selected: boolean) => `Warna avatar ${name}${selected ? ', terpilih' : ''}`,
+    avatarColor: (name: string, selected: boolean) =>
+      `Warna avatar ${name}${selected ? ', terpilih' : ''}`,
     nameCounter: (len: number, max: number) => `${len} dari ${max} karakter`,
     errorAlert: (message: string) => `Galat: ${message}`,
   },

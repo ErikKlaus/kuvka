@@ -77,10 +77,42 @@ export interface EdgeDecorSpec {
 
 // Daun mint-300 dan bunga butter-300 di tepi bawah layar hero.
 export const HERO_EDGE_DECOR = [
-  { kind: 'leaf', color: 'mint-300', anchorX: 0.04, sizePx: 56, swayDeg: 3, periodMs: 5200, phase: 0 },
-  { kind: 'flower', color: 'butter-300', anchorX: 0.2, sizePx: 36, swayDeg: 5, periodMs: 4400, phase: 0.2 },
-  { kind: 'leaf', color: 'mint-300', anchorX: 0.82, sizePx: 60, swayDeg: -3, periodMs: 5600, phase: 0.5 },
-  { kind: 'flower', color: 'butter-300', anchorX: 0.94, sizePx: 40, swayDeg: -5, periodMs: 4800, phase: 0.7 },
+  {
+    kind: 'leaf',
+    color: 'mint-300',
+    anchorX: 0.04,
+    sizePx: 56,
+    swayDeg: 3,
+    periodMs: 5200,
+    phase: 0,
+  },
+  {
+    kind: 'flower',
+    color: 'butter-300',
+    anchorX: 0.2,
+    sizePx: 36,
+    swayDeg: 5,
+    periodMs: 4400,
+    phase: 0.2,
+  },
+  {
+    kind: 'leaf',
+    color: 'mint-300',
+    anchorX: 0.82,
+    sizePx: 60,
+    swayDeg: -3,
+    periodMs: 5600,
+    phase: 0.5,
+  },
+  {
+    kind: 'flower',
+    color: 'butter-300',
+    anchorX: 0.94,
+    sizePx: 40,
+    swayDeg: -5,
+    periodMs: 4800,
+    phase: 0.7,
+  },
 ] as const satisfies readonly EdgeDecorSpec[];
 
 // Dekorasi tumbuh dari bawah saat layar hero masuk.

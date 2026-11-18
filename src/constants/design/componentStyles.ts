@@ -1,6 +1,13 @@
-import { Palette } from '@/constants/theme';
+import { Palette } from '@constants/theme';
 
-import { AnswerCardSize, ButtonSize, ChipSize, PlayerSlotSize, StepMarkerSize, TimeBarSize } from './componentSizes';
+import {
+  AnswerCardSize,
+  ButtonSize,
+  ChipSize,
+  PlayerSlotSize,
+  StepMarkerSize,
+  TimeBarSize,
+} from './componentSizes';
 import { ExtraColors } from './extraColors';
 import { SolidShadows } from './shadows';
 
@@ -32,7 +39,8 @@ export const PressFeedback = {
 
 export type PressFeedbackName = keyof typeof PressFeedback;
 
-export type ButtonVariantName = 'primary' | 'secondary' | 'periwinkle' | 'heroCompanion' | 'text' | 'icon';
+export type ButtonVariantName =
+  'primary' | 'secondary' | 'periwinkle' | 'heroCompanion' | 'text' | 'icon';
 export type ButtonStateName = 'default' | 'pressed' | 'focused' | 'loading' | 'disabled';
 
 export type ButtonStyleSpec = {
@@ -124,13 +132,25 @@ const disabledOverride = {
 export function buttonStyle(variant: ButtonVariantName, state: ButtonStateName): ButtonStyleSpec {
   const base = buttonBase[variant];
   if (state === 'disabled') {
-    return { ...base, ...disabledOverride, borderWidth: 0, opacity: StateOpacity.full, translateY: 0 };
+    return {
+      ...base,
+      ...disabledOverride,
+      borderWidth: 0,
+      opacity: StateOpacity.full,
+      translateY: 0,
+    };
   }
   if (state === 'pressed') {
     return { ...base, shadowOffset: 0, opacity: StateOpacity.full, translateY: base.shadowOffset };
   }
   if (state === 'focused') {
-    return { ...base, borderColor: Palette['pink-500'], borderWidth: ButtonSize.secondaryBorderWidth, opacity: StateOpacity.full, translateY: 0 };
+    return {
+      ...base,
+      borderColor: Palette['pink-500'],
+      borderWidth: ButtonSize.secondaryBorderWidth,
+      opacity: StateOpacity.full,
+      translateY: 0,
+    };
   }
   if (state === 'loading') {
     return { ...base, opacity: StateOpacity.full, translateY: 0 };
@@ -138,7 +158,8 @@ export function buttonStyle(variant: ButtonVariantName, state: ButtonStateName):
   return { ...base, opacity: StateOpacity.full, translateY: 0 };
 }
 
-export type AnswerCardStateName = 'default' | 'pressed' | 'selected' | 'correct' | 'wrong' | 'disabled';
+export type AnswerCardStateName =
+  'default' | 'pressed' | 'selected' | 'correct' | 'wrong' | 'disabled';
 
 // Enam keadaan kartu jawaban persis tabel 10.5
 export const AnswerCardStyles = {
@@ -206,7 +227,8 @@ export const AnswerBadgeColor = {
 
 export type AnswerBadgeColorValue = (typeof AnswerBadgeColor)[AnswerCardStateName];
 
-export type ChipKindName = 'host' | 'ready' | 'bot' | 'teamA' | 'teamB' | 'category' | 'studyCase' | 'round';
+export type ChipKindName =
+  'host' | 'ready' | 'bot' | 'teamA' | 'teamB' | 'category' | 'studyCase' | 'round';
 
 // Warna cip per jenis. Host pink-100, Ready mint, BOT periwinkle, Team A butter, Team B lavender
 export const ChipColors = {

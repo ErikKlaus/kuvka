@@ -10,7 +10,13 @@ export type AssetFolder = (typeof ASSET_FOLDERS)[keyof typeof ASSET_FOLDERS];
 
 // Batas format, dimensi, dan ukuran per jenis aset dari tabel 18.3.
 export const ASSET_LIMITS = {
-  flags: { format: 'svg', fallbackFormat: 'webp', maxWidthPx: 320, maxHeightPx: 240, maxSizeKb: 10 },
+  flags: {
+    format: 'svg',
+    fallbackFormat: 'webp',
+    maxWidthPx: 320,
+    maxHeightPx: 240,
+    maxSizeKb: 10,
+  },
   questions: { format: 'webp', quality: 75, maxWidthPx: 640, maxHeightPx: 480, maxSizeKb: 40 },
   illustrations: { format: 'webp', quality: 80, maxWidthPx: 720, maxHeightPx: 720, maxSizeKb: 50 },
   appImages: { format: 'png', maxSizeKb: 200 },
