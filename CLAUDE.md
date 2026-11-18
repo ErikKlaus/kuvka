@@ -34,6 +34,33 @@ Batas pemakaian ketiga skill bahasa:
 Bila MCP atau salah satu skill tidak tersedia, hentikan pekerjaan dan laporkan. Jangan menggantinya dengan tebakan.
 
 Aturan 4 juga berlaku untuk aset. Claude tidak pernah mengunduh gambar, fon, atau suara. Alur pengadaan aset diatur pada bagian 18.
+9. **Referensi UI** Setiap membuat UI selalu berpatokan pada D:\Users\Erik\git\kuvka\Kuvka Mobile UI UX v2.html
+
+## 2.1 Papan Tugas: `TASK.md`
+
+`TASK.md` di akar repositori adalah daftar kerja tunggal proyek. Setiap butirnya memiliki ID (contoh `ROOM-07`), rujukan ke `PRD.md` dan `CLAUDE.md`, kriteria selesai, dan ketergantungan. Aturan berikut mengikat pada setiap tugas tanpa pengecualian:
+
+1. **Baca sebelum mulai.** Sebelum mengerjakan tugas apa pun, buka `TASK.md`, cari butir terkait, dan periksa kolom "Bergantung". Bila ada butir yang belum selesai, kerjakan itu lebih dahulu atau laporkan ke pemilik produk.
+2. **Tandai saat mulai.** Ubah `- [ ]` menjadi `- [~]` pada butir yang sedang dikerjakan. Satu agen hanya memegang butir yang sedang ia kerjakan.
+3. **Perbarui saat selesai.** Setelah Definisi Selesai (bagian 16) terpenuhi, ubah `- [~]` menjadi `- [x]` pada commit yang sama dengan kodenya. Mencentang `- [x]` sebelum unit test dan lint lulus dilarang.
+4. **Tandai bila terblokir.** Ubah menjadi `- [!]` dan tulis satu baris alasan di bawah butir, misalnya menunggu DEP atau OQ dari pemilik produk. Jangan mengerjakan butir lain yang bergantung padanya.
+5. **Catat temuan baru.** Pekerjaan yang ditemukan di tengah tugas dan belum ada di daftar ditambahkan sebagai butir baru di tahap yang sesuai, dengan ID berikutnya dari prefix itu, lalu dilaporkan di akhir tugas. Pekerjaan tidak dikerjakan diam-diam di luar daftar.
+6. **Satu tugas, satu butir.** Pesan commit menyebut ID butir, contoh `feat(rooms): add atomic join service (ROOM-07)`. Tugas yang menyentuh banyak butir dipecah.
+7. **Perbarui ringkasan.** Tabel ringkasan di kepala `TASK.md` (jumlah butir per tahap dan per status) diperbarui setiap kali status butir berubah.
+8. **Jangan menghapus butir.** Butir yang batal ditandai `- [-]` dengan satu baris alasan, supaya riwayat keputusan tetap terbaca.
+9. **Laporan akhir.** Laporan akhir setiap tugas menyebut ID butir yang selesai, yang diblokir, dan yang baru ditambahkan.
+
+Tugas yang selesai tanpa memperbarui `TASK.md` dianggap belum selesai.
+
+Arti penanda status:
+
+| Penanda | Arti |
+|---|---|
+| `- [ ]` | Belum dikerjakan |
+| `- [~]` | Sedang dikerjakan |
+| `- [x]` | Selesai dan memenuhi Definisi Selesai |
+| `- [!]` | Terblokir, alasan dicatat di bawah butir |
+| `- [-]` | Dibatalkan, alasan dicatat di bawah butir |
 
 ## 3. Ringkasan Produk
 
@@ -1386,7 +1413,7 @@ Migrasi, deploy Edge Function, pembuatan tipe, log, dan advisor dikerjakan lewat
 14. Aksesibilitas, Lite Mode, dan penyempurnaan visual.
 15. Build APK dan penerapan ke `kuvka-prod`.
 
-Selesaikan satu tahap beserta unit test-nya sebelum memulai tahap berikutnya.
+Selesaikan satu tahap beserta unit test-nya sebelum memulai tahap berikutnya. Rincian per butir kerja ada di `TASK.md` (bagian 2.1), dan setiap butir yang selesai wajib dicentang di sana.
 
 ## 16. Definisi Selesai
 
@@ -1403,15 +1430,17 @@ Selesaikan satu tahap beserta unit test-nya sebelum memulai tahap berikutnya.
 - Teks baru sudah melewati `/bahasa-inti`, `/humanizer-id`, dan `/stop-slop` sesuai bagian 2.
 - Aset baru tercatat di `ASSETS.md` dan memenuhi batas ukuran bagian 18.3.
 - Unit test anggaran performa (bagian 19.6) lulus.
+- `TASK.md` sudah diperbarui sesuai bagian 2.1: butir yang selesai dicentang `- [x]`, temuan baru dicatat, dan tabel ringkasan benar.
 
 ## 17. Cara Kerja Claude
 
+- Buka `TASK.md` lebih dahulu. Kerjakan butir yang tersedia, tandai `- [~]` saat mulai dan `- [x]` saat selesai (bagian 2.1).
 - Baca berkas terkait sebelum mengubah kode. Ikuti pola yang sudah ada.
 - Sampaikan rencana singkat untuk perubahan yang menyentuh lebih dari 3 berkas.
 - Buat perubahan sekecil mungkin. Jangan merapikan kode di luar lingkup tugas.
 - Tanyakan dahulu sebelum menambah dependensi, mengubah model data, mengubah policy RLS, atau mengubah event Realtime.
 - Tulis pesan commit dengan format Conventional Commits, contoh: `feat(rooms): add atomic join service`.
-- Laporkan asumsi, risiko, dan bagian yang belum teruji pada akhir setiap tugas.
+- Laporkan asumsi, risiko, dan bagian yang belum teruji pada akhir setiap tugas, beserta ID butir `TASK.md` yang selesai, terblokir, dan baru ditambahkan.
 
 ## 18. Aset
 

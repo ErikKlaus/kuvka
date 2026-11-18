@@ -3,11 +3,11 @@
 | Butir | Isi |
 |---|---|
 | Produk | Kuvka, gim kuis multipemain untuk pasangan dan teman |
-| Versi dokumen | 1.1 |
+| Versi dokumen | 1.2 |
 | Tanggal | 17 November 2026 |
 | Pemilik produk | Rik |
 | Status | Eksperimen pribadi, belum dirilis ke toko aplikasi |
-| Dokumen pendamping | `CLAUDE.md` (aturan teknis dan desain), kanvas "Kuvka Mobile UI/UX v2" (51 layar), `ASSETS.md` (daftar aset) |
+| Dokumen pendamping | `CLAUDE.md` (aturan teknis dan desain), `TASK.md` (daftar kerja per butir), kanvas "Kuvka Mobile UI/UX v2" (51 layar), `ASSETS.md` (daftar aset) |
 
 ## 0. Cara Membaca Dokumen Ini
 
@@ -435,12 +435,13 @@ Bagian ini menerapkan anjuran Anthropic untuk bekerja dengan Claude: beri kontek
 
 **Urutan kerja Claude untuk setiap tugas:**
 
-1. Baca baris kebutuhan di PRD ini, bagian `CLAUDE.md` yang dirujuk, dan layar kanvas yang dirujuk.
+1. Buka `TASK.md`, cari butir terkait, periksa ketergantungannya, dan tandai `- [~]`. Lalu baca baris kebutuhan di PRD ini, bagian `CLAUDE.md` yang dirujuk, dan layar kanvas yang dirujuk.
 2. Sampaikan rencana singkat bila perubahan menyentuh lebih dari 3 berkas.
 3. Tulis unit test yang gagal dari kriteria penerimaan.
 4. Tulis kode sampai lulus, lalu rapikan.
 5. Periksa Definisi Selesai (`CLAUDE.md` bagian 16).
-6. Laporkan: ID yang selesai, asumsi, bagian yang tidak tercakup unit test, dan butir bagian 15 yang tersentuh.
+6. Perbarui `TASK.md`: centang `- [x]` butir yang selesai, tandai `- [!]` yang terblokir, tambahkan butir baru untuk temuan, dan perbarui tabel ringkasan.
+7. Laporkan: ID kebutuhan dan ID butir `TASK.md` yang selesai, asumsi, bagian yang tidak tercakup unit test, dan butir bagian 15 yang tersentuh.
 
 **Contoh permintaan yang baik:**
 
@@ -457,6 +458,8 @@ dan migrasi berisi constraint unik beserta fungsi submit_answer.
 - Claude tidak mengubah lingkup, prioritas, atau kriteria penerimaan. Usulan perubahan disampaikan sebagai pertanyaan.
 - Bila kriteria penerimaan tidak dapat diperiksa dengan unit test, Claude menyebutnya dan menyerahkan pemeriksaan kepada pemilik produk.
 - Bila kanvas, PRD, dan `CLAUDE.md` berbeda, Claude mengikuti urutan pada bagian 0 atau bertanya.
+
+**Pembaruan `TASK.md`.** `TASK.md` memecah PRD ini menjadi butir kerja kecil yang dapat dicentang. Setiap tugas wajib memperbarui `TASK.md` pada commit yang sama dengan kodenya (`CLAUDE.md` bagian 2.1). Tugas yang selesai tanpa pembaruan itu dianggap belum selesai. Saat PRD berubah, pemilik produk menambah atau menyesuaikan butir `TASK.md` yang terdampak pada tugas yang sama.
 
 **Pembaruan dokumen.** Saat sebuah keputusan terbuka dijawab, pemilik produk memperbarui PRD ini dan `CLAUDE.md` pada tugas yang sama, lalu menaikkan versi dokumen.
 
