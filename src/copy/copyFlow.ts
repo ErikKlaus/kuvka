@@ -175,7 +175,7 @@ export const COPY_FLOW = {
     playerLockedIn: (name: string): string => `${name} Locked in!`,
     yourChoice: 'Pilihan kamu',
     you: 'Kamu',
-    nextRoundSoon: 'Next round bentar lagi…',
+    nextRoundSoon: 'Next round',
     nextRoundStarting: 'Next round mulai sebentar lagi…',
     buttons: {
       viewFinal: 'Lihat hasil akhir',

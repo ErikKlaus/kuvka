@@ -146,6 +146,39 @@ export function LobbyScreen({
           </View>
         </View>
 
+        {room.players.length < 2 ? <SpeechBubble text={COPY.waiting.partnerJoin} /> : null}
+
+        <View className="flex-row flex-wrap gap-3" testID="lobby-slots-grid">
+          {slots.map((player, index) => (
+            <View key={player?.id ?? `empty-${index}`} className="w-[47%]">
+              <PlayerSlot
+                testID={`lobby-slot-${index}`}
+                displayName={player?.displayName ?? null}
+                avatarColor={(player?.avatarColor as AvatarColorKey | undefined) ?? 'pink'}
+                isHost={player?.userId === room.hostId}
+                isReady={Boolean(player?.isReady)}
+                isBot={Boolean(player?.isBot)}
+                team={player?.team ?? null}
+                onAddPress={isHost && allowsBots ? onAddBot : undefined}
+              />
+            </View>
+          ))}
+        </View>
+
+        {!startCheck.canStart ? (
+          <View
+            testID="lobby-checklist"
+            className="rounded-card border border-pink-200 bg-pink-100 p-4 gap-1.5"
+          >
+            <Text variant="bodyBold">{COPY.lobbyBlocked.title}</Text>
+            {startCheck.reasons.map((reason) => (
+              <Text key={reason} variant="caption" tone="secondary">
+                {`• ${COPY.errorCodeToCopy[reason as keyof typeof COPY.errorCodeToCopy] ?? reason}`}
+              </Text>
+            ))}
+          </View>
+        ) : null}
+
         <View
           testID="lobby-mode-picker"
           className="rounded-[26px] border border-pink-200 bg-pink-100/70 p-1.5"
@@ -198,39 +231,6 @@ export function LobbyScreen({
             ) : null}
           </View>
         </View>
-
-        {room.players.length < 2 ? <SpeechBubble text={COPY.waiting.partnerJoin} /> : null}
-
-        <View className="flex-row flex-wrap gap-3" testID="lobby-slots-grid">
-          {slots.map((player, index) => (
-            <View key={player?.id ?? `empty-${index}`} className="w-[47%]">
-              <PlayerSlot
-                testID={`lobby-slot-${index}`}
-                displayName={player?.displayName ?? null}
-                avatarColor={(player?.avatarColor as AvatarColorKey | undefined) ?? 'pink'}
-                isHost={player?.userId === room.hostId}
-                isReady={Boolean(player?.isReady)}
-                isBot={Boolean(player?.isBot)}
-                team={player?.team ?? null}
-                onAddPress={isHost && allowsBots ? onAddBot : undefined}
-              />
-            </View>
-          ))}
-        </View>
-
-        {!startCheck.canStart ? (
-          <View
-            testID="lobby-checklist"
-            className="rounded-card border border-pink-200 bg-pink-100 p-4 gap-1.5"
-          >
-            <Text variant="bodyBold">{COPY.lobbyBlocked.title}</Text>
-            {startCheck.reasons.map((reason) => (
-              <Text key={reason} variant="caption" tone="secondary">
-                {`• ${COPY.errorCodeToCopy[reason as keyof typeof COPY.errorCodeToCopy] ?? reason}`}
-              </Text>
-            ))}
-          </View>
-        ) : null}
 
         <View className="gap-3 pt-2">
           {isHost ? (
