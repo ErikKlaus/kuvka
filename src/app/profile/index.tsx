@@ -1,39 +1,41 @@
 import { useRouter } from 'expo-router';
-import { View } from 'react-native';
 
-import { Button } from '@components/Button/Button';
-import { ScreenContainer } from '@components/ScreenContainer/ScreenContainer';
-import { ScreenHeader } from '@components/ScreenHeader/ScreenHeader';
-import { Text } from '@components/Text/Text';
 import { ROUTE_PATHS } from '@constants/app/routes';
-import { COPY } from '@copy/copy';
+import { ProfileScreen } from '@screens/Profile/ProfileScreen';
 import { signOutSession } from '@services/authService';
 import { getSupabaseClient } from '@services/supabaseClient';
+import { useRoomStore } from '@stores/useRoomStore';
 import { useSessionStore } from '@stores/useSessionStore';
+import { useDeviceSettings } from '@theme/DeviceSettingsProvider';
 
-// Rute tipis Profile: menampilkan info dasar pengguna dan aksi Keluar sesi.
+// Rute tipis Profile: menyambungkan ProfileScreen ke sesi, pengaturan perangkat, dan logout Google.
 export default function ProfileRoute() {
   const router = useRouter();
   const displayName = useSessionStore((s) => s.session?.displayName ?? 'Kamu');
   const signOut = useSessionStore((s) => s.signOut);
+  const clearRoom = useRoomStore((s) => s.clearRoom);
+  const { settings, setSetting } = useDeviceSettings();
 
   return (
-    <ScreenContainer variant="default">
-      <ScreenHeader title={COPY.profile.title} onBack={() => router.back()} />
-      <View className="flex-1 justify-between py-6">
-        <View className="items-center gap-2">
-          <Text variant="title">{displayName}</Text>
-        </View>
-        <Button
-          label={COPY.profile.signOut}
-          variant="secondary"
-          onPress={() => {
-            void signOut(() => signOutSession(getSupabaseClient())).finally(() => {
-              router.replace(ROUTE_PATHS.Login as never);
-            });
-          }}
-        />
-      </View>
-    </ScreenContainer>
+    <ProfileScreen
+      displayName={displayName}
+      liteMode={settings.liteMode}
+      mascotMotion={settings.mascotMotion}
+      onChangeLiteMode={(value) => {
+        void setSetting('liteMode', value);
+      }}
+      onChangeMascotMotion={(value) => {
+        void setSetting('mascotMotion', value);
+      }}
+      onOpenSettings={() => router.push(ROUTE_PATHS.Settings as never)}
+      onOpenHistory={() => router.push(ROUTE_PATHS.History as never)}
+      onSignOut={() => {
+        clearRoom();
+        void signOut(() => signOutSession(getSupabaseClient())).finally(() => {
+          router.replace(ROUTE_PATHS.Login as never);
+        });
+      }}
+      onBack={() => router.back()}
+    />
   );
 }

@@ -4,12 +4,18 @@ import { COPY } from '@copy/copy';
 import { HomeScreen } from './HomeScreen';
 
 describe('HomeScreen', () => {
-  it('renders text from copy and lets user quick-create room from featured mode pills', async () => {
+  it('renders text from copy and lets user quick-create room or open profile from avatar', async () => {
     const onCreateRoom = jest.fn();
-    await render(<HomeScreen displayName="Sari" onCreateRoom={onCreateRoom} />);
+    const onOpenProfile = jest.fn();
+    await render(
+      <HomeScreen displayName="Sari" onCreateRoom={onCreateRoom} onOpenProfile={onOpenProfile} />,
+    );
     expect(screen.getByText(COPY.brand.name)).toBeTruthy();
     expect(screen.getByTestId('home-avatar-badge')).toBeTruthy();
     expect(screen.getByTestId('home-mode-showcase')).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('home-avatar-badge'));
+    expect(onOpenProfile).toHaveBeenCalledTimes(1);
 
     await fireEvent.press(screen.getByTestId('home-mode-pill-SPEED_BATTLE'));
     expect(onCreateRoom).toHaveBeenCalledWith('SPEED_BATTLE');

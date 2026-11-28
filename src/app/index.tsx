@@ -46,6 +46,7 @@ export default function Index() {
       onCreateRoom={(mode) => void handleCreateRoom(mode)}
       onJoinRoom={(code) => void handleJoinRoom(code)}
       onOpenGallery={() => router.push(ROUTE_PATHS.Gallery as never)}
+      onOpenProfile={() => router.push(ROUTE_PATHS.Profile as never)}
     />
   );
 }

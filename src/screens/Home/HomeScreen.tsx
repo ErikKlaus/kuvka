@@ -18,6 +18,7 @@ export interface HomeScreenProps {
   readonly onCreateRoom?: (mode?: GameMode) => void;
   readonly onJoinRoom?: (code: string) => void;
   readonly onOpenGallery?: () => void;
+  readonly onOpenProfile?: () => void;
   readonly joinError?: string | null;
 }
 
@@ -36,6 +37,7 @@ export function HomeScreen({
   onCreateRoom,
   onJoinRoom,
   onOpenGallery,
+  onOpenProfile,
   joinError = null,
 }: HomeScreenProps) {
   const [code, setCode] = useState('');
@@ -57,14 +59,17 @@ export function HomeScreen({
               {COPY.home.greeting(displayName)}
             </Text>
           </View>
-          <View
+          <Pressable
             testID="home-avatar-badge"
+            accessibilityRole="button"
+            accessibilityLabel="Buka profil saya"
+            onPress={() => onOpenProfile?.()}
             className="h-14 w-14 items-center justify-center rounded-full border-2 border-pink-300 bg-pink-200"
           >
             <Text variant="title" className="text-plum-900">
               {initial}
             </Text>
-          </View>
+          </Pressable>
         </View>
 
         <View className="rounded-[28px] border border-pink-300 bg-pink-100 p-1.5">
