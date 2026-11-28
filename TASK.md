@@ -27,10 +27,10 @@ Daftar kerja tunggal proyek, dipecah dari `PRD.md` (apa), `AGENTS.md` (bagaimana
 | Tahap 1 dan 2: Kerangka, tooling, tema, komponen dasar | SETUP 28, UI 46, DOC 12 | 86 | 76 | 0 | 10 | 0 | 0 |
 | Tahap 3 dan 4: Basis data, RLS, seed, autentikasi, navigasi | DB 40, AUTH 29 | 69 | 52 | 0 | 1 | 0 | 16 |
 | Tahap 5 dan 6: Modul @game, room, lobi, realtime | GAME 33, ROOM 45 | 78 | 76 | 0 | 0 | 0 | 2 |
-| Tahap 7 sampai 10: Game engine, Speed Battle, bot, mode lain | ENG 33, BOT 12, MODE 33 | 78 | 44 | 0 | 0 | 0 | 34 |
+| Tahap 7 sampai 10: Game engine, Speed Battle, bot, mode lain | ENG 33, BOT 12, MODE 33 | 78 | 63 | 0 | 0 | 0 | 15 |
 | Tahap 11 sampai 13: Doodle Date, Gallery, Arcade Rush, profil | DOODLE 32, ARC 27, PROF 28 | 87 | 0 | 0 | 0 | 0 | 87 |
 | Tahap 13 sampai 15: Negative case, aksesibilitas, rilis | NEG 23, A11Y 22, REL 16 | 61 | 23 | 0 | 0 | 0 | 38 |
-| **Total** | | **459** | **271** | **0** | **11** | **0** | **177** |
+| **Total** | | **459** | **290** | **0** | **11** | **0** | **158** |
 
 Prefix: SETUP kerangka dan tooling, UI tema dan komponen, DOC dokumen dan aset, DB basis data, AUTH autentikasi dan navigasi, GAME modul `@game`, ROOM lobi dan realtime, ENG game engine dan Speed Battle, BOT bot, MODE mode lain, DOODLE Doodle Date dan Gallery, ARC Arcade Rush, PROF profil dan pengaturan, NEG negative case, A11Y aksesibilitas dan performa, REL rilis.
 
@@ -1428,17 +1428,17 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
 
 ### Survival dan Tag Team (MODE)
 
-- [ ] **MODE-01** Tulis `survivalMode` (penjawab, `scoreRound`, `isFinished`) memakai `survival.ts`
+- [x] **MODE-01** Tulis `survivalMode` (penjawab, `scoreRound`, `isFinished`) memakai `survival.ts`
   - Rujukan: FR-MODE-02, AGENTS.md 4.6
   - Selesai bila: `survivalMode.test.ts` memeriksa `loses one life on a wrong or empty answer`, `finishes when one participant remains`, dan `highest score wins when all are out in the same round`
   - Bergantung: ENG-01, ENG-03
 
-- [ ] **MODE-02** Sambungkan nyawa ke `apply_round_result` dan tersisihnya peserta (tidak boleh menjawab, tetap menonton)
+- [x] **MODE-02** Sambungkan nyawa ke `apply_round_result` dan tersisihnya peserta (tidak boleh menjawab, tetap menonton)
   - Rujukan: AGENTS.md 4.6, 8
   - Selesai bila: `submit_answer` menolak peserta tanpa nyawa dengan kode galat; `survivalMode.test.ts` memeriksa `eliminated players are removed from responders`
   - Bergantung: MODE-01, ENG-11, ENG-12
 
-- [ ] **MODE-03** Bangun layar Survival M2 (baris nyawa hati 20 px, "Yah, kamu out!", "Last One Standing")
+- [x] **MODE-03** Bangun layar Survival M2 (baris nyawa hati 20 px, "Yah, kamu out!", "Last One Standing")
   - Rujukan: FR-MODE-02, AGENTS.md 10.5, kanvas M2
   - Selesai bila: `SurvivalScreen.test.tsx` memeriksa `renders lives and the out state` dan `spectator view disables options`
   - Bergantung: MODE-02, ENG-26
@@ -1448,7 +1448,7 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
   - Selesai bila: usulan susunan hasil ronde Survival ditulis sebagai catatan desain dan disetujui pemilik produk; `SurvivalReveal.test.tsx` memeriksa sisa nyawa dan klasemen
   - Bergantung: MODE-03, ENG-27, ENG-33
 
-- [ ] **MODE-05** Tulis `tagTeamMode` (satu penjawab per tim, bergantian, skor tim) memakai `tagTeam.ts`
+- [x] **MODE-05** Tulis `tagTeamMode` (satu penjawab per tim, bergantian, skor tim) memakai `tagTeam.ts`
   - Rujukan: FR-MODE-03, AGENTS.md 4.7
   - Selesai bila: `tagTeamMode.test.ts` memeriksa `alternates the responder each round`, `requires exactly four participants`, dan `rejects an answer from a waiting member`
   - Bergantung: ENG-01, ENG-02
@@ -1458,7 +1458,7 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
   - Selesai bila: `submit_answer` memeriksa daftar penjawab tersimpan; `roundPayload.test.ts` memeriksa `lists responders per team`
   - Bergantung: MODE-05, ENG-12
 
-- [ ] **MODE-07** Bangun layar Tag Team M3 dan S3 (label "Giliran kamu!" dan "Giliran pasangan", opsi nonaktif, tombol "Kunci Jawaban")
+- [x] **MODE-07** Bangun layar Tag Team M3 dan S3 (label "Giliran kamu!" dan "Giliran pasangan", opsi nonaktif, tombol "Kunci Jawaban")
   - Rujukan: FR-MODE-03, AGENTS.md 10.9, kanvas M3, S3
   - Selesai bila: `TagTeamScreen.test.tsx` memeriksa `disables options with the waiting label` dan `requires Kunci Jawaban before submit`
   - Bergantung: MODE-06, ENG-27
@@ -1470,22 +1470,22 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
 
 ### Mode pasangan: matchMode (MODE)
 
-- [ ] **MODE-09** Tulis `matchMode` dengan `subjectRule` `ALTERNATE`, `BOTH`, `NONE`
+- [x] **MODE-09** Tulis `matchMode` dengan `subjectRule` `ALTERNATE`, `BOTH`, `NONE`
   - Rujukan: AGENTS.md 7.3, 4.4, 4.5, 4.13
   - Selesai bila: `matchMode.test.ts` memeriksa `alternates the subject per round`, `scores 100 to both on match`, dan `adds Perfect Sync bonus when both guesses are right`
   - Bergantung: ENG-01
 
-- [ ] **MODE-10** Tulis `fillSubjectForViewer` (penanda `{subject}` menjadi "kamu" atau nama pasangan)
+- [x] **MODE-10** Tulis `fillSubjectForViewer` (penanda `{subject}` menjadi "kamu" atau nama pasangan)
   - Rujukan: AGENTS.md 4.4, 4.16, `questionBank.ts`
   - Selesai bila: `fillSubjectForViewer.test.ts` memeriksa `uses kamu for the subject and the name for the partner` termasuk di `context`
   - Bergantung: MODE-09
 
-- [ ] **MODE-11** Tulis `pairUpPlayers` (pasangan dari tim lobi, 2 atau 4 manusia) dan aturan privasi rincian
+- [x] **MODE-11** Tulis `pairUpPlayers` (pasangan dari tim lobi, 2 atau 4 manusia) dan aturan privasi rincian
   - Rujukan: FR-MODE-06, AGENTS.md 4.2, 4.13
   - Selesai bila: `pairUp.test.ts` memeriksa `forms one pair for two players` dan `forms Team A and B for four`; `isDetailPrivate` dipakai untuk memilih penerima
   - Bergantung: MODE-09
 
-- [ ] **MODE-12** Tulis penghitung persentase kekompakan untuk tiga mode pasangan
+- [x] **MODE-12** Tulis penghitung persentase kekompakan untuk tiga mode pasangan
   - Rujukan: FR-MODE-07, AGENTS.md 4.5, 4.13
   - Selesai bila: `compatibility.test.ts` memeriksa `This or That uses matches over rounds` dan `Heart to Heart uses correct guesses over guesses`
   - Bergantung: MODE-09
@@ -1497,12 +1497,12 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
   - Selesai bila: check constraint `choice_id` terisi pada `ANSWER` dan `GUESS`; unik per `kind`; advisor tanpa temuan
   - Bergantung: ENG-12
 
-- [ ] **MODE-14** Sambungkan penilaian Know Your Partner di `close` (kecocokan dari pilihan subjek, tanpa bonus kecepatan, tanpa kunci)
+- [x] **MODE-14** Sambungkan penilaian Know Your Partner di `close` (kecocokan dari pilihan subjek, tanpa bonus kecepatan, tanpa kunci)
   - Rujukan: FR-MODE-04, AGENTS.md 4.4
   - Selesai bila: `knowYourPartner.test.ts` memeriksa `awards 100 to both members when guess equals the subject choice` dan `awards zero on empty`
   - Bergantung: MODE-09, MODE-13, ENG-17
 
-- [ ] **MODE-15** Bangun layar Know Your Partner M4 (sudut pandang subjek dan penebak)
+- [x] **MODE-15** Bangun layar Know Your Partner M4 (sudut pandang subjek dan penebak)
   - Rujukan: FR-MODE-04, AGENTS.md 4.4, kanvas M4
   - Selesai bila: `KnowYourPartnerScreen.test.tsx` memeriksa `subject sees kamu and guesser sees the name`; waktu jawab 15 detik
   - Bergantung: MODE-10, MODE-14, ENG-26
@@ -1534,12 +1534,12 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
   - Selesai bila: `privateDetail.test.ts` memeriksa `sends detail only to the own pair on four players` dan `other pair receives match status and score only`; kebijakan `realtime.messages` memakai `is_room_member` dan tim
   - Bergantung: MODE-11, MODE-19, ROOM (channel privat)
 
-- [ ] **MODE-21** Tulis `usePairChannel` (langganan channel pasangan, pembersihan saat layar ditinggalkan)
+- [x] **MODE-21** Tulis `usePairChannel` (langganan channel pasangan, pembersihan saat layar ditinggalkan)
   - Rujukan: AGENTS.md 7.7, 19.5
   - Selesai bila: `usePairChannel.test.ts` memeriksa `subscribes once and unsubscribes on unmount`; semua channel berbagi satu koneksi
   - Bergantung: MODE-20
 
-- [ ] **MODE-22** Bangun layar Heart to Heart M5 langkah 1 dan 2 dengan penanda "Step 1/2" dan "Kunci Jawaban"
+- [x] **MODE-22** Bangun layar Heart to Heart M5 langkah 1 dan 2 dengan penanda "Step 1/2" dan "Kunci Jawaban"
   - Rujukan: FR-MODE-05, AGENTS.md 10.5, 10.9, kanvas M5, S5; PRD 11 (langkah 1 Quick belum ada di kanvas)
   - Selesai bila: `HeartToHeartScreen.test.tsx` memeriksa `opens step 2 only after step 1 locks` dan `fills the subject placeholder per step`; waktu baca hanya di langkah 1
   - Bergantung: MODE-18, MODE-21, MODE-10, ENG-33
@@ -1566,34 +1566,34 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
 
 ### This or That (MODE)
 
-- [ ] **MODE-27** Sambungkan penilaian This or That di `close` (pilihan sama memberi 100 poin ke kedua anggota, dua opsi)
+- [x] **MODE-27** Sambungkan penilaian This or That di `close` (pilihan sama memberi 100 poin ke kedua anggota, dua opsi)
   - Rujukan: FR-MODE-07, AGENTS.md 4.5, 7.4
   - Selesai bila: `thisOrThat.test.ts` memeriksa `awards 100 to both on the same choice` dan `counts matches for the final percentage`
   - Bergantung: MODE-09, MODE-13, ENG-17
 
-- [ ] **MODE-28** Bangun layar This or That M6 (dua kartu bertumpuk, cip "or", kartu radius 28 px)
+- [x] **MODE-28** Bangun layar This or That M6 (dua kartu bertumpuk, cip "or", kartu radius 28 px)
   - Rujukan: FR-MODE-07, AGENTS.md 10.5, kanvas M6
   - Selesai bila: `ThisOrThatScreen.test.tsx` memeriksa `renders two stacked cards with the or chip` dan `locks on first tap`
   - Bergantung: MODE-27, ENG-25
 
-- [ ] **MODE-29** Bangun S7 pilihan panjang (judul display 22 px, penjelasan 3 baris, tinggi minimal 150 px)
+- [x] **MODE-29** Bangun S7 pilihan panjang (judul display 22 px, penjelasan 3 baris, tinggi minimal 150 px)
   - Rujukan: FR-CASE-03, AGENTS.md 10.9, kanvas S7
   - Selesai bila: `ThisOrThatLong.test.tsx` memeriksa `clamps the explanation to three lines` dan tidak terpotong pada skala 1,3
   - Bergantung: MODE-28, ENG-27
 
-- [ ] **MODE-30** Rancang dan bangun hasil ronde This or That dan hasil akhir "Kalian 80% kompak!"
+- [x] **MODE-30** Rancang dan bangun hasil ronde This or That dan hasil akhir "Kalian 80% kompak!"
   - Rujukan: FR-MODE-07, PRD 11, AGENTS.md 4.5, 5, OQ-09
   - Selesai bila: catatan desain disetujui; `ThisOrThatResult.test.tsx` memeriksa `shows the compatibility percentage from matches over rounds`
   - Bergantung: MODE-12, MODE-28, ENG-33
 
 ### Lintas mode (MODE)
 
-- [ ] **MODE-31** Hubungkan `getStrategy` ke enam mode kuis di `close`, `next`, dan `start`
+- [x] **MODE-31** Hubungkan `getStrategy` ke enam mode kuis di `close`, `next`, dan `start`
   - Rujukan: AGENTS.md 7.3, 7.8
   - Selesai bila: `strategyRegistry.test.ts` memeriksa `maps every non-creative mode to a strategy`; Doodle Date dan Arcade Rush tetap ditangani task tahap 11 dan 12
   - Bergantung: MODE-01, MODE-05, MODE-09, ENG-17
 
-- [ ] **MODE-32** Pastikan peta syarat mode di lobi (jumlah peserta, bot, Ready) dibaca dari `MODE_RULES` untuk semua mode kuis
+- [x] **MODE-32** Pastikan peta syarat mode di lobi (jumlah peserta, bot, Ready) dibaca dari `MODE_RULES` untuk semua mode kuis
   - Rujukan: FR-LOBBY-02, AGENTS.md 4.10, N5
   - Selesai bila: `startRequirements.test.ts` memeriksa daftar periksa untuk tiap mode dan alasan nonaktif "Belum bisa mulai nih"
   - Bergantung: ENG-16, MODE-31
