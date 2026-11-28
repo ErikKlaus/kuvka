@@ -14,17 +14,22 @@ export interface UseRoomChannelOptions {
   readonly deadlineMs?: number | null;
 }
 
+export interface UseRoomChannelResult {
+  readonly notifyRoomRefresh: () => void;
+}
+
 // Berlangganan channel privat room sekali per roomId, dengan backoff 1/2/4/8 dtk dan snapshot pemulihan.
 export function useRoomChannel({
   roomId,
   client,
   fetchSnapshot,
   deadlineMs = null,
-}: UseRoomChannelOptions): void {
+}: UseRoomChannelOptions): UseRoomChannelResult {
   const applyEvent = useRoomStore((s) => s.applyEvent);
   const applySnapshot = useRoomStore((s) => s.applySnapshot);
   const setReconnecting = useRoomStore((s) => s.setReconnecting);
   const attemptRef = useRef(0);
+  const subRef = useRef<RoomSubscription | null>(null);
 
   useEffect(() => {
     if (!roomId) return;
@@ -45,7 +50,20 @@ export function useRoomChannel({
       if (!active) return;
       sub = subscribeRoomChannel(client, roomId, {
         onEvent: (event, payload) => {
-          if (active) applyEvent(event, payload);
+          if (!active) return;
+          if (
+            event === 'room.state' &&
+            payload &&
+            typeof payload === 'object' &&
+            (payload as { refresh?: boolean }).refresh
+          ) {
+            void pullSnapshot();
+            return;
+          }
+          applyEvent(event, payload);
+        },
+        onPresenceSync: () => {
+          if (active) void pullSnapshot();
         },
         onStatus: (status) => {
           if (!active) return;
@@ -70,6 +88,7 @@ export function useRoomChannel({
           }
         },
       });
+      subRef.current = sub;
     };
 
     connect();
@@ -82,6 +101,7 @@ export function useRoomChannel({
 
     return () => {
       active = false;
+      subRef.current = null;
       if (retryTimer) clearTimeout(retryTimer);
       appSub.remove();
       void sub?.unsubscribe();
@@ -100,4 +120,10 @@ export function useRoomChannel({
       clearTimeout(timer);
     };
   }, [roomId, deadlineMs, fetchSnapshot, applySnapshot]);
+
+  return {
+    notifyRoomRefresh: () => {
+      void subRef.current?.broadcastRoomRefresh().catch(() => {});
+    },
+  };
 }

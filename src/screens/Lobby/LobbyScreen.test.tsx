@@ -128,4 +128,41 @@ describe('LobbyScreen', () => {
     await fireEvent.press(screen.getByTestId('mode-card-SURVIVAL'));
     expect(onToggleMode).toHaveBeenCalledWith('SURVIVAL');
   });
+
+  it('allows host to remove bots immediately and confirms before kicking a human player', async () => {
+    const onRemovePlayer = jest.fn();
+    await render(
+      <LobbyScreen
+        room={{
+          ...BASE_ROOM,
+          players: [
+            ...BASE_ROOM.players,
+            {
+              id: 'bot-1',
+              userId: null,
+              displayName: 'Mochi',
+              avatarColor: 'butter',
+              isBot: true,
+              team: null,
+              score: 0,
+              lives: 3,
+              isReady: true,
+              lastSeenAtMs: Date.now(),
+            },
+          ],
+        }}
+        currentUserId="u1"
+        onRemovePlayer={onRemovePlayer}
+      />,
+    );
+
+    expect(screen.queryByTestId('lobby-slot-0-remove')).toBeNull();
+    await fireEvent.press(screen.getByTestId('lobby-slot-2-remove'));
+    expect(onRemovePlayer).toHaveBeenCalledWith(expect.objectContaining({ id: 'bot-1' }));
+
+    await fireEvent.press(screen.getByTestId('lobby-slot-1-remove'));
+    expect(screen.getByTestId('lobby-kick-dialog')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('confirm-destructive-btn'));
+    expect(onRemovePlayer).toHaveBeenCalledWith(expect.objectContaining({ id: 'p2' }));
+  });
 });

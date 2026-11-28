@@ -16,10 +16,13 @@ import {
   addBot,
   getRoomState,
   joinRoom,
+  kickPlayer,
   leaveRoom,
+  removeBot,
   sendHeartbeat,
   setReady,
 } from '@services/roomService';
+import type { RoomPlayerSnapshot } from '@services/roomService';
 import { getSupabaseClient } from '@services/supabaseClient';
 import { useRoomStore } from '@stores/useRoomStore';
 import { useSessionStore } from '@stores/useSessionStore';
@@ -77,11 +80,23 @@ export default function LobbyRoute() {
     [],
   );
 
-  useRoomChannel({
+  const { notifyRoomRefresh } = useRoomChannel({
     client: getSupabaseClient() as never,
     roomId: room?.roomId ?? null,
     fetchSnapshot,
   });
+
+  useEffect(() => {
+    if (!room || room.status !== 'LOBBY') return;
+    const interval = setInterval(() => {
+      void getRoomState(getSupabaseClient(), room.roomId)
+        .then((snap) => applySnapshot(snap))
+        .catch(() => {});
+    }, 2500);
+    return () => {
+      clearInterval(interval);
+    };
+  }, [room?.roomId, room?.status, applySnapshot]);
 
   const onBeat = useCallback((roomId: string) => sendHeartbeat(getSupabaseClient(), roomId), []);
   useHeartbeat({ roomId: room?.roomId ?? null, onBeat });
@@ -139,6 +154,22 @@ export default function LobbyRoute() {
     try {
       await configureRoom(getSupabaseClient(), room.roomId, nextSettings);
       await refresh();
+      notifyRoomRefresh();
+    } catch (err) {
+      setErrorMessage(toAppError(err).message);
+    }
+  };
+
+  const handleRemovePlayer = async (player: RoomPlayerSnapshot) => {
+    setErrorMessage(null);
+    try {
+      if (player.isBot) {
+        await removeBot(getSupabaseClient(), room.roomId, player.id);
+      } else {
+        await kickPlayer(getSupabaseClient(), room.roomId, player.id);
+      }
+      await refresh();
+      notifyRoomRefresh();
     } catch (err) {
       setErrorMessage(toAppError(err).message);
     }
@@ -160,13 +191,22 @@ export default function LobbyRoute() {
       }}
       onToggleReady={(nextReady) => {
         void setReady(getSupabaseClient(), room.roomId, nextReady)
-          .then(refresh)
+          .then(async () => {
+            await refresh();
+            notifyRoomRefresh();
+          })
           .catch((err) => setErrorMessage(toAppError(err).message));
       }}
       onAddBot={() => {
         void addBot(getSupabaseClient(), room.roomId)
-          .then(refresh)
+          .then(async () => {
+            await refresh();
+            notifyRoomRefresh();
+          })
           .catch((err) => setErrorMessage(toAppError(err).message));
+      }}
+      onRemovePlayer={(player) => {
+        void handleRemovePlayer(player);
       }}
       onOpenSettings={() =>
         router.push(resolveRoutePath('RoomSettings', { code: room.code }) as never)

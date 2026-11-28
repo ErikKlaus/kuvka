@@ -16,8 +16,18 @@ export interface PlayerSlotProps {
   readonly isBot?: boolean;
   readonly team?: 'A' | 'B' | null;
   readonly onAddPress?: () => void;
+  readonly onRemovePress?: () => void;
   readonly testID?: string;
 }
+
+const REMOVE_BTN_STYLE = {
+  position: 'absolute' as const,
+  top: 8,
+  right: 8,
+  width: 28,
+  height: 28,
+  borderRadius: 9999,
+};
 
 const AVATAR_BG_CLASSES: Record<AvatarColorKey, string> = {
   pink: 'bg-pink-200',
@@ -45,6 +55,7 @@ export function PlayerSlot({
   isBot = false,
   team = null,
   onAddPress,
+  onRemovePress,
   testID = 'player-slot',
 }: PlayerSlotProps) {
   if (!displayName) {
@@ -86,8 +97,20 @@ export function PlayerSlot({
   return (
     <View
       testID={testID}
-      className="min-h-[124px] flex-1 items-center justify-center rounded-card border border-pink-200 bg-cream p-3"
+      className="relative min-h-[124px] flex-1 items-center justify-center rounded-card border border-pink-200 bg-cream p-3"
     >
+      {onRemovePress ? (
+        <Pressable
+          testID={`${testID}-remove`}
+          onPress={onRemovePress}
+          style={REMOVE_BTN_STYLE}
+          accessibilityRole="button"
+          accessibilityLabel={isBot ? `Hapus bot ${displayName}` : `Keluarkan ${displayName}`}
+          className="items-center justify-center border border-pink-200 bg-pink-100"
+        >
+          <Icon name="close" size={14} color={TOKENS.palette['plum-600']} />
+        </Pressable>
+      ) : null}
       <View
         testID={`${testID}-avatar`}
         className={`h-[64px] w-[64px] items-center justify-center rounded-full ${AVATAR_BG_CLASSES[avatarColor]}`}

@@ -30,6 +30,7 @@ export interface RoomSubscriptionHandlers {
 }
 
 export interface RoomSubscription {
+  readonly broadcastRoomRefresh: () => Promise<void>;
   readonly broadcastArcadeScore: (payload: unknown) => Promise<void>;
   readonly unsubscribe: () => Promise<void>;
 }
@@ -65,6 +66,13 @@ export function subscribeRoomChannel(
   });
 
   return {
+    async broadcastRoomRefresh(): Promise<void> {
+      await ch.send({
+        type: 'broadcast',
+        event: REALTIME_EVENTS.roomState,
+        payload: { refresh: true },
+      });
+    },
     async broadcastArcadeScore(payload: unknown): Promise<void> {
       await ch.send({
         type: 'broadcast',

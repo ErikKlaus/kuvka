@@ -19,7 +19,7 @@ import { MODE_RULES, canUseBots, isPlayerCountAllowed } from '@game/modeRules';
 import { getSelectedModes } from '@game/roomSettings';
 import { canStartGame } from '@game/settingsValidator';
 import { buildInviteLink } from '@game/validation';
-import type { RoomSnapshot } from '@services/roomService';
+import type { RoomPlayerSnapshot, RoomSnapshot } from '@services/roomService';
 
 export interface LobbyScreenProps {
   readonly room: RoomSnapshot;
@@ -35,6 +35,7 @@ export interface LobbyScreenProps {
   readonly onToggleMode?: (mode: GameMode) => void;
   readonly onOpenSettings?: () => void;
   readonly onAddBot?: () => void;
+  readonly onRemovePlayer?: (player: RoomPlayerSnapshot) => void;
   readonly onStartGame?: () => void;
   readonly onBack?: () => void;
 }
@@ -56,10 +57,12 @@ export function LobbyScreen({
   onToggleMode,
   onOpenSettings,
   onAddBot,
+  onRemovePlayer,
   onStartGame,
   onBack,
 }: LobbyScreenProps) {
   const [isLeaveConfirmOpen, setIsLeaveConfirmOpen] = useState(false);
+  const [pendingKickPlayer, setPendingKickPlayer] = useState<RoomPlayerSnapshot | null>(null);
   const isHost = room.hostId === currentUserId;
   const me = room.players.find((p) => p.userId === currentUserId);
   const startCheck = canStartGame({
@@ -149,20 +152,38 @@ export function LobbyScreen({
         {room.players.length < 2 ? <SpeechBubble text={COPY.waiting.partnerJoin} /> : null}
 
         <View className="flex-row flex-wrap gap-3" testID="lobby-slots-grid">
-          {slots.map((player, index) => (
-            <View key={player?.id ?? `empty-${index}`} className="w-[47%]">
-              <PlayerSlot
-                testID={`lobby-slot-${index}`}
-                displayName={player?.displayName ?? null}
-                avatarColor={(player?.avatarColor as AvatarColorKey | undefined) ?? 'pink'}
-                isHost={player?.userId === room.hostId}
-                isReady={Boolean(player?.isReady)}
-                isBot={Boolean(player?.isBot)}
-                team={player?.team ?? null}
-                onAddPress={isHost && allowsBots ? onAddBot : undefined}
-              />
-            </View>
-          ))}
+          {slots.map((player, index) => {
+            const canRemove =
+              isHost &&
+              Boolean(player) &&
+              player?.userId !== room.hostId &&
+              Boolean(onRemovePlayer);
+            return (
+              <View key={player?.id ?? `empty-${index}`} className="w-[47%]">
+                <PlayerSlot
+                  testID={`lobby-slot-${index}`}
+                  displayName={player?.displayName ?? null}
+                  avatarColor={(player?.avatarColor as AvatarColorKey | undefined) ?? 'pink'}
+                  isHost={player?.userId === room.hostId}
+                  isReady={Boolean(player?.isReady)}
+                  isBot={Boolean(player?.isBot)}
+                  team={player?.team ?? null}
+                  onAddPress={isHost && allowsBots ? onAddBot : undefined}
+                  onRemovePress={
+                    canRemove && player
+                      ? () => {
+                          if (player.isBot) {
+                            onRemovePlayer?.(player);
+                          } else {
+                            setPendingKickPlayer(player);
+                          }
+                        }
+                      : undefined
+                  }
+                />
+              </View>
+            );
+          })}
         </View>
 
         {!startCheck.canStart ? (
@@ -285,6 +306,21 @@ export function LobbyScreen({
           onBack?.();
         }}
         testID="lobby-leave-dialog"
+      />
+      <ConfirmDialog
+        visible={pendingKickPlayer !== null}
+        title={`Keluarkan ${pendingKickPlayer?.displayName ?? 'pemain'}?`}
+        body="Pemain ini bakal keluar dari room, tapi masih bisa gabung lagi pakai kode room."
+        safeLabel="Batal"
+        destructiveLabel="Keluarkan"
+        onSafe={() => setPendingKickPlayer(null)}
+        onDestructive={() => {
+          if (pendingKickPlayer) {
+            onRemovePlayer?.(pendingKickPlayer);
+          }
+          setPendingKickPlayer(null);
+        }}
+        testID="lobby-kick-dialog"
       />
     </ScreenContainer>
   );
