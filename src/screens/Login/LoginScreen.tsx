@@ -3,8 +3,8 @@ import { Pressable, View } from 'react-native';
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
 
 import { Button } from '@components/Button/Button';
-import { Kuvi } from '@components/Mascot/Kuvi';
 import { LoadingDots } from '@components/LoadingDots/LoadingDots';
+import { Kuvi } from '@components/Mascot/Kuvi';
 import { ScreenContainer } from '@components/ScreenContainer/ScreenContainer';
 import { Text } from '@components/Text/Text';
 import { COPY } from '@copy/copy';
@@ -40,6 +40,7 @@ const RIGHT_BOTANICAL_STYLE = {
   zIndex: 1,
 };
 const BUBBLE_SHADOW_STYLE = {
+  marginBottom: 14,
   shadowColor: '#4A1D35',
   shadowOpacity: 0.1,
   shadowRadius: 14,
@@ -215,11 +216,7 @@ export function LoginScreen({ onSignInWithGoogle, errorCode = null }: LoginScree
         <LoginSparkles />
 
         <View className="items-center gap-3 pt-2">
-          <View className="rounded-full bg-cream px-3.5 py-1">
-            <Text variant="caption" className="font-bold tracking-wider text-pink-500">
-              KUIS BARENG PASANGAN & TEMAN
-            </Text>
-          </View>
+          <View className="rounded-full bg-cream px-3.5 py-1"></View>
           <Text variant="display" style={WORDMARK_STYLE} className="text-center text-plum-900">
             {COPY.brand.name}
           </Text>
