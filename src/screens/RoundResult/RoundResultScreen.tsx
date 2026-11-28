@@ -135,16 +135,18 @@ export function RoundResultScreen({
             ))}
           </View>
         </View>
+      </ScrollView>
 
-        {onNext ? (
+      {onNext ? (
+        <View className="pb-6 pt-3">
           <Button
             label={COPY.round.nextRoundSoon}
             variant="primary"
             onPress={onNext}
             testID="round-next-btn"
           />
-        ) : null}
-      </ScrollView>
+        </View>
+      ) : null}
     </ScreenContainer>
   );
 }

@@ -46,15 +46,17 @@ export default function RoundResultRoute() {
   const myDelta = me ? (lastResult?.round_scores[me.id] ?? 0) : 0;
   const correctChoice = activeRound?.choices.find((c) => c.id === lastResult?.correct_choice_id);
 
-  const standings = (room?.players ?? []).map((p) => {
-    const authoritative = lastResult?.standings.find((s) => s.player_id === p.id)?.score;
-    return {
-      id: p.id,
-      name: p.displayName,
-      delta: lastResult?.round_scores[p.id] ?? 0,
-      total: authoritative ?? p.score,
-    };
-  });
+  const standings = (room?.players ?? [])
+    .map((p) => {
+      const authoritative = lastResult?.standings.find((s) => s.player_id === p.id)?.score;
+      return {
+        id: p.id,
+        name: p.displayName,
+        delta: lastResult?.round_scores[p.id] ?? 0,
+        total: authoritative ?? p.score,
+      };
+    })
+    .sort((a, b) => b.total - a.total);
 
   return (
     <RoundResultScreen

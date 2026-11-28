@@ -1,4 +1,5 @@
-import { View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Easing, View } from 'react-native';
 
 import { Text } from '@components/Text/Text';
 import { COPY } from '@copy/copy';
@@ -26,7 +27,7 @@ export function computeRemainingFraction(
   return Math.min(1, remainingMs / durationMs);
 }
 
-// Bilah waktu ronde berbasis tenggat server dengan penanda warna warning di bawah 3 detik.
+// Bilah waktu ronde berbasis tenggat server dengan animasi scaleX halus 60fps dari kiri ke kanan.
 export function TimerBar({
   deadlineMs,
   durationMs,
@@ -36,8 +37,35 @@ export function TimerBar({
 }: TimerBarProps) {
   const secondsLeft = useCountdown({ deadlineMs, serverOffsetMs, onExpire });
   const isWarning = secondsLeft > 0 && secondsLeft <= WARNING_THRESHOLD_SECONDS;
-  const ratio = durationMs > 0 ? Math.min(1, Math.max(0, (secondsLeft * 1000) / durationMs)) : 0;
-  const fillTransform = { transform: [{ scaleX: ratio }] };
+  const [progress] = useState(() => new Animated.Value(1));
+
+  useEffect(() => {
+    const now = Date.now();
+    const initialRatio = computeRemainingFraction(deadlineMs, durationMs, now, serverOffsetMs);
+    const remainingMs = Math.max(0, deadlineMs - (now + serverOffsetMs));
+
+    progress.stopAnimation();
+    progress.setValue(initialRatio);
+
+    if (remainingMs <= 0 || initialRatio <= 0) return;
+
+    const anim = Animated.timing(progress, {
+      toValue: 0,
+      duration: remainingMs,
+      easing: Easing.linear,
+      useNativeDriver: true,
+    });
+    anim.start();
+
+    return () => {
+      anim.stop();
+    };
+  }, [deadlineMs, durationMs, serverOffsetMs, progress]);
+
+  const fillTransform = {
+    transformOrigin: 'left' as const,
+    transform: [{ scaleX: progress }],
+  };
 
   return (
     <View
@@ -52,10 +80,12 @@ export function TimerBar({
           isWarning ? 'border-2 border-warning' : ''
         }`.trim()}
       >
-        <View
+        <Animated.View
           testID={`${testID}-fill`}
           style={fillTransform}
-          className={`h-full w-full rounded-full ${isWarning ? 'bg-warning' : 'bg-pink-400'}`}
+          className={`h-full w-full origin-left rounded-full transition-colors duration-300 ${
+            isWarning ? 'bg-warning' : 'bg-pink-400'
+          }`}
         />
       </View>
       <Text variant="display" testID={`${testID}-seconds`} className="min-w-[32px] text-right">
