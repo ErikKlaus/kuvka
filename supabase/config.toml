@@ -1,0 +1,33 @@
+project_id = "amneieukqxsxirrcsujz"
+
+[auth]
+additional_redirect_urls = [
+  "https://kuvka.vercel.app/auth/callback",
+  "https://kuvka.vercel.app/**",
+  "http://localhost:8081/auth/callback",
+  "kuvka://auth/callback"
+]
+site_url = "https://kuvka.vercel.app"
+
+[auth.email]
+enable_confirmations = true
+max_frequency = "1m0s"
+otp_length = 8
+
+[auth.sms]
+enable_confirmations = true
+
+[auth.external.google]
+client_id = "1045408647398-qlv6rl8c71po6bsuip76l54f5tam8q73.apps.googleusercontent.com"
+enabled = true
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[db.pooler]
+default_pool_size = 15
+max_client_conn = 200
+
+[storage.vector]
+enabled = false

@@ -27,6 +27,7 @@ function isValidFileName(relativePath: string): boolean {
   const name = path.posix.basename(normalized);
   if (BANNED_NAME.test(name)) return false;
   if (normalized.startsWith('src/app/')) return ROUTE_FILE.test(name);
+  if (normalized === 'supabase/config.toml') return true;
   if (normalized.startsWith('supabase/migrations/')) return MIGRATION_FILE.test(name);
   if (normalized.startsWith('supabase/seed/')) return SQL_SEED_FILE.test(name);
   if (/\.tsx$/.test(name) || /\.styles\.ts$/.test(name)) return COMPONENT_FILE.test(name);
