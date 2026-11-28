@@ -20,6 +20,10 @@ const config: ExpoConfig = {
   icon: './assets/images/icon.png',
   scheme: APP_SCHEME,
   userInterfaceStyle: 'light',
+  web: {
+    bundler: 'metro',
+    output: 'single',
+  },
   android: {
     package: PROPOSED_PACKAGE_ID,
     adaptiveIcon: {
