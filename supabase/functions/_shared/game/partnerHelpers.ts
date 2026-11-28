@@ -58,3 +58,12 @@ export function pairUpPlayers(players: readonly PairCandidate[]): readonly Playe
 export function shouldHidePartnerDetail(mode: GameMode, playerCount: number): boolean {
   return isDetailPrivate(mode, playerCount);
 }
+
+// Batas maksimum penundaan layar hasil ronde lewat tombol "Tahan dulu", 30 detik.
+export const MAX_REVEAL_HOLD_MS = 30_000;
+
+// Hitung tenggat baru saat pemain menekan "Tahan dulu" tanpa melewati batas 30 detik dari baseRevealEndMs. O(1)
+export function computeHoldDeadline(baseRevealEndMs: number, requestedHoldMs: number): number {
+  const clamped = Math.max(0, Math.min(requestedHoldMs, MAX_REVEAL_HOLD_MS));
+  return baseRevealEndMs + clamped;
+}

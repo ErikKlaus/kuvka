@@ -27,10 +27,10 @@ Daftar kerja tunggal proyek, dipecah dari `PRD.md` (apa), `AGENTS.md` (bagaimana
 | Tahap 1 dan 2: Kerangka, tooling, tema, komponen dasar | SETUP 28, UI 46, DOC 12 | 86 | 76 | 0 | 10 | 0 | 0 |
 | Tahap 3 dan 4: Basis data, RLS, seed, autentikasi, navigasi | DB 40, AUTH 29 | 69 | 52 | 0 | 1 | 0 | 16 |
 | Tahap 5 dan 6: Modul @game, room, lobi, realtime | GAME 33, ROOM 45 | 78 | 76 | 0 | 0 | 0 | 2 |
-| Tahap 7 sampai 10: Game engine, Speed Battle, bot, mode lain | ENG 33, BOT 12, MODE 33 | 78 | 63 | 0 | 0 | 0 | 15 |
+| Tahap 7 sampai 10: Game engine, Speed Battle, bot, mode lain | ENG 33, BOT 12, MODE 33 | 78 | 76 | 0 | 0 | 0 | 2 |
 | Tahap 11 sampai 13: Doodle Date, Gallery, Arcade Rush, profil | DOODLE 32, ARC 27, PROF 28 | 87 | 0 | 0 | 0 | 0 | 87 |
 | Tahap 13 sampai 15: Negative case, aksesibilitas, rilis | NEG 23, A11Y 22, REL 16 | 61 | 23 | 0 | 0 | 0 | 38 |
-| **Total** | | **459** | **290** | **0** | **11** | **0** | **158** |
+| **Total** | | **459** | **303** | **0** | **11** | **0** | **145** |
 
 Prefix: SETUP kerangka dan tooling, UI tema dan komponen, DOC dokumen dan aset, DB basis data, AUTH autentikasi dan navigasi, GAME modul `@game`, ROOM lobi dan realtime, ENG game engine dan Speed Battle, BOT bot, MODE mode lain, DOODLE Doodle Date dan Gallery, ARC Arcade Rush, PROF profil dan pengaturan, NEG negative case, A11Y aksesibilitas dan performa, REL rilis.
 
@@ -1443,7 +1443,7 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
   - Selesai bila: `SurvivalScreen.test.tsx` memeriksa `renders lives and the out state` dan `spectator view disables options`
   - Bergantung: MODE-02, ENG-26
 
-- [ ] **MODE-04** Bangun waktu baca Survival S2 dan hasil ronde Survival (desain dulu)
+- [x] **MODE-04** Bangun waktu baca Survival S2 dan hasil ronde Survival (desain dulu)
   - Rujukan: FR-CASE-02, AGENTS.md 10.9, kanvas S2, PRD 11, OQ-09
   - Selesai bila: usulan susunan hasil ronde Survival ditulis sebagai catatan desain dan disetujui pemilik produk; `SurvivalReveal.test.tsx` memeriksa sisa nyawa dan klasemen
   - Bergantung: MODE-03, ENG-27, ENG-33
@@ -1453,7 +1453,7 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
   - Selesai bila: `tagTeamMode.test.ts` memeriksa `alternates the responder each round`, `requires exactly four participants`, dan `rejects an answer from a waiting member`
   - Bergantung: ENG-01, ENG-02
 
-- [ ] **MODE-06** Sambungkan penolakan server untuk anggota yang menunggu dan daftar penjawab di `round.started`
+- [x] **MODE-06** Sambungkan penolakan server untuk anggota yang menunggu dan daftar penjawab di `round.started`
   - Rujukan: FR-MODE-03, AGENTS.md 8
   - Selesai bila: `submit_answer` memeriksa daftar penjawab tersimpan; `roundPayload.test.ts` memeriksa `lists responders per team`
   - Bergantung: MODE-05, ENG-12
@@ -1463,7 +1463,7 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
   - Selesai bila: `TagTeamScreen.test.tsx` memeriksa `disables options with the waiting label` dan `requires Kunci Jawaban before submit`
   - Bergantung: MODE-06, ENG-27
 
-- [ ] **MODE-08** Rancang dan bangun hasil ronde dan hasil akhir Tag Team (skor tim A dan B)
+- [x] **MODE-08** Rancang dan bangun hasil ronde dan hasil akhir Tag Team (skor tim A dan B)
   - Rujukan: PRD 11, AGENTS.md 4.7, OQ-09
   - Selesai bila: catatan desain disetujui; `TagTeamResult.test.tsx` memeriksa `shows both team totals` dan `declares the higher team the winner`
   - Bergantung: MODE-07, ENG-33
@@ -1492,7 +1492,7 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
 
 ### Know Your Partner (MODE)
 
-- [ ] **MODE-13** Migrasi dukungan `ANSWER` subjek dan `GUESS` penebak di `submit_answer` (tolak `GUESS` sebelum `ANSWER` sendiri hanya untuk Heart to Heart)
+- [x] **MODE-13** Migrasi dukungan `ANSWER` subjek dan `GUESS` penebak di `submit_answer` (tolak `GUESS` sebelum `ANSWER` sendiri hanya untuk Heart to Heart)
   - Rujukan: FR-MODE-04, AGENTS.md 7.4, 8
   - Selesai bila: check constraint `choice_id` terisi pada `ANSWER` dan `GUESS`; unik per `kind`; advisor tanpa temuan
   - Bergantung: ENG-12
@@ -1507,29 +1507,29 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
   - Selesai bila: `KnowYourPartnerScreen.test.tsx` memeriksa `subject sees kamu and guesser sees the name`; waktu jawab 15 detik
   - Bergantung: MODE-10, MODE-14, ENG-26
 
-- [ ] **MODE-16** Bangun S4 soal panjang dan keterangan "Soalnya agak serius" di lobi
+- [x] **MODE-16** Bangun S4 soal panjang dan keterangan "Soalnya agak serius" di lobi
   - Rujukan: FR-CASE-03, FR-CASE-04, AGENTS.md 4.16, kanvas S4, 03
   - Selesai bila: `LobbySeriousNote.test.tsx` memeriksa `shows the note for Study Case on partner modes only`
   - Bergantung: MODE-15, ENG-27
 
-- [ ] **MODE-17** Rancang dan bangun hasil ronde Know Your Partner ("It's a Match!", "Belum match, coba lagi di next round", kalimat menenangkan)
+- [x] **MODE-17** Rancang dan bangun hasil ronde Know Your Partner ("It's a Match!", "Belum match, coba lagi di next round", kalimat menenangkan)
   - Rujukan: PRD 11, AGENTS.md 4.16, 5, OQ-09
   - Selesai bila: catatan desain disetujui; `PartnerRoundResult.test.tsx` memeriksa `shows a reassuring line on mismatch` dan `shows confetti on match unless Lite Mode`
   - Bergantung: MODE-15, ENG-33
 
 ### Heart to Heart (MODE)
 
-- [ ] **MODE-18** Tulis `heartToHeartMode` (dua langkah, timer 2 kali Answer Time, langkah 2 terkunci sampai langkah 1)
+- [x] **MODE-18** Tulis `heartToHeartMode` (dua langkah, timer 2 kali Answer Time, langkah 2 terkunci sampai langkah 1)
   - Rujukan: FR-MODE-05, AGENTS.md 4.13, `partnerRules.ts`
   - Selesai bila: `heartToHeartMode.test.ts` memeriksa `blocks step 2 before step 1 is locked`, `scores 100 per correct guess`, dan `adds 50 each for Perfect Sync`
   - Bergantung: MODE-09
 
-- [ ] **MODE-19** Migrasi aturan server `GUESS` hanya setelah `ANSWER` sendiri ada pada ronde yang sama
+- [x] **MODE-19** Migrasi aturan server `GUESS` hanya setelah `ANSWER` sendiri ada pada ronde yang sama
   - Rujukan: FR-MODE-05, AGENTS.md 8
   - Selesai bila: `submit_answer` menolak `GUESS` dengan kode galat; langkah kosong menghasilkan 0 dan tebakan atas jawaban kosong dihitung salah
   - Bergantung: MODE-13
 
-- [ ] **MODE-20** Kirim rincian jawaban dan tebakan hanya di channel pasangan `room:{id}:team:{team}`
+- [x] **MODE-20** Kirim rincian jawaban dan tebakan hanya di channel pasangan `room:{id}:team:{team}`
   - Rujukan: FR-MODE-06, AGENTS.md 7.7, `teamChannel`
   - Selesai bila: `privateDetail.test.ts` memeriksa `sends detail only to the own pair on four players` dan `other pair receives match status and score only`; kebijakan `realtime.messages` memakai `is_room_member` dan tim
   - Bergantung: MODE-11, MODE-19, ROOM (channel privat)
@@ -1544,17 +1544,17 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
   - Selesai bila: `HeartToHeartScreen.test.tsx` memeriksa `opens step 2 only after step 1 locks` dan `fills the subject placeholder per step`; waktu baca hanya di langkah 1
   - Bergantung: MODE-18, MODE-21, MODE-10, ENG-33
 
-- [ ] **MODE-23** Bangun hasil ronde Heart to Heart (M5, S6): "Pilihan kamu" dan "Tebakan {nama}", status match dua arah, 5 detik atau 8 detik Study Case
+- [x] **MODE-23** Bangun hasil ronde Heart to Heart (M5, S6): "Pilihan kamu" dan "Tebakan {nama}", status match dua arah, 5 detik atau 8 detik Study Case
   - Rujukan: FR-MODE-05, AGENTS.md 4.13, 10.9, kanvas M5, S6
   - Selesai bila: `PartnerCompareCards.test.tsx` memeriksa `stacks cards for long answers` dan `shows Perfect Sync when both guesses match`; durasi dari `revealMs`
   - Bergantung: MODE-22
 
-- [ ] **MODE-24** Tulis tombol "Tahan dulu" (tunda ronde berikutnya paling lama 30 detik) di server dan klien
+- [x] **MODE-24** Tulis tombol "Tahan dulu" (tunda ronde berikutnya paling lama 30 detik) di server dan klien
   - Rujukan: FR-CASE-05, AGENTS.md 4.16, `HOLD_MAX_MS`
   - Selesai bila: `holdNext.test.ts` memeriksa `delays next by at most 30000 ms` dan `ignores a second hold from the same pair`; `next` menghormati tunda
   - Bergantung: MODE-23, ENG-18
 
-- [ ] **MODE-25** Hitung dan tampilkan persentase kekompakan Heart to Heart di hasil akhir (desain dulu)
+- [x] **MODE-25** Hitung dan tampilkan persentase kekompakan Heart to Heart di hasil akhir (desain dulu)
   - Rujukan: PRD 11, AGENTS.md 4.13, OQ-09
   - Selesai bila: `FinalResultPartner.test.tsx` memeriksa `shows the percentage from correct guesses`; susunan disetujui
   - Bergantung: MODE-12, ENG-30, ENG-33
@@ -1598,7 +1598,7 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
   - Selesai bila: `startRequirements.test.ts` memeriksa daftar periksa untuk tiap mode dan alasan nonaktif "Belum bisa mulai nih"
   - Bergantung: ENG-16, MODE-31
 
-- [ ] **MODE-33** Uji aturan anggaran payload dan jumlah query RPC untuk semua mode kuis
+- [x] **MODE-33** Uji aturan anggaran payload dan jumlah query RPC untuk semua mode kuis
   - Rujukan: AGENTS.md 19.2, 19.6, 9.6
   - Selesai bila: `roundPayload.test.ts` mencakup tiap mode; `rpcQueryBudget.test.ts` memeriksa maksimal 4 query per RPC dan snapshot maksimal 2 query pada deskripsi migrasi
   - Bergantung: ENG-08, MODE-31
