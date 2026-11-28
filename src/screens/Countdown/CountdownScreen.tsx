@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { Kuvi } from '@components/Mascot/Kuvi';
 import { ScreenContainer } from '@components/ScreenContainer/ScreenContainer';
 import { Text } from '@components/Text/Text';
 import { COPY } from '@copy/copy';
@@ -42,18 +41,24 @@ export function CountdownScreen({ onComplete }: CountdownScreenProps) {
 
   return (
     <ScreenContainer variant="hero" blobVariant="countdown" testID="countdown-screen">
-      <View className="flex-1 items-center justify-center gap-6">
-        <Text variant="display">{COPY.countdown.getReady}</Text>
-        <View
-          testID="countdown-ring"
-          data-lite={String(isLiteMode)}
-          className="h-[220px] w-[220px] items-center justify-center rounded-full border-[10px] border-pink-400 bg-cream"
-        >
-          <Text variant="display" testID="countdown-value" className="text-[72px] leading-[76px]">
-            {SEQUENCE[stepIndex] ?? COPY.countdown.go}
+      <View className="flex-1 items-center justify-center gap-8">
+        <View className="rounded-full bg-cream px-4 py-1.5">
+          <Text variant="caption" className="font-bold tracking-wider text-pink-500">
+            SIAP-SIAP MAIN
           </Text>
         </View>
-        <Kuvi pose="happy" size={140} />
+        <Text variant="display">{COPY.countdown.getReady}</Text>
+        <View className="rounded-full border-2 border-cream bg-pink-100 p-3">
+          <View
+            testID="countdown-ring"
+            data-lite={String(isLiteMode)}
+            className="h-[220px] w-[220px] items-center justify-center rounded-full border-[10px] border-pink-400 bg-cream"
+          >
+            <Text variant="display" testID="countdown-value" className="text-[76px] leading-[80px]">
+              {SEQUENCE[stepIndex] ?? COPY.countdown.go}
+            </Text>
+          </View>
+        </View>
       </View>
     </ScreenContainer>
   );

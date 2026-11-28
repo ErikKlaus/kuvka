@@ -53,7 +53,7 @@ export function TimerBar({
       toValue: 0,
       duration: remainingMs,
       easing: Easing.linear,
-      useNativeDriver: true,
+      useNativeDriver: false,
     });
     anim.start();
 
@@ -62,10 +62,11 @@ export function TimerBar({
     };
   }, [deadlineMs, durationMs, serverOffsetMs, progress]);
 
-  const fillTransform = {
-    transformOrigin: 'left' as const,
-    transform: [{ scaleX: progress }],
-  };
+  const fillWidth = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0%', '100%'],
+  });
+  const fillStyle = { width: fillWidth };
 
   return (
     <View
@@ -82,8 +83,8 @@ export function TimerBar({
       >
         <Animated.View
           testID={`${testID}-fill`}
-          style={fillTransform}
-          className={`h-full w-full origin-left rounded-full transition-colors duration-300 ${
+          style={fillStyle}
+          className={`h-full rounded-full transition-colors duration-300 ${
             isWarning ? 'bg-warning' : 'bg-pink-400'
           }`}
         />
