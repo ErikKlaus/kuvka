@@ -5,24 +5,39 @@ import { AnswerCard } from '@components/AnswerCard/AnswerCard';
 import type { AnswerBadge } from '@components/AnswerCard/AnswerCard';
 import { Banner } from '@components/Banner/Banner';
 import { Chip } from '@components/Chip/Chip';
-import { ConfirmDialog } from '@components/ConfirmDialog/ConfirmDialog';
-import { IconButton } from '@components/IconButton/IconButton';
+import { Lives } from '@components/Lives/Lives';
 import { ReadTimeBanner } from '@components/ReadTimeBanner/ReadTimeBanner';
 import { ScreenContainer } from '@components/ScreenContainer/ScreenContainer';
 import { Text } from '@components/Text/Text';
 import { TimerBar } from '@components/TimerBar/TimerBar';
 import { COPY } from '@copy/copy';
+import type { GameMode } from '@game/gameMode';
 import { useCountdown } from '@hooks/useCountdown';
-import { useLeaveGuard } from '@hooks/useLeaveGuard';
 
 export interface QuestionChoice {
   readonly id: string;
   readonly text: string;
 }
 
+export interface QuestionPlayerSummary {
+  readonly id: string;
+  readonly displayName: string;
+  readonly isBot: boolean;
+  readonly score: number;
+  readonly lives: number;
+}
+
 export interface QuestionScreenProps {
+  readonly mode?: GameMode;
+  readonly modeLabel?: string;
+  readonly categoryLabel?: string | null;
   readonly roundNo: number;
   readonly totalRounds: number;
+  readonly myScore?: number;
+  readonly myLives?: number;
+  readonly maxLives?: number;
+  readonly currentPlayerId?: string;
+  readonly players?: readonly QuestionPlayerSummary[];
   readonly context?: string | null;
   readonly text: string;
   readonly choices: readonly QuestionChoice[];
@@ -35,15 +50,23 @@ export interface QuestionScreenProps {
   readonly isTimeUp?: boolean;
   readonly onSelectChoice: (choiceId: string) => void;
   readonly onExpire?: () => void;
-  readonly onLeaveGame?: () => void;
 }
 
 const BADGES: readonly AnswerBadge[] = ['A', 'B', 'C', 'D'];
+const AVATAR_BG = ['bg-pink-200', 'bg-periwinkle-300', 'bg-butter-300', 'bg-mint-300'];
 
-// Layar soal Speed Battle (M1), Study Case (S1), dan Time's Up (N7) tanpa maskot.
+// Layar soal kuis sesuai desain M1 Speed Battle dan M2 Survival tanpa maskot.
 export function QuestionScreen({
+  mode = 'SPEED_BATTLE',
+  modeLabel = 'Speed Battle',
+  categoryLabel = null,
   roundNo,
   totalRounds,
+  myScore = 0,
+  myLives = 3,
+  maxLives = 3,
+  currentPlayerId = '',
+  players = [],
   context = null,
   text,
   choices,
@@ -56,7 +79,6 @@ export function QuestionScreen({
   isTimeUp = false,
   onSelectChoice,
   onExpire,
-  onLeaveGame,
 }: QuestionScreenProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
@@ -65,7 +87,7 @@ export function QuestionScreen({
     serverOffsetMs,
   });
   const isReading = isStudyCase && readSeconds > 0;
-  const leaveGuard = useLeaveGuard(false);
+  const isSurvival = mode === 'SURVIVAL';
 
   const handleSelect = (choiceId: string) => {
     if (isReading || selectedId !== null || isTimeUp) return;
@@ -73,21 +95,41 @@ export function QuestionScreen({
     onSelectChoice(choiceId);
   };
 
+  const answeredCount = selectedId ? Math.min(players.length || 1, 1) : 0;
+  const sortedSurvivors = [...players].sort((a, b) => b.lives - a.lives || b.score - a.score);
+
   return (
     <ScreenContainer variant="default" testID="question-screen">
-      <View className="flex-1 py-4 gap-3">
+      <View className="flex-1 gap-3.5 py-4">
         <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center gap-2">
-            <IconButton
-              icon="back"
-              accessibilityLabel="Keluar dari permainan"
-              onPress={leaveGuard.openDialog}
-              testID="question-leave-btn"
-            />
-            <Chip label={COPY.round.label(roundNo, totalRounds)} tone="default" />
-          </View>
-          {isStudyCase ? <Chip label={COPY.studyCase.chip} tone="studyCase" /> : null}
+          <Chip label={COPY.round.label(roundNo, totalRounds)} tone="default" />
+          <Text variant="caption" tone="secondary" className="font-bold">
+            {modeLabel}
+          </Text>
+          {isSurvival ? (
+            <View
+              testID="question-lives-pill"
+              className="rounded-full border border-pink-200 bg-cream px-3 py-1.5"
+            >
+              <Lives current={myLives} max={maxLives} />
+            </View>
+          ) : (
+            <View
+              testID="question-score-pill"
+              className="rounded-full bg-periwinkle-300 px-3.5 py-1.5"
+            >
+              <Text variant="caption" className="font-bold text-plum-900">
+                {COPY.results.finalScore(myScore)}
+              </Text>
+            </View>
+          )}
         </View>
+
+        {isStudyCase ? (
+          <View className="self-start">
+            <Chip label={COPY.studyCase.chip} tone="studyCase" />
+          </View>
+        ) : null}
 
         {isTimeUp ? (
           <Banner message={COPY.timeUp.banner} tone="butter" testID="times-up-banner" />
@@ -110,39 +152,52 @@ export function QuestionScreen({
 
         <ScrollView
           className="flex-1"
-          contentContainerClassName="flex-grow gap-6 pb-8 pt-3"
+          contentContainerClassName="flex-grow gap-4 pb-4 pt-1"
           showsVerticalScrollIndicator={false}
         >
-          <View className="rounded-[28px] border border-pink-200 bg-pink-100/70 p-1.5">
-            <View className="min-h-[168px] justify-center gap-3 rounded-[22px] bg-cream p-6">
-              {context ? (
-                <View className="rounded-story bg-pink-100 p-3">
-                  <Text variant="studyCaseContext">{context}</Text>
-                </View>
-              ) : null}
+          <View className="items-center gap-3 rounded-[24px] bg-cream px-5 py-6">
+            {categoryLabel ? (
+              <View
+                testID="question-category-pill"
+                className={`rounded-full px-3.5 py-1 ${
+                  isSurvival ? 'bg-mint-300' : 'bg-butter-300'
+                }`}
+              >
+                <Text variant="caption" className="font-bold text-plum-900">
+                  {categoryLabel}
+                </Text>
+              </View>
+            ) : null}
 
-              <Text variant={isStudyCase ? 'studyCaseQuestion' : 'question'}>{text}</Text>
+            {context ? (
+              <View className="w-full rounded-story bg-pink-100 p-3">
+                <Text variant="studyCaseContext">{context}</Text>
+              </View>
+            ) : null}
 
-              {imageUrl ? (
-                imageFailed ? (
-                  <View
-                    testID="question-image-fallback"
-                    className="h-[160px] w-full rounded-story bg-pink-100"
-                  />
-                ) : (
-                  <Image
-                    testID="question-image"
-                    source={{ uri: imageUrl }}
-                    onError={() => setImageFailed(true)}
-                    className="h-[160px] w-full rounded-story bg-pink-100"
-                    resizeMode="contain"
-                  />
-                )
-              ) : null}
-            </View>
+            <Text variant={isStudyCase ? 'studyCaseQuestion' : 'question'} className="text-center">
+              {text}
+            </Text>
+
+            {imageUrl ? (
+              imageFailed ? (
+                <View
+                  testID="question-image-fallback"
+                  className="h-[160px] w-full rounded-story bg-pink-100"
+                />
+              ) : (
+                <Image
+                  testID="question-image"
+                  source={{ uri: imageUrl }}
+                  onError={() => setImageFailed(true)}
+                  className="h-[160px] w-full rounded-story bg-pink-100"
+                  resizeMode="contain"
+                />
+              )
+            ) : null}
           </View>
 
-          <View className="gap-4">
+          <View className="gap-3">
             {choices.map((choice, idx) => {
               const badge = BADGES[idx] ?? 'A';
               const state = isReading
@@ -165,21 +220,90 @@ export function QuestionScreen({
               );
             })}
           </View>
+
+          {isSurvival && sortedSurvivors.length > 0 ? (
+            <View className="gap-2 pt-2" testID="survival-players-list">
+              <Text variant="caption" className="font-bold text-plum-900">
+                Yang masih bertahan
+              </Text>
+              {sortedSurvivors.map((player, idx) => {
+                const isMe = player.id === currentPlayerId;
+                const isOut = player.lives <= 0;
+                const initial = (player.displayName.trim()[0] ?? '?').toUpperCase();
+                return (
+                  <View
+                    key={player.id}
+                    className={`flex-row items-center justify-between rounded-[18px] px-3.5 py-2.5 ${
+                      isOut
+                        ? 'border-2 border-dashed border-dashed-border bg-pink-50 opacity-70'
+                        : isMe
+                          ? 'bg-pink-200'
+                          : 'bg-cream'
+                    }`}
+                  >
+                    <View className="flex-row items-center gap-2.5">
+                      <View
+                        className={`h-8 w-8 items-center justify-center rounded-full ${
+                          AVATAR_BG[idx % AVATAR_BG.length]
+                        }`}
+                      >
+                        <Text variant="caption" className="font-bold text-plum-900">
+                          {initial}
+                        </Text>
+                      </View>
+                      <Text variant="bodyBold">{isMe ? 'Kamu' : player.displayName}</Text>
+                      {player.isBot ? <Chip label={COPY.lobby.bot} tone="bot" /> : null}
+                    </View>
+                    <View className="flex-row items-center gap-3">
+                      <Text variant="caption" tone="secondary">
+                        {isOut ? 'Yah, out!' : `${player.lives} Lives`}
+                      </Text>
+                      <Text variant="bodyBold">{COPY.results.finalScore(player.score)}</Text>
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+          ) : players.length > 0 ? (
+            <View
+              testID="question-locked-footer"
+              className="mt-auto flex-row items-center justify-between rounded-[20px] bg-cream px-4 py-3"
+            >
+              <View className="gap-0.5">
+                <Text variant="bodyBold">{selectedId ? 'Locked in!' : 'Ayo jawab!'}</Text>
+                <Text variant="caption" tone="secondary">
+                  {selectedId
+                    ? `${answeredCount} dari ${players.length} pemain udah jawab`
+                    : 'Pilih jawaban tercepatmu'}
+                </Text>
+              </View>
+              <View className="flex-row items-center gap-1.5">
+                {players.map((player, idx) => {
+                  const isMe = player.id === currentPlayerId;
+                  const isLocked = isMe && selectedId !== null;
+                  const initial = (player.displayName.trim()[0] ?? '?').toUpperCase();
+                  return (
+                    <View
+                      key={player.id}
+                      className={`h-9 w-9 items-center justify-center rounded-full ${
+                        AVATAR_BG[idx % AVATAR_BG.length]
+                      } ${
+                        isLocked
+                          ? 'border-2 border-success'
+                          : 'border-2 border-dashed border-periwinkle-400'
+                      }`}
+                    >
+                      <Text variant="caption" className="font-bold text-plum-900">
+                        {initial}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
+          ) : null}
         </ScrollView>
       </View>
-
-      <ConfirmDialog
-        visible={leaveGuard.isDialogOpen}
-        title={COPY.confirmations.leaveGame.title}
-        body={COPY.confirmations.leaveGame.body(roundNo, 0, 'pasangan')}
-        safeLabel={COPY.confirmations.leaveGame.safe}
-        destructiveLabel={COPY.confirmations.leaveGame.destructive}
-        onSafe={leaveGuard.closeDialog}
-        onDestructive={() => {
-          leaveGuard.closeDialog();
-          onLeaveGame?.();
-        }}
-      />
     </ScreenContainer>
   );
 }

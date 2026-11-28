@@ -39,6 +39,59 @@ describe('QuestionScreen', () => {
     expect(screen.getByTestId('question-image-fallback')).toBeTruthy();
   });
 
+  it('renders M1 score pill, category pill, Locked in footer, and M2 Survival players list', async () => {
+    const now = Date.now();
+    const players = [
+      { id: 'p1', displayName: 'Sari', isBot: false, score: 340, lives: 3 },
+      { id: 'p2', displayName: 'Mochi', isBot: true, score: 210, lives: 1 },
+    ];
+    const { rerender } = await render(
+      <QuestionScreen
+        mode="SPEED_BATTLE"
+        modeLabel="Speed Battle"
+        categoryLabel="General Knowledge"
+        roundNo={3}
+        totalRounds={10}
+        myScore={340}
+        currentPlayerId="p1"
+        players={players}
+        text="Candi Borobudur ada di provinsi mana?"
+        choices={CHOICES}
+        answersOpenMs={now}
+        deadlineMs={now + 10000}
+        durationMs={10000}
+        onSelectChoice={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByTestId('question-score-pill')).toBeTruthy();
+    expect(screen.getByTestId('question-category-pill')).toBeTruthy();
+    expect(screen.getByTestId('question-locked-footer')).toBeTruthy();
+
+    await rerender(
+      <QuestionScreen
+        mode="SURVIVAL"
+        modeLabel="Survival"
+        categoryLabel="Guess the Country"
+        roundNo={6}
+        totalRounds={15}
+        myLives={2}
+        maxLives={3}
+        currentPlayerId="p1"
+        players={players}
+        text="Ibu kota Jepang?"
+        choices={CHOICES}
+        answersOpenMs={now}
+        deadlineMs={now + 10000}
+        durationMs={10000}
+        onSelectChoice={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByTestId('question-lives-pill')).toBeTruthy();
+    expect(screen.getByTestId('survival-players-list')).toBeTruthy();
+  });
+
   it('blocks taps during Study Case read time and shows Time Up banner', async () => {
     const onSelect = jest.fn();
     const now = Date.now();
