@@ -10,7 +10,7 @@ export interface BotAvatarProps {
 // Avatar Bot kotak membulat periwinkle berantena ujung butter.
 export function BotAvatar({ size = 64, testID = 'bot-avatar' }: BotAvatarProps) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 64 64" testID={testID} accessibilityElementsHidden>
+    <Svg width={size} height={size} viewBox="0 0 64 64" testID={testID} aria-hidden>
       <Path
         testID="bot-antenna-stem"
         d="M32 10V18"

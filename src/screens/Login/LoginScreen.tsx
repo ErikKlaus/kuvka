@@ -66,9 +66,6 @@ export function LoginScreen({ onSignInWithGoogle, errorCode = null }: LoginScree
           <Text variant="display" className="text-[48px] leading-[52px]">
             {COPY.brand.name}
           </Text>
-          <Text variant="bodyBold" tone="secondary">
-            {COPY.brand.slogan}
-          </Text>
         </View>
 
         <View className="h-[260px] w-[260px] items-center justify-center rounded-full bg-pink-50">

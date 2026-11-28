@@ -7,7 +7,6 @@ describe('HomeScreen', () => {
   it('renders text from copy', async () => {
     await render(<HomeScreen />);
     expect(screen.getByText(COPY.brand.name)).toBeTruthy();
-    expect(screen.getByText(COPY.brand.slogan)).toBeTruthy();
   });
 
   it('disables join for an invalid code and shows mapped join error (N12)', async () => {

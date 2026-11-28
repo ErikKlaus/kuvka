@@ -26,6 +26,7 @@ export default function LobbyRoute() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const room = useRoomStore((s) => s.room);
   const applySnapshot = useRoomStore((s) => s.applySnapshot);
+  const applyEvent = useRoomStore((s) => s.applyEvent);
   const clearRoom = useRoomStore((s) => s.clearRoom);
   const userId = useSessionStore((s) => s.session?.userId ?? '');
 
@@ -87,7 +88,15 @@ export default function LobbyRoute() {
         router.push(resolveRoutePath('RoomSettings', { code: room.code }) as never)
       }
       onStartGame={() => {
-        void startGame(getSupabaseClient(), room.roomId);
+        void startGame(getSupabaseClient(), room.roomId)
+          .then((res) => {
+            const payload = (res as { round?: unknown } | undefined)?.round;
+            if (payload) {
+              applyEvent('round.started', payload);
+            }
+            return refresh();
+          })
+          .catch(() => {});
       }}
       onBack={() => {
         void leaveRoom(getSupabaseClient(), room.roomId).finally(() => {

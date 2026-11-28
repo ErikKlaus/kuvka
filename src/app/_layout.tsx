@@ -1,7 +1,14 @@
 import '../../global.css';
 
+import { LilitaOne_400Regular } from '@expo-google-fonts/lilita-one';
+import {
+  PlusJakartaSans_500Medium,
+  PlusJakartaSans_700Bold,
+} from '@expo-google-fonts/plus-jakarta-sans';
+import { useFonts } from 'expo-font';
 import * as Linking from 'expo-linking';
 import { Stack, usePathname, useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -15,7 +22,13 @@ import { ThemeProvider, useTheme } from '@theme/ThemeProvider';
 import { resolveEntryRoute } from '@utils/resolveEntryRoute';
 import { getScreenAnimation } from '@utils/screenTransition';
 
-const PUBLIC_PATHS: readonly string[] = PUBLIC_ROUTES.map((name) => ROUTE_PATHS[name]);
+const PUBLIC_PATHS: readonly string[] = [
+  ...PUBLIC_ROUTES.map((name) => ROUTE_PATHS[name]),
+  '/auth/callback',
+];
+
+// Menutup jendela popup OAuth web begitu halaman callback dimuat.
+WebBrowser.maybeCompleteAuthSession();
 
 // Penjaga rute dan penangkap tautan undangan kuvka://r/{code}.
 function SessionGate() {
@@ -75,6 +88,16 @@ function RootNavigator() {
 
 // Akar aplikasi Kuvka: membungkus SafeArea, pengaturan perangkat, tema, penjaga sesi, dan penangkap galat.
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    LilitaOne: LilitaOne_400Regular,
+    'PlusJakartaSans-Medium': PlusJakartaSans_500Medium,
+    'PlusJakartaSans-Bold': PlusJakartaSans_700Bold,
+  });
+
+  if (!fontsLoaded && !fontError) {
+    return null;
+  }
+
   return (
     <SafeAreaProvider>
       <DeviceSettingsProvider>

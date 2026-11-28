@@ -3,7 +3,6 @@ export const COPY_FLOW = {
   // Identitas merek dan sapaan maskot.
   brand: {
     name: 'Kuvka',
-    slogan: 'Play together, makin kompak.',
     mascot: 'Kuvi',
     mascotPartner: 'Kavi',
     loading: 'Lagi nyiapin game kamu…',

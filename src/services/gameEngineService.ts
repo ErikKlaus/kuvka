@@ -22,6 +22,17 @@ export async function invokeGameEngine<T = unknown>(
     body: { action, ...payload },
   });
   if (error) {
+    const ctx = (error as { context?: { json?: () => Promise<unknown> } }).context;
+    if (ctx && typeof ctx.json === 'function') {
+      try {
+        const body = await ctx.json();
+        throw toAppError(body);
+      } catch (inner) {
+        if (inner instanceof Error && inner.name === 'AppError') {
+          throw inner;
+        }
+      }
+    }
     throw toAppError(error);
   }
   return data as T;

@@ -2,6 +2,7 @@
 module.exports = {
   content: ['./src/**/*.{ts,tsx}'],
   presets: [require('nativewind/preset')],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
@@ -46,9 +47,9 @@ module.exports = {
         'stroke-brown': '#92400E',
       },
       fontFamily: {
-        display: ['LilitaOne'],
-        'sans-medium': ['PlusJakartaSans-Medium'],
-        'sans-bold': ['PlusJakartaSans-Bold'],
+        display: ['LilitaOne', 'Lilita One', 'sans-serif'],
+        'sans-medium': ['PlusJakartaSans-Medium', 'Plus Jakarta Sans', 'sans-serif'],
+        'sans-bold': ['PlusJakartaSans-Bold', 'Plus Jakarta Sans', 'sans-serif'],
       },
       borderRadius: {
         card: '24px',

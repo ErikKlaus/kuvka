@@ -47,3 +47,19 @@ export function readPublicEnv(raw: RawPublicEnv = collectRawEnv()): PublicEnv {
   }
   return Object.fromEntries(keys.map((key) => [key, (raw[key] as string).trim()])) as PublicEnv;
 }
+
+// Konfigurasi minimum klien Supabase: hanya URL dan kunci publik yang wajib.
+export type SupabaseEnv = Pick<PublicEnv, 'supabaseUrl' | 'supabasePublishableKey'>;
+
+// Validasi hanya variabel Supabase agar aset dan Google tidak memblokir klien. O(1)
+export function readSupabaseEnv(raw: Partial<RawPublicEnv> = collectRawEnv()): SupabaseEnv {
+  const required = ['supabaseUrl', 'supabasePublishableKey'] as const;
+  const missing = required.filter((key) => !raw[key]?.trim()).map((key) => PUBLIC_ENV_NAMES[key]);
+  if (missing.length > 0) {
+    throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
+  }
+  return {
+    supabaseUrl: (raw.supabaseUrl as string).trim(),
+    supabasePublishableKey: (raw.supabasePublishableKey as string).trim(),
+  };
+}

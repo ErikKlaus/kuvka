@@ -1,9 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 
 import { SECURE_STORE_KEYS } from '@constants/app/storageKeys';
 
 const CIPHER_PREFIX = 'kvk1:';
+
+// Periksa apakah expo-secure-store tersedia (native Android/iOS, bukan web). O(1)
+function isSecureStoreAvailable(): boolean {
+  return Platform.OS !== 'web' && typeof SecureStore.getItemAsync === 'function';
+}
 
 // Enkripsi/dekripsi XOR ringan berbasis kunci rahasia di SecureStore dengan pengecekan integritas. O(n)
 function xorTransform(input: string, key: string): string {
@@ -58,12 +64,15 @@ async function getOrCreateEncryptionKey(): Promise<string> {
   return fresh;
 }
 
-// Adaptor penyimpanan sesi Supabase terenkripsi dengan kunci di expo-secure-store.
+// Adaptor penyimpanan sesi Supabase terenkripsi (SecureStore di native, AsyncStorage di web).
 export const encryptedStorage = {
   async getItem(key: string): Promise<string | null> {
     try {
       const stored = await AsyncStorage.getItem(key);
       if (!stored) return null;
+      if (!isSecureStoreAvailable()) {
+        return stored;
+      }
       if (!stored.startsWith(CIPHER_PREFIX)) return null;
 
       const encryptionKey = await SecureStore.getItemAsync(SECURE_STORE_KEYS.sessionEncryptionKey);
@@ -78,6 +87,10 @@ export const encryptedStorage = {
   },
 
   async setItem(key: string, value: string): Promise<void> {
+    if (!isSecureStoreAvailable()) {
+      await AsyncStorage.setItem(key, value);
+      return;
+    }
     const encryptionKey = await getOrCreateEncryptionKey();
     const cipher = `${CIPHER_PREFIX}${toHex(xorTransform(value, encryptionKey))}`;
     await AsyncStorage.setItem(key, cipher);
@@ -88,6 +101,7 @@ export const encryptedStorage = {
   },
 
   async clearSessionKey(): Promise<void> {
+    if (!isSecureStoreAvailable()) return;
     await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.sessionEncryptionKey);
   },
 };

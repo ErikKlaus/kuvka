@@ -1,19 +1,20 @@
 import { createClient } from '@supabase/supabase-js';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { readPublicEnv } from '@constants/app/env';
+import { readSupabaseEnv } from '@constants/app/env';
 import { encryptedStorage } from './encryptedStorage';
 
-type PublicEnvInput = Parameters<typeof readPublicEnv>[0];
+type PublicEnvInput = Parameters<typeof readSupabaseEnv>[0];
 
 let cachedClient: SupabaseClient | null = null;
 
 // Buat satu klien Supabase dengan sesi terenkripsi dan satu koneksi WebSocket Realtime. O(1)
 export function createSupabaseClient(envInput?: PublicEnvInput): SupabaseClient {
-  const env = readPublicEnv(envInput);
+  const env = readSupabaseEnv(envInput);
   return createClient(env.supabaseUrl, env.supabasePublishableKey, {
     auth: {
       storage: encryptedStorage,
+      flowType: 'pkce',
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: false,

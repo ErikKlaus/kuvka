@@ -29,6 +29,7 @@ export default function RoomSettingsRoute() {
         void configureRoom(getSupabaseClient(), room.roomId, nextSettings)
           .then(() => getRoomState(getSupabaseClient(), room.roomId))
           .then((snap) => applySnapshot(snap))
+          .catch(() => {})
           .finally(() => router.back());
       }}
       onClose={() => router.back()}

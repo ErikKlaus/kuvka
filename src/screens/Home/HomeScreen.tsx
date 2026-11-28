@@ -33,9 +33,6 @@ export function HomeScreen({
       <ScrollView className="flex-1" contentContainerClassName="gap-5 py-6">
         <View className="gap-1">
           <Text variant="display">{COPY.brand.name}</Text>
-          <Text variant="body" tone="secondary">
-            {COPY.brand.slogan}
-          </Text>
           <Text variant="subtitle" className="mt-2">
             {COPY.home.greeting(displayName)}
           </Text>

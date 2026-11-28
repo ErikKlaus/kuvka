@@ -96,7 +96,7 @@ describe('handleEngineRequest', () => {
   it('memulai permainan dan menyiarkan round.started tanpa is_correct', async () => {
     const { deps, broadcasts } = createMockDeps();
     const res = await handleEngineRequest('u1', { action: 'start', roomId: 'room-1' }, deps);
-    expect(res).toEqual({ ok: true, data: { roundNo: 1 } });
+    expect(res).toMatchObject({ ok: true, data: { roundNo: 1 } });
     expect(broadcasts).toHaveLength(1);
     expect(broadcasts[0]?.event).toBe('round.started');
     expect(JSON.stringify(broadcasts[0]?.payload)).not.toContain('is_correct');

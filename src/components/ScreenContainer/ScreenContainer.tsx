@@ -28,7 +28,9 @@ export function ScreenContainer({
   return (
     <SafeAreaView testID={testID} className={`flex-1 ${bgClass}`}>
       {variant === 'hero' && <HeroBlobs variant={blobVariant} />}
-      <View className={`flex-1 px-5 ${className}`.trim()}>{children}</View>
+      <View className={`w-full max-w-[480px] flex-1 self-center px-5 ${className}`.trim()}>
+        {children}
+      </View>
     </SafeAreaView>
   );
 }

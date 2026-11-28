@@ -18,6 +18,18 @@ describe('supabaseClient', () => {
     expect(first).toBe(second);
   });
 
+  it('tidak memblokir klien saat aset dan Google client id belum diisi', () => {
+    resetSupabaseClientForTest();
+    expect(() =>
+      getSupabaseClient({
+        supabaseUrl: 'https://demo.supabase.co',
+        supabasePublishableKey: 'sb_publishable_demo_key',
+        assetBaseUrl: '',
+        googleWebClientId: '',
+      }),
+    ).not.toThrow();
+  });
+
   it('throws when required env vars are missing', () => {
     expect(() =>
       getSupabaseClient({

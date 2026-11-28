@@ -19,7 +19,7 @@ export function ShapeBuddy({ mode, size = 48, testID }: ShapeBuddyProps) {
       height={size}
       viewBox="0 0 56 56"
       testID={testID ?? `shape-buddy-${mode}`}
-      accessibilityElementsHidden
+      aria-hidden
     >
       {spec.shape === 'circle' && <Circle cx="28" cy="28" r="24" fill={spec.color} />}
       {spec.shape === 'roundedSquare' && (

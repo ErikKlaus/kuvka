@@ -1,9 +1,6 @@
 // Nama aplikasi yang tampil di ikon dan toko.
 export const APP_NAME = 'Kuvka';
 
-// Slogan merek dalam bahasa Inggris dan Indonesia bercampur, sesuai arahan produk.
-export const APP_TAGLINE = 'Play together, makin kompak.';
-
 // Skema tautan dalam untuk undangan room.
 export const APP_SCHEME = 'kuvka';
 

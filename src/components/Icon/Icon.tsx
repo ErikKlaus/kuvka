@@ -38,7 +38,7 @@ export function Icon({ name, size = 24, color = TOKENS.palette['plum-900'], test
       viewBox="0 0 24 24"
       fill="none"
       testID={testID ?? `icon-${name}`}
-      accessibilityElementsHidden
+      aria-hidden
     >
       {name === 'check' && (
         <Path

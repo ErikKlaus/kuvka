@@ -1,3 +1,4 @@
+import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
@@ -8,8 +9,6 @@ import { signInWithGoogleOAuth } from '@services/authService';
 import { getSupabaseClient } from '@services/supabaseClient';
 import { useSessionStore } from '@stores/useSessionStore';
 import { resolveEntryRoute } from '@utils/resolveEntryRoute';
-
-WebBrowser.maybeCompleteAuthSession();
 
 // Rute tipis Login: menjalankan Google OAuth PKCE Supabase, menyimpan sesi, dan mengarahkan pengguna.
 export default function LoginRoute() {
@@ -23,8 +22,10 @@ export default function LoginRoute() {
   const handleSignInWithGoogle = async () => {
     setErrorCode(null);
     try {
-      const session = await signInWithGoogleOAuth(getSupabaseClient(), (url, redirectUrl) =>
-        WebBrowser.openAuthSessionAsync(url, redirectUrl),
+      const session = await signInWithGoogleOAuth(
+        getSupabaseClient(),
+        (url, redirectUrl) => WebBrowser.openAuthSessionAsync(url, redirectUrl),
+        Linking.createURL('auth/callback'),
       );
       signIn(session);
       const next = resolveEntryRoute({

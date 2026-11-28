@@ -159,7 +159,7 @@ async function startSingleRound(
   });
 
   await deps.broadcast(roomChannel(room.id), REALTIME_EVENTS.roundStarted, payload);
-  return { ok: true, data: { roundNo: nextRound } };
+  return { ok: true, data: { roundNo: nextRound, round: payload } };
 }
 
 // Router murni Edge Function game-engine untuk aksi configure, start, close, dan next.

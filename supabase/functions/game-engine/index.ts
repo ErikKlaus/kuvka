@@ -7,6 +7,7 @@ import type { QuestionStyle } from '../_shared/game/questionStyle.ts';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Content-Type': 'application/json',
 };
@@ -202,16 +203,32 @@ Deno.serve(async (req: Request) => {
       return Boolean(data);
     },
     broadcast: async (channelName, event, payload) => {
-      const channel = admin.channel(channelName);
-      await channel.send({ type: 'broadcast', event, payload });
-      await admin.removeChannel(channel);
+      try {
+        const channel = admin.channel(channelName, { config: { private: true } });
+        if (typeof (channel as { httpSend?: unknown }).httpSend === 'function') {
+          await (channel as { httpSend: (e: string, p: unknown) => Promise<unknown> }).httpSend(
+            event,
+            payload,
+          );
+        } else {
+          await channel.send({ type: 'broadcast', event, payload });
+        }
+        await admin.removeChannel(channel);
+      } catch (err) {
+        console.error('Broadcast failed:', err);
+      }
     },
     nowMs: () => Date.now(),
   };
 
-  const result = await handleEngineRequest(userData.user.id, body, deps);
-  if (!result.ok) {
-    return jsonResponse({ code: result.code }, result.status);
+  try {
+    const result = await handleEngineRequest(userData.user.id, body, deps);
+    if (!result.ok) {
+      return jsonResponse({ code: result.code }, result.status);
+    }
+    return jsonResponse(result.data ?? { ok: true }, 200);
+  } catch (err) {
+    console.error('game-engine unhandled error:', err);
+    return jsonResponse({ code: 'SERVER_ERROR' }, 500);
   }
-  return jsonResponse(result.data ?? { ok: true }, 200);
 });

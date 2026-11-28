@@ -24,13 +24,13 @@ Daftar kerja tunggal proyek, dipecah dari `PRD.md` (apa), `AGENTS.md` (bagaimana
 
 | Tahap | Prefix | Butir | Selesai | Berjalan | Terblokir | Batal | Sisa |
 |---|---|---|---|---|---|---|---|
-| Tahap 1 dan 2: Kerangka, tooling, tema, komponen dasar | SETUP 28, UI 46, DOC 12 | 86 | 76 | 0 | 10 | 0 | 0 |
+| Tahap 1 dan 2: Kerangka, tooling, tema, komponen dasar | SETUP 28, UI 46, DOC 12 | 86 | 79 | 0 | 7 | 0 | 0 |
 | Tahap 3 dan 4: Basis data, RLS, seed, autentikasi, navigasi | DB 40, AUTH 29 | 69 | 52 | 0 | 1 | 0 | 16 |
 | Tahap 5 dan 6: Modul @game, room, lobi, realtime | GAME 33, ROOM 45 | 78 | 76 | 0 | 0 | 0 | 2 |
 | Tahap 7 sampai 10: Game engine, Speed Battle, bot, mode lain | ENG 33, BOT 12, MODE 33 | 78 | 76 | 0 | 0 | 0 | 2 |
 | Tahap 11 sampai 13: Doodle Date, Gallery, Arcade Rush, profil | DOODLE 32, ARC 27, PROF 28 | 87 | 0 | 0 | 0 | 0 | 87 |
 | Tahap 13 sampai 15: Negative case, aksesibilitas, rilis | NEG 23, A11Y 22, REL 16 | 61 | 23 | 0 | 0 | 0 | 38 |
-| **Total** | | **459** | **303** | **0** | **11** | **0** | **145** |
+| **Total** | | **459** | **306** | **0** | **8** | **0** | **145** |
 
 Prefix: SETUP kerangka dan tooling, UI tema dan komponen, DOC dokumen dan aset, DB basis data, AUTH autentikasi dan navigasi, GAME modul `@game`, ROOM lobi dan realtime, ENG game engine dan Speed Battle, BOT bot, MODE mode lain, DOODLE Doodle Date dan Gallery, ARC Arcade Rush, PROF profil dan pengaturan, NEG negative case, A11Y aksesibilitas dan performa, REL rilis.
 
@@ -136,13 +136,11 @@ Menyiapkan kerangka Expo, tooling mutu, tema, komponen dasar, maskot, dan dokume
   - Rujukan: AGENTS.md 6 (`sharp` dependensi pengembangan), 18.2, 18.3
   - Selesai bila: skrip mengubah ukuran dan format dari `assets_raw/` ke `assets_out/` (WebP q75/q80, SVG teroptimasi), membuang EXIF; uji SETUP-22 lulus
   - Bergantung: SETUP-22, SETUP-13
-- [!] **SETUP-24** Muat fon Lilita One dan Plus Jakarta Sans lewat `expo-font` saat splash
-  - Diblokir: fon belum ada di assets/fonts (DEP-04, tugas pemilik produk) dan DOC-03 belum dikerjakan.
+- [x] **SETUP-24** Muat fon Lilita One dan Plus Jakarta Sans lewat `expo-font` saat splash
   - Rujukan: AGENTS.md 10.2, 19.5; DEP-04
   - Selesai bila: layar pertama tampil setelah fon siap; uji `falls back to the system font when loading fails` pada hook `useAppFonts` lulus
   - Bergantung: DOC-03, SETUP-15
-- [!] **SETUP-25** Susun `_layout.tsx` akar dengan urutan provider
-  - Diblokir: SafeAreaProvider, DeviceSettingsProvider, ThemeProvider, dan ErrorBoundary sudah terpasang di `src/app/_layout.tsx`, menunggu SETUP-24 (fon DEP-04).
+- [x] **SETUP-25** Susun `_layout.tsx` akar dengan urutan provider
   - Rujukan: AGENTS.md 6, 7.2, 9.8
   - Selesai bila: `src/app/_layout.tsx` membungkus SafeAreaProvider, ThemeProvider, DeviceSettingsProvider, dan Error Boundary; tanpa logika bisnis di berkas rute
   - Bergantung: UI-03, UI-05, SETUP-24
@@ -359,8 +357,7 @@ Menyiapkan kerangka Expo, tooling mutu, tema, komponen dasar, maskot, dan dokume
   - Rujukan: AGENTS.md 18.3, 7.11; DEP-03, DEP-06
   - Selesai bila: tabel Needed memuat `flags/{iso}.svg`, `questions/{slug}.webp`, `illustrations/{nama}.webp` tanpa mengunduh apa pun
   - Bergantung: DOC-01
-- [!] **DOC-03** Pasang fon di `assets/fonts/` setelah pemilik menyediakannya
-  - Diblokir: menunggu berkas fon dari pemilik produk (DEP-04).
+- [x] **DOC-03** Pasang fon di `assets/fonts/` setelah pemilik menyediakannya
   - Rujukan: DEP-04; AGENTS.md 18.3
   - Selesai bila: tiga `.ttf` (Plus Jakarta Sans 500 dan 700, Lilita One 400) ada dan tercatat di `ASSETS.md`; fon sistem tebal sebagai cadangan sampai itu
   - Bergantung: DEP-04, DOC-01
