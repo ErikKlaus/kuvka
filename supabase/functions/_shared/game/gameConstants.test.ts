@@ -1,4 +1,3 @@
-import assert from 'node:assert';
 import { GAME_MODES } from './gameMode.ts';
 import { MODE_RULES, canUseBots, isPlayerCountAllowed } from './modeRules.ts';
 import { speedScore, compatibilityPercent } from './scoring.ts';
@@ -9,45 +8,49 @@ import { rankSurvival } from './survival.ts';
 import { copyKeyFor } from './errorCodes.ts';
 import { HISTORY_PAGE_SIZE, MAX_PAGE_LIMIT, clampPageLimit } from './limits.ts';
 
-test('keeps game constants consistent', () => {
-  assert.strictEqual(GAME_MODES.length, 8);
-  assert.strictEqual(MODE_RULES.TAG_TEAM.minPlayers, 4);
-  assert.ok(isPlayerCountAllowed('SPEED_BATTLE', 3));
-  assert.ok(!isPlayerCountAllowed('KNOW_YOUR_PARTNER', 3));
-  assert.ok(!canUseBots('DOODLE_DATE'));
-  assert.ok(canUseBots('ARCADE_RUSH'));
-  assert.ok(GAME_MODES.every((m) => MODE_RULES[m].humanOnly === !MODE_RULES[m].botsAllowed));
+describe('game constants', () => {
+  it('keeps game constants consistent', () => {
+    expect(GAME_MODES.length).toBe(8);
+    expect(MODE_RULES.TAG_TEAM.minPlayers).toBe(4);
+    expect(isPlayerCountAllowed('SPEED_BATTLE', 3)).toBe(true);
+    expect(isPlayerCountAllowed('KNOW_YOUR_PARTNER', 3)).toBe(false);
+    expect(canUseBots('DOODLE_DATE')).toBe(false);
+    expect(canUseBots('ARCADE_RUSH')).toBe(true);
+    expect(GAME_MODES.every((m) => MODE_RULES[m].humanOnly === !MODE_RULES[m].botsAllowed)).toBe(
+      true,
+    );
 
-  assert.strictEqual(speedScore(10000, 10000), 200);
-  assert.strictEqual(speedScore(0, 10000), 100);
-  assert.strictEqual(speedScore(5000, 10000), 150);
-  assert.strictEqual(compatibilityPercent(7, 10), 70);
+    expect(speedScore(10000, 10000)).toBe(200);
+    expect(speedScore(0, 10000)).toBe(100);
+    expect(speedScore(5000, 10000)).toBe(150);
+    expect(compatibilityPercent(7, 10)).toBe(70);
 
-  const a = mulberry32(hashSeed('r:1:p'));
-  const b = mulberry32(hashSeed('r:1:p'));
-  assert.deepStrictEqual([a(), a(), a()], [b(), b(), b()]);
-  assert.strictEqual(comboMultiplier(15), 3);
-  assert.strictEqual(comboMultiplier(4), 1);
+    const a = mulberry32(hashSeed('r:1:p'));
+    const b = mulberry32(hashSeed('r:1:p'));
+    expect([a(), a(), a()]).toEqual([b(), b(), b()]);
+    expect(comboMultiplier(15)).toBe(3);
+    expect(comboMultiplier(4)).toBe(1);
 
-  assert.ok(!/[01OI]/.test(ROOM_CODE_ALPHABET));
-  assert.ok(isValidRoomCode('ABC234'));
-  assert.ok(!isValidRoomCode('ABCO34'));
-  assert.strictEqual(parseInviteLink('kuvka://r/ABC234?x=1'), 'ABC234');
+    expect(/[01OI]/.test(ROOM_CODE_ALPHABET)).toBe(false);
+    expect(isValidRoomCode('ABC234')).toBe(true);
+    expect(isValidRoomCode('ABCO34')).toBe(false);
+    expect(parseInviteLink('kuvka://r/ABC234?x=1')).toBe('ABC234');
 
-  assert.ok(canTransition('LOBBY', 'COUNTDOWN'));
-  assert.ok(canTransition('REVEAL', 'FINISHED'));
-  assert.ok(!canTransition('LOBBY', 'QUESTION'));
-  assert.ok(!canTransition('FINISHED', 'QUESTION'));
+    expect(canTransition('LOBBY', 'COUNTDOWN')).toBe(true);
+    expect(canTransition('REVEAL', 'FINISHED')).toBe(true);
+    expect(canTransition('LOBBY', 'QUESTION')).toBe(false);
+    expect(canTransition('FINISHED', 'QUESTION')).toBe(false);
 
-  const ranked = rankSurvival([
-    { playerId: 'a', lives: 1, score: 500 },
-    { playerId: 'b', lives: 2, score: 100 },
-  ]);
-  assert.strictEqual(ranked[0]?.playerId, 'b');
-  assert.strictEqual(copyKeyFor('NOPE'), 'SERVER_ERROR');
+    const ranked = rankSurvival([
+      { playerId: 'a', lives: 1, score: 500 },
+      { playerId: 'b', lives: 2, score: 100 },
+    ]);
+    expect(ranked[0]?.playerId).toBe('b');
+    expect(copyKeyFor('NOPE')).toBe('SERVER_ERROR');
 
-  assert.strictEqual(clampPageLimit(500), MAX_PAGE_LIMIT);
-  assert.strictEqual(clampPageLimit(0), 1);
-  assert.strictEqual(clampPageLimit(Number.NaN), HISTORY_PAGE_SIZE);
-  assert.strictEqual(clampPageLimit(12.9), 12);
+    expect(clampPageLimit(500)).toBe(MAX_PAGE_LIMIT);
+    expect(clampPageLimit(0)).toBe(1);
+    expect(clampPageLimit(Number.NaN)).toBe(HISTORY_PAGE_SIZE);
+    expect(clampPageLimit(12.9)).toBe(12);
+  });
 });

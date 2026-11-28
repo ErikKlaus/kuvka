@@ -1,4 +1,4 @@
-# CLAUDE.md: Kuvka
+# AGENTS.md: Kuvka
 
 Dokumen ini menjadi acuan teknis dan desain bagi Claude saat membangun dan merawat Kuvka. Setiap aturan di sini mengikat. Bila sebuah permintaan bertentangan dengan dokumen ini, hentikan pekerjaan dan tanyakan dahulu.
 
@@ -536,6 +536,7 @@ Nada tulisan hangat dan mendukung. Hindari ejekan atas jawaban salah, kata kasar
 | Animasi | `react-native-reanimated` | Animasi berjalan di UI thread |
 | Penyimpanan lokal | `@react-native-async-storage/async-storage` dan `expo-secure-store` | Pengaturan perangkat dan sesi login |
 | Pendukung | `expo-font`, `expo-haptics`, `expo-linking`, `expo-device`, `expo-media-library`, `@react-native-community/netinfo`, `react-native-safe-area-context` | Fon, getar, tautan undangan, deteksi perangkat, simpan gambar, status jaringan, area aman |
+| Gaya | NativeWind (Tailwind CSS) | Kelas utilitas Tailwind untuk seluruh komponen React Native |
 | Mutu | ESLint, Prettier, Jest, React Native Testing Library, Husky dengan lint-staged | Lint, format, dan unit test |
 | Pengolah aset | `sharp` (dependensi pengembangan) | Mengubah ukuran dan format gambar lokal |
 | Build | EAS Build paket gratis atau build lokal | Tanpa biaya |
@@ -553,7 +554,7 @@ Komunikasi antara aplikasi dan backend dibagi dua jalur:
 - **WebSocket (WSS)** untuk semua kejadian langsung: status room, ronde, skor, presence, dan skor arcade. Jalurnya satu koneksi milik klien Supabase Realtime (bagian 7.7).
 - **HTTPS** untuk aksi tunggal pemain lewat RPC dan Edge Function, serta untuk mengambil snapshot dan halaman data (bagian 9.9). HTTPS tidak dipakai untuk menunggu kejadian.
 
-Jangan menambah dependensi di luar tabel ini tanpa persetujuan. Yang sengaja tidak dipakai: Django, Redis, pustaka UI siap pakai (React Native Paper, NativeBase), Redux, Recoil, Jotai, React Query, `axios`, NativeWind, Detox, Appium, WebView, pustaka WebSocket atau Socket.IO terpisah, polling HTTP, dan layanan pencatat galat jarak jauh.
+Jangan menambah dependensi di luar tabel ini tanpa persetujuan. Yang sengaja tidak dipakai: Django, Redis, pustaka UI siap pakai (React Native Paper, NativeBase), Redux, Recoil, Jotai, React Query, `axios`, Detox, Appium, WebView, pustaka WebSocket atau Socket.IO terpisah, polling HTTP, dan layanan pencatat galat jarak jauh.
 
 Konsekuensi pilihan ini:
 

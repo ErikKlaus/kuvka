@@ -1,0 +1,179 @@
+import { ScrollView, Share, View } from 'react-native';
+
+import { Banner } from '@components/Banner/Banner';
+import { Button } from '@components/Button/Button';
+import { PlayerSlot } from '@components/PlayerSlot/PlayerSlot';
+import type { AvatarColorKey } from '@components/PlayerSlot/PlayerSlot';
+import { ScreenContainer } from '@components/ScreenContainer/ScreenContainer';
+import { ScreenHeader } from '@components/ScreenHeader/ScreenHeader';
+import { SpeechBubble } from '@components/SpeechBubble/SpeechBubble';
+import { Text } from '@components/Text/Text';
+import { COPY } from '@copy/copy';
+import { MODE_RULES } from '@game/modeRules';
+import { canStartGame } from '@game/settingsValidator';
+import { buildInviteLink } from '@game/validation';
+import type { RoomSnapshot } from '@services/roomService';
+
+export interface LobbyScreenProps {
+  readonly room: RoomSnapshot;
+  readonly currentUserId: string;
+  readonly botRemovedNotice?: boolean;
+  readonly onDismissBotNotice?: () => void;
+  readonly onCopyCode?: (code: string) => void;
+  readonly onToggleReady?: (nextReady: boolean) => void;
+  readonly onOpenSettings?: () => void;
+  readonly onAddBot?: () => void;
+  readonly onStartGame?: () => void;
+  readonly onBack?: () => void;
+}
+
+const MAX_SLOTS = 4;
+
+// Layar Lobi (03) dengan kode room, 4 slot pemain, tombol Ready, daftar periksa N5, dan aksi host.
+export function LobbyScreen({
+  room,
+  currentUserId,
+  botRemovedNotice = false,
+  onDismissBotNotice,
+  onCopyCode,
+  onToggleReady,
+  onOpenSettings,
+  onAddBot,
+  onStartGame,
+  onBack,
+}: LobbyScreenProps) {
+  const isHost = room.hostId === currentUserId;
+  const me = room.players.find((p) => p.userId === currentUserId);
+  const startCheck = canStartGame({
+    settings: room.settings,
+    players: room.players.map((p) => ({
+      id: p.id,
+      isBot: p.isBot,
+      isReady: p.isReady,
+      team: p.team,
+    })),
+    availableQuestions: room.availableQuestions,
+  });
+
+  const isSeriousPairMode =
+    room.settings.questionStyle === 'STUDY_CASE' &&
+    MODE_RULES[room.settings.mode].format === 'PAIR';
+
+  const handleShareInvite = async () => {
+    const link = buildInviteLink(room.code);
+    await Share.share({ message: link });
+  };
+
+  const slots = Array.from({ length: MAX_SLOTS }, (_, idx) => room.players[idx] ?? null);
+
+  return (
+    <ScreenContainer variant="default" testID="lobby-screen">
+      <ScreenHeader title={COPY.lobby.title} onBack={onBack} />
+      <ScrollView className="flex-1" contentContainerClassName="gap-4 pb-8 pt-2">
+        {botRemovedNotice ? (
+          <Banner
+            message={COPY.botRemoved.banner}
+            tone="periwinkle"
+            onDismiss={onDismissBotNotice}
+            testID="lobby-bot-removed-banner"
+          />
+        ) : null}
+
+        {isSeriousPairMode ? (
+          <Banner
+            message={COPY.studyCase.seriousNote}
+            tone="butter"
+            testID="lobby-serious-banner"
+          />
+        ) : null}
+
+        <View className="items-center rounded-card border border-pink-200 bg-cream p-5 gap-3">
+          <Text variant="caption" tone="secondary">
+            {COPY.lobby.roomCodeLabel}
+          </Text>
+          <Text variant="display" testID="lobby-room-code" className="text-[40px] leading-[44px]">
+            {room.code}
+          </Text>
+          <View className="w-full flex-row gap-3">
+            <View className="flex-1">
+              <Button
+                label={COPY.lobby.buttons.copyCode}
+                variant="secondary"
+                onPress={() => onCopyCode?.(room.code)}
+                testID="lobby-copy-btn"
+              />
+            </View>
+            <View className="flex-1">
+              <Button
+                label={COPY.lobby.buttons.invite}
+                variant="secondary"
+                onPress={() => void handleShareInvite()}
+                testID="lobby-invite-btn"
+              />
+            </View>
+          </View>
+        </View>
+
+        {room.players.length < 2 ? <SpeechBubble text={COPY.waiting.partnerJoin} /> : null}
+
+        <View className="flex-row flex-wrap gap-3" testID="lobby-slots-grid">
+          {slots.map((player, index) => (
+            <View key={player?.id ?? `empty-${index}`} className="w-[47%]">
+              <PlayerSlot
+                testID={`lobby-slot-${index}`}
+                displayName={player?.displayName ?? null}
+                avatarColor={(player?.avatarColor as AvatarColorKey | undefined) ?? 'pink'}
+                isHost={player?.userId === room.hostId}
+                isReady={Boolean(player?.isReady)}
+                isBot={Boolean(player?.isBot)}
+                team={player?.team ?? null}
+                onAddPress={isHost ? onAddBot : undefined}
+              />
+            </View>
+          ))}
+        </View>
+
+        {!startCheck.canStart ? (
+          <View
+            testID="lobby-checklist"
+            className="rounded-card border border-pink-200 bg-pink-100 p-4 gap-1.5"
+          >
+            <Text variant="bodyBold">{COPY.lobbyBlocked.title}</Text>
+            {startCheck.reasons.map((reason) => (
+              <Text key={reason} variant="caption" tone="secondary">
+                {`• ${COPY.errorCodeToCopy[reason as keyof typeof COPY.errorCodeToCopy] ?? reason}`}
+              </Text>
+            ))}
+          </View>
+        ) : null}
+
+        <View className="gap-3 pt-2">
+          {isHost ? (
+            <>
+              <Button
+                label={COPY.lobby.buttons.openSettings}
+                variant="secondary"
+                onPress={() => onOpenSettings?.()}
+                testID="lobby-settings-btn"
+              />
+              <Button
+                label={COPY.lobby.buttons.start}
+                variant="primary"
+                disabled={!startCheck.canStart}
+                onPress={() => onStartGame?.()}
+                testID="lobby-start-btn"
+              />
+            </>
+          ) : (
+            <Button
+              label={me?.isReady ? COPY.lobby.buttons.cancelReady : COPY.lobby.buttons.toggleReady}
+              variant="primary"
+              onPress={() => onToggleReady?.(!me?.isReady)}
+              testID="lobby-ready-btn"
+            />
+          )}
+        </View>
+      </ScrollView>
+    </ScreenContainer>
+  );
+}

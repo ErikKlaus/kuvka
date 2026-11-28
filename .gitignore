@@ -47,6 +47,4 @@ assets_raw/
 assets_out/
 
 # local environment
-.env
-.env.local
 coverage/

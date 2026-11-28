@@ -1,0 +1,168 @@
+import { handleEngineRequest } from './engineRouter.ts';
+import type {
+  EngineDeps,
+  EnginePlayerRow,
+  EngineQuestionRow,
+  EngineRoomRow,
+} from './engineRouter.ts';
+import { defaultSettingsFor } from './roomSettings.ts';
+
+function createMockDeps(overrides: Partial<EngineDeps> = {}): {
+  deps: EngineDeps;
+  broadcasts: { channel: string; event: string; payload: unknown }[];
+} {
+  const broadcasts: { channel: string; event: string; payload: unknown }[] = [];
+  const room: EngineRoomRow = {
+    id: 'room-1',
+    hostId: 'u1',
+    status: 'LOBBY',
+    roundNo: 0,
+    settings: defaultSettingsFor('SPEED_BATTLE'),
+    questionIds: ['q1', 'q2', 'q3', 'q4', 'q5'],
+    seed: 123,
+  };
+  const players: EnginePlayerRow[] = [
+    { id: 'p1', userId: 'u1', isBot: false, isReady: true, team: null, score: 0, lives: 3 },
+    { id: 'p2', userId: 'u2', isBot: false, isReady: true, team: null, score: 0, lives: 3 },
+  ];
+  const question: EngineQuestionRow = {
+    id: 'q1',
+    style: 'QUICK',
+    context: null,
+    text: 'Planet terdekat dari Matahari?',
+    imagePath: null,
+    choices: [
+      { id: 'c1', text: 'Merkurius', isCorrect: true },
+      { id: 'c2', text: 'Venus', isCorrect: false },
+      { id: 'c3', text: 'Mars', isCorrect: false },
+      { id: 'c4', text: 'Bumi', isCorrect: false },
+    ],
+  };
+
+  const deps: EngineDeps = {
+    getRoom: async () => room,
+    getPlayers: async () => players,
+    listPlayableQuestionIds: async () => [
+      'q1',
+      'q2',
+      'q3',
+      'q4',
+      'q5',
+      'q6',
+      'q7',
+      'q8',
+      'q9',
+      'q10',
+    ],
+    getQuestion: async () => question,
+    getAnswers: async () => [
+      { playerId: 'p1', kind: 'ANSWER', choiceId: 'c1', value: null, elapsedMs: 2000 },
+      { playerId: 'p2', kind: 'ANSWER', choiceId: 'c2', value: null, elapsedMs: 3000 },
+    ],
+    applySettings: async () => true,
+    applyRoundStart: async () => ({
+      answersOpenMs: 1000,
+      deadlineMs: 11000,
+      serverNowMs: 1000,
+    }),
+    applyRoundResult: async () => true,
+    broadcast: async (channel, event, payload) => {
+      broadcasts.push({ channel, event, payload });
+    },
+    nowMs: () => 1700000000000,
+    ...overrides,
+  };
+
+  return { deps, broadcasts };
+}
+
+describe('handleEngineRequest', () => {
+  it('menolak bukan anggota room dengan NOT_MEMBER', async () => {
+    const { deps } = createMockDeps();
+    const res = await handleEngineRequest('stranger', { action: 'start', roomId: 'room-1' }, deps);
+    expect(res).toEqual({ ok: false, status: 403, code: 'NOT_MEMBER' });
+  });
+
+  it('menolak configure dari non-Host dengan NOT_HOST', async () => {
+    const { deps } = createMockDeps();
+    const res = await handleEngineRequest(
+      'u2',
+      { action: 'configure', roomId: 'room-1', settings: defaultSettingsFor('SPEED_BATTLE') },
+      deps,
+    );
+    expect(res).toEqual({ ok: false, status: 403, code: 'NOT_HOST' });
+  });
+
+  it('memulai permainan dan menyiarkan round.started tanpa is_correct', async () => {
+    const { deps, broadcasts } = createMockDeps();
+    const res = await handleEngineRequest('u1', { action: 'start', roomId: 'room-1' }, deps);
+    expect(res).toEqual({ ok: true, data: { roundNo: 1 } });
+    expect(broadcasts).toHaveLength(1);
+    expect(broadcasts[0]?.event).toBe('round.started');
+    expect(JSON.stringify(broadcasts[0]?.payload)).not.toContain('is_correct');
+    expect(JSON.stringify(broadcasts[0]?.payload)).not.toContain('isCorrect');
+  });
+
+  it('menutup ronde aktif, menghitung skor, dan menyiarkan round.closed', async () => {
+    const { deps, broadcasts } = createMockDeps({
+      getRoom: async () => ({
+        id: 'room-1',
+        hostId: 'u1',
+        status: 'QUESTION',
+        roundNo: 1,
+        settings: { ...defaultSettingsFor('SPEED_BATTLE'), rounds: 5 },
+        questionIds: ['q1', 'q2', 'q3', 'q4', 'q5'],
+        seed: 123,
+      }),
+    });
+    const res = await handleEngineRequest(
+      'u1',
+      { action: 'close', roomId: 'room-1', roundNo: 1 },
+      deps,
+    );
+    expect(res).toEqual({ ok: true, data: { nextStatus: 'REVEAL' } });
+    expect(broadcasts[0]?.event).toBe('round.closed');
+  });
+
+  it('menyiarkan game.finished pada ronde terakhir', async () => {
+    const { deps, broadcasts } = createMockDeps({
+      getRoom: async () => ({
+        id: 'room-1',
+        hostId: 'u1',
+        status: 'QUESTION',
+        roundNo: 5,
+        settings: { ...defaultSettingsFor('SPEED_BATTLE'), rounds: 5 },
+        questionIds: ['q1', 'q2', 'q3', 'q4', 'q5'],
+        seed: 123,
+      }),
+    });
+    const res = await handleEngineRequest(
+      'u1',
+      { action: 'close', roomId: 'room-1', roundNo: 5 },
+      deps,
+    );
+    expect(res).toEqual({ ok: true, data: { nextStatus: 'FINISHED' } });
+    expect(broadcasts.map((b) => b.event)).toEqual(['round.closed', 'game.finished']);
+  });
+
+  it('mengembalikan STATUS_CONFLICT jika CAS applyRoundResult ditolak', async () => {
+    const { deps } = createMockDeps({
+      getRoom: async () => ({
+        id: 'room-1',
+        hostId: 'u1',
+        status: 'QUESTION',
+        roundNo: 1,
+        settings: defaultSettingsFor('SPEED_BATTLE'),
+        questionIds: ['q1'],
+        seed: 123,
+      }),
+      applyRoundResult: async () => false,
+    });
+    const res = await handleEngineRequest(
+      'u1',
+      { action: 'close', roomId: 'room-1', roundNo: 1 },
+      deps,
+    );
+    expect(res).toEqual({ ok: false, status: 409, code: 'STATUS_CONFLICT' });
+  });
+});
