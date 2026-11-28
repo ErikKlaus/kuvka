@@ -5,7 +5,7 @@ import {
   PlusJakartaSans_500Medium,
   PlusJakartaSans_700Bold,
 } from '@expo-google-fonts/plus-jakarta-sans';
-import { inject } from '@vercel/analytics';
+import { Analytics } from '@vercel/analytics/react';
 import { useFonts } from 'expo-font';
 import * as Linking from 'expo-linking';
 import { Stack, usePathname, useRouter } from 'expo-router';
@@ -31,11 +31,6 @@ const PUBLIC_PATHS: readonly string[] = [
 
 // Menutup jendela popup OAuth web begitu halaman callback dimuat.
 WebBrowser.maybeCompleteAuthSession();
-
-// Mengaktifkan Vercel Web Analytics khusus pada lingkungan web.
-if (Platform.OS === 'web') {
-  inject();
-}
 
 // Penjaga rute dan penangkap tautan undangan kuvka://r/{code}.
 function SessionGate() {
@@ -112,6 +107,7 @@ export default function RootLayout() {
           <ErrorBoundary>
             <SessionGate />
             <RootNavigator />
+            {Platform.OS === 'web' && <Analytics />}
           </ErrorBoundary>
         </ThemeProvider>
       </DeviceSettingsProvider>
