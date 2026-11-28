@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Image, ScrollView, View } from 'react-native';
+import { Image, Pressable, ScrollView, View } from 'react-native';
 
 import type { AnswerBadge } from '@components/AnswerCard/AnswerCard';
 import { AnswerCard } from '@components/AnswerCard/AnswerCard';
 import { Banner } from '@components/Banner/Banner';
 import { Chip } from '@components/Chip/Chip';
+import { ConfirmDialog } from '@components/ConfirmDialog/ConfirmDialog';
 import { Lives } from '@components/Lives/Lives';
 import { ReadTimeBanner } from '@components/ReadTimeBanner/ReadTimeBanner';
 import { ScreenContainer } from '@components/ScreenContainer/ScreenContainer';
@@ -50,6 +51,7 @@ export interface QuestionScreenProps {
   readonly isTimeUp?: boolean;
   readonly onSelectChoice: (choiceId: string) => void;
   readonly onExpire?: () => void;
+  readonly onLeaveGame?: () => void;
 }
 
 const BADGES: readonly AnswerBadge[] = ['A', 'B', 'C', 'D'];
@@ -79,9 +81,11 @@ export function QuestionScreen({
   isTimeUp = false,
   onSelectChoice,
   onExpire,
+  onLeaveGame,
 }: QuestionScreenProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
+  const [isLeaveOpen, setIsLeaveOpen] = useState(false);
   const readSeconds = useCountdown({
     deadlineMs: isStudyCase ? answersOpenMs : null,
     serverOffsetMs,
@@ -302,8 +306,36 @@ export function QuestionScreen({
               </View>
             </View>
           ) : null}
+
+          {onLeaveGame ? (
+            <Pressable
+              testID="question-exit-btn"
+              accessibilityRole="button"
+              accessibilityLabel="Keluar dari game"
+              onPress={() => setIsLeaveOpen(true)}
+              className="mt-1 self-center rounded-full px-4 py-2"
+            >
+              <Text variant="caption" tone="secondary" className="font-bold underline">
+                Keluar dari game
+              </Text>
+            </Pressable>
+          ) : null}
         </ScrollView>
       </View>
+
+      <ConfirmDialog
+        visible={isLeaveOpen}
+        title={COPY.confirmations.leaveGame.title}
+        body={COPY.confirmations.leaveGame.body(roundNo, myScore, 'pasangan')}
+        safeLabel={COPY.confirmations.leaveGame.safe}
+        destructiveLabel={COPY.confirmations.leaveGame.destructive}
+        onSafe={() => setIsLeaveOpen(false)}
+        onDestructive={() => {
+          setIsLeaveOpen(false);
+          onLeaveGame?.();
+        }}
+        testID="question-leave-dialog"
+      />
     </ScreenContainer>
   );
 }

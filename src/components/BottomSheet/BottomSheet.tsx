@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { BackHandler, Modal, Platform, Pressable, View } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
 import { Text } from '@components/Text/Text';
 import { COPY } from '@copy/copy';
@@ -13,19 +14,42 @@ export interface BottomSheetProps {
   readonly testID?: string;
 }
 
-const BACKDROP_SCRIM_STYLE = {
+const NATIVE_OVERLAY_STYLE: ViewStyle = {
+  flex: 1,
+  justifyContent: 'flex-end',
   backgroundColor: 'rgba(74, 29, 53, 0.45)',
-} as const;
+};
 
-const SHEET_ELEVATION_STYLE = {
-  shadowColor: '#4A1D35',
-  shadowOpacity: 0.22,
-  shadowRadius: 24,
-  shadowOffset: { width: 0, height: -8 },
-  elevation: 16,
-} as const;
+const WEB_OVERLAY_STYLE = {
+  position: 'fixed',
+  top: 0,
+  right: 0,
+  bottom: 0,
+  left: 0,
+  zIndex: 999,
+  justifyContent: 'flex-end',
+  alignItems: 'center',
+  backgroundColor: 'rgba(74, 29, 53, 0.45)',
+} as unknown as ViewStyle;
 
-// Lembar bawah beradius atas 32 dp dengan backdrop scrim plum gelap dan bayangan elevasi agar kontras dari latar.
+const SHEET_ELEVATION_STYLE =
+  Platform.OS === 'web'
+    ? ({
+        width: '100%',
+        maxWidth: 480,
+        alignSelf: 'center',
+        boxShadow: '0px -12px 36px rgba(74, 29, 53, 0.22)',
+      } as unknown as ViewStyle)
+    : ({
+        width: '100%',
+        shadowColor: '#4A1D35',
+        shadowOpacity: 0.22,
+        shadowRadius: 24,
+        shadowOffset: { width: 0, height: -8 },
+        elevation: 16,
+      } satisfies ViewStyle);
+
+// Lembar bawah beradius atas 32 dp dengan backdrop scrim penuh layar dan bayangan elevasi lembut.
 export function BottomSheet({
   visible,
   title,
@@ -49,16 +73,14 @@ export function BottomSheet({
   const content = (
     <View
       testID={testID}
-      style={BACKDROP_SCRIM_STYLE}
-      className={
-        Platform.OS === 'web' ? 'fixed inset-0 z-50 flex-1 justify-end' : 'flex-1 justify-end'
-      }
+      style={Platform.OS === 'web' ? WEB_OVERLAY_STYLE : NATIVE_OVERLAY_STYLE}
+      className="flex-1 justify-end"
     >
       <Pressable
         testID={`${testID}-backdrop`}
         accessibilityLabel={COPY.accessibility.closeButton}
         onPress={onClose}
-        className="flex-1"
+        className="w-full flex-1"
       />
       <View
         style={SHEET_ELEVATION_STYLE}

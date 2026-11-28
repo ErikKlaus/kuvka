@@ -1,14 +1,14 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo } from 'react';
 
-import { resolveRoutePath } from '@constants/app/routes';
+import { ROUTE_PATHS, resolveRoutePath } from '@constants/app/routes';
 import { ModeVisuals } from '@constants/design/modeVisuals';
 import { REALTIME_EVENTS } from '@game/realtimeEvents';
 import { useRoomChannel } from '@hooks/useRoomChannel';
 import { LoadingScreen } from '@screens/Loading/LoadingScreen';
 import { QuestionScreen } from '@screens/Question/QuestionScreen';
 import { closeRound } from '@services/gameEngineService';
-import { getRoomState } from '@services/roomService';
+import { getRoomState, leaveRoom } from '@services/roomService';
 import { createSubmitAnswerService } from '@services/submitAnswerService';
 import { getSupabaseClient } from '@services/supabaseClient';
 import { useRoomStore } from '@stores/useRoomStore';
@@ -31,6 +31,7 @@ export default function QuestionRoute() {
   const round = useRoomStore((s) => s.activeRound);
   const lastRoundResult = useRoomStore((s) => s.lastRoundResult);
   const applyEvent = useRoomStore((s) => s.applyEvent);
+  const clearRoom = useRoomStore((s) => s.clearRoom);
   const userId = useSessionStore((s) => s.session?.userId ?? '');
   const answerService = useMemo(() => createSubmitAnswerService(getSupabaseClient()), []);
 
@@ -111,6 +112,12 @@ export default function QuestionRoute() {
       }}
       onExpire={() => {
         handleCloseRound(room.roomId, round.round_no);
+      }}
+      onLeaveGame={() => {
+        void leaveRoom(getSupabaseClient(), room.roomId).finally(() => {
+          clearRoom();
+          router.replace(ROUTE_PATHS.Home as never);
+        });
       }}
     />
   );
