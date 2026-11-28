@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { ScrollView, Share, View } from 'react-native';
 
 import { Banner, Toast } from '@components/Banner/Banner';
 import { Button } from '@components/Button/Button';
+import { ConfirmDialog } from '@components/ConfirmDialog/ConfirmDialog';
 import { PlayerSlot } from '@components/PlayerSlot/PlayerSlot';
 import type { AvatarColorKey } from '@components/PlayerSlot/PlayerSlot';
 import { ScreenContainer } from '@components/ScreenContainer/ScreenContainer';
@@ -52,6 +54,7 @@ export function LobbyScreen({
   onStartGame,
   onBack,
 }: LobbyScreenProps) {
+  const [isLeaveConfirmOpen, setIsLeaveConfirmOpen] = useState(false);
   const isHost = room.hostId === currentUserId;
   const me = room.players.find((p) => p.userId === currentUserId);
   const startCheck = canStartGame({
@@ -80,7 +83,10 @@ export function LobbyScreen({
 
   return (
     <ScreenContainer variant="default" testID="lobby-screen">
-      <ScreenHeader title={COPY.lobby.title} onBack={onBack} />
+      <ScreenHeader
+        title={COPY.lobby.title}
+        onBack={onBack ? () => setIsLeaveConfirmOpen(true) : undefined}
+      />
       <ScrollView className="flex-1" contentContainerClassName="gap-4 pb-8 pt-2">
         {errorMessage ? (
           <Banner
@@ -218,6 +224,24 @@ export function LobbyScreen({
           testID="lobby-copy-toast"
         />
       </View>
+
+      <ConfirmDialog
+        visible={isLeaveConfirmOpen}
+        title="Keluar dari Room?"
+        body={
+          isHost
+            ? 'Kamu host room ini. Kalau keluar sekarang, peran host bakal pindah ke pemain berikutnya.'
+            : 'Kalau keluar sekarang, kamu bakal ninggalin lobi ini. Yakin mau keluar?'
+        }
+        safeLabel="Tetap di Room"
+        destructiveLabel="Keluar Room"
+        onSafe={() => setIsLeaveConfirmOpen(false)}
+        onDestructive={() => {
+          setIsLeaveConfirmOpen(false);
+          onBack?.();
+        }}
+        testID="lobby-leave-dialog"
+      />
     </ScreenContainer>
   );
 }

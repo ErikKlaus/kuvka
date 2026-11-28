@@ -103,4 +103,16 @@ describe('LobbyScreen', () => {
     expect(screen.getByTestId('lobby-playlist-banner')).toBeTruthy();
     expect(screen.queryByTestId('lobby-slot-2-add')).toBeNull();
   });
+
+  it('asks for confirmation before leaving room when back is pressed', async () => {
+    const onBack = jest.fn();
+    await render(<LobbyScreen room={BASE_ROOM} currentUserId="u1" onBack={onBack} />);
+
+    await fireEvent.press(screen.getByTestId('screen-header-back'));
+    expect(screen.getByTestId('lobby-leave-dialog')).toBeTruthy();
+    expect(onBack).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByTestId('confirm-destructive-btn'));
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
 });

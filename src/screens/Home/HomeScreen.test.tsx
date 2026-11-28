@@ -4,9 +4,15 @@ import { COPY } from '@copy/copy';
 import { HomeScreen } from './HomeScreen';
 
 describe('HomeScreen', () => {
-  it('renders text from copy', async () => {
-    await render(<HomeScreen />);
+  it('renders text from copy and lets user quick-create room from featured mode pills', async () => {
+    const onCreateRoom = jest.fn();
+    await render(<HomeScreen displayName="Sari" onCreateRoom={onCreateRoom} />);
     expect(screen.getByText(COPY.brand.name)).toBeTruthy();
+    expect(screen.getByTestId('home-avatar-badge')).toBeTruthy();
+    expect(screen.getByTestId('home-mode-showcase')).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('home-mode-pill-SPEED_BATTLE'));
+    expect(onCreateRoom).toHaveBeenCalledWith('SPEED_BATTLE');
   });
 
   it('disables join for an invalid code and shows mapped join error (N12)', async () => {

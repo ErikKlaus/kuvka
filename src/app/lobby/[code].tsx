@@ -90,10 +90,8 @@ export default function LobbyRoute() {
       router.replace(ROUTE_PATHS.Home as never);
       return;
     }
-    if (room.status === 'COUNTDOWN') {
+    if (room.status === 'COUNTDOWN' || room.status === 'QUESTION') {
       router.replace(resolveRoutePath('Countdown', { code: room.code }) as never);
-    } else if (room.status === 'QUESTION') {
-      router.replace(resolveRoutePath('Question', { code: room.code }) as never);
     }
   }, [room, userId, clearRoom, router]);
 
@@ -121,7 +119,7 @@ export default function LobbyRoute() {
       const res = await startGame(getSupabaseClient(), room.roomId);
       if (res?.round) {
         applyEvent('round.started', res.round);
-        router.replace(resolveRoutePath('Question', { code: room.code }) as never);
+        router.replace(resolveRoutePath('Countdown', { code: room.code }) as never);
         return;
       }
       await refresh();

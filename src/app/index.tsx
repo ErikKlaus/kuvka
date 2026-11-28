@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { ROUTE_PATHS, resolveRoutePath } from '@constants/app/routes';
+import type { GameMode } from '@game/gameMode';
 import { HomeScreen } from '@screens/Home/HomeScreen';
 import { toAppError } from '@services/appError';
 import { createRoom, joinRoom } from '@services/roomService';
@@ -16,10 +17,10 @@ export default function Index() {
   const displayName = useSessionStore((s) => s.session?.displayName ?? 'Kamu');
   const applySnapshot = useRoomStore((s) => s.applySnapshot);
 
-  const handleCreateRoom = async () => {
+  const handleCreateRoom = async (mode?: GameMode) => {
     setJoinError(null);
     try {
-      const snapshot = await createRoom(getSupabaseClient());
+      const snapshot = await createRoom(getSupabaseClient(), mode);
       applySnapshot(snapshot);
       router.push(resolveRoutePath('Lobby', { code: snapshot.code }) as never);
     } catch (err) {
@@ -42,7 +43,7 @@ export default function Index() {
     <HomeScreen
       displayName={displayName}
       joinError={joinError}
-      onCreateRoom={() => void handleCreateRoom()}
+      onCreateRoom={(mode) => void handleCreateRoom(mode)}
       onJoinRoom={(code) => void handleJoinRoom(code)}
       onOpenGallery={() => router.push(ROUTE_PATHS.Gallery as never)}
     />

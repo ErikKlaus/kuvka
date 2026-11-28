@@ -21,9 +21,8 @@ export function CountdownScreen({ onComplete }: CountdownScreenProps) {
   useEffect(() => {
     const timer = setInterval(() => {
       setStepIndex((prev) => {
-        if (prev >= SEQUENCE.length - 1) {
+        if (prev >= SEQUENCE.length) {
           clearInterval(timer);
-          onComplete();
           return prev;
         }
         return prev + 1;
@@ -33,7 +32,13 @@ export function CountdownScreen({ onComplete }: CountdownScreenProps) {
     return () => {
       clearInterval(timer);
     };
-  }, [onComplete]);
+  }, []);
+
+  useEffect(() => {
+    if (stepIndex >= SEQUENCE.length) {
+      onComplete();
+    }
+  }, [stepIndex, onComplete]);
 
   return (
     <ScreenContainer variant="hero" blobVariant="countdown" testID="countdown-screen">
