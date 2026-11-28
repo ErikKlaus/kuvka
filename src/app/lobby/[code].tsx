@@ -18,6 +18,7 @@ import {
 import { getSupabaseClient } from '@services/supabaseClient';
 import { useRoomStore } from '@stores/useRoomStore';
 import { useSessionStore } from '@stores/useSessionStore';
+import { wasKickedFromRoom } from '@utils/presenceHelpers';
 
 // Rute tipis Lobby: menyambungkan LobbyScreen ke RPC room, Realtime channel, dan heartbeat.
 export default function LobbyRoute() {
@@ -51,12 +52,17 @@ export default function LobbyRoute() {
 
   useEffect(() => {
     if (!room) return;
+    if (wasKickedFromRoom(room, userId)) {
+      clearRoom();
+      router.replace(ROUTE_PATHS.Home as never);
+      return;
+    }
     if (room.status === 'COUNTDOWN') {
       router.replace(resolveRoutePath('Countdown', { code: room.code }) as never);
     } else if (room.status === 'QUESTION') {
       router.replace(resolveRoutePath('Question', { code: room.code }) as never);
     }
-  }, [room, router]);
+  }, [room, userId, clearRoom, router]);
 
   if (!room) {
     return <LoadingScreen />;

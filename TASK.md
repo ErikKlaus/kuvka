@@ -25,12 +25,12 @@ Daftar kerja tunggal proyek, dipecah dari `PRD.md` (apa), `AGENTS.md` (bagaimana
 | Tahap | Prefix | Butir | Selesai | Berjalan | Terblokir | Batal | Sisa |
 |---|---|---|---|---|---|---|---|
 | Tahap 1 dan 2: Kerangka, tooling, tema, komponen dasar | SETUP 28, UI 46, DOC 12 | 86 | 76 | 0 | 10 | 0 | 0 |
-| Tahap 3 dan 4: Basis data, RLS, seed, autentikasi, navigasi | DB 40, AUTH 29 | 69 | 49 | 0 | 1 | 0 | 19 |
-| Tahap 5 dan 6: Modul @game, room, lobi, realtime | GAME 33, ROOM 45 | 78 | 72 | 0 | 0 | 0 | 6 |
-| Tahap 7 sampai 10: Game engine, Speed Battle, bot, mode lain | ENG 33, BOT 12, MODE 33 | 78 | 35 | 0 | 0 | 0 | 43 |
+| Tahap 3 dan 4: Basis data, RLS, seed, autentikasi, navigasi | DB 40, AUTH 29 | 69 | 50 | 0 | 1 | 0 | 18 |
+| Tahap 5 dan 6: Modul @game, room, lobi, realtime | GAME 33, ROOM 45 | 78 | 75 | 0 | 0 | 0 | 3 |
+| Tahap 7 sampai 10: Game engine, Speed Battle, bot, mode lain | ENG 33, BOT 12, MODE 33 | 78 | 42 | 0 | 0 | 0 | 36 |
 | Tahap 11 sampai 13: Doodle Date, Gallery, Arcade Rush, profil | DOODLE 32, ARC 27, PROF 28 | 87 | 0 | 0 | 0 | 0 | 87 |
-| Tahap 13 sampai 15: Negative case, aksesibilitas, rilis | NEG 23, A11Y 22, REL 16 | 61 | 0 | 0 | 0 | 0 | 61 |
-| **Total** | | **459** | **232** | **0** | **11** | **0** | **216** |
+| Tahap 13 sampai 15: Negative case, aksesibilitas, rilis | NEG 23, A11Y 22, REL 16 | 61 | 19 | 0 | 0 | 0 | 42 |
+| **Total** | | **459** | **262** | **0** | **11** | **0** | **186** |
 
 Prefix: SETUP kerangka dan tooling, UI tema dan komponen, DOC dokumen dan aset, DB basis data, AUTH autentikasi dan navigasi, GAME modul `@game`, ROOM lobi dan realtime, ENG game engine dan Speed Battle, BOT bot, MODE mode lain, DOODLE Doodle Date dan Gallery, ARC Arcade Rush, PROF profil dan pengaturan, NEG negative case, A11Y aksesibilitas dan performa, REL rilis.
 
@@ -724,7 +724,7 @@ Membangun skema Supabase lengkap beserta RLS, penjagaan bank soal, dan seed, lal
   - Selesai bila: pemain baru tidak dapat ke Home sebelum setuju; menolak menutup sesi; persetujuan tersimpan; `declining consent signs the player out` lulus
   - Bergantung: AUTH-18, AUTH-09, AUTH-17
 
-- [ ] **AUTH-20** Tambah aksi "Keluar" ke Profil dan Pengaturan
+- [x] **AUTH-20** Tambah aksi "Keluar" ke Profil dan Pengaturan
   - Rujukan: FR-AUTH-06; layar P1, P3
   - Selesai bila: tombol memanggil `signOut` dan memakai dialog konfirmasi; sesi lokal terhapus
   - Bergantung: AUTH-09, PROF-01
@@ -1157,7 +1157,7 @@ Membangun logika gim murni di `@game` (tahap 5), lalu RPC room, service, store, 
   - Selesai bila: `queues the code until the session exists` dan `ignores extra link params` lulus
   - Bergantung: ROOM-17, AUTH-01
 
-- [ ] **ROOM-39** Tangani status "Kamu di-kick dari Room" dan kembali ke Beranda
+- [x] **ROOM-39** Tangani status "Kamu di-kick dari Room" dan kembali ke Beranda
   - Rujukan: FR-LOBBY-06, AGENTS.md 10.8
   - Selesai bila: `navigates home with the kick message` lulus
   - Bergantung: ROOM-30, ROOM-21
@@ -1172,7 +1172,7 @@ Membangun logika gim murni di `@game` (tahap 5), lalu RPC room, service, store, 
   - Selesai bila: `opens confirm on hardware back` lulus; "Lanjut Main" menjadi tombol utama
   - Bergantung: ROOM-30
 
-- [ ] **ROOM-42** Bangun lembar "Cara main" per mode dari `MODE_RULES`
+- [x] **ROOM-42** Bangun lembar "Cara main" per mode dari `MODE_RULES`
   - Rujukan: FR-LOBBY-07, OQ-01; layar W3
   - Selesai bila: `shows player requirement from MODE_RULES` lulus
   - Bergantung: ROOM-33, ROOM-43
@@ -1182,7 +1182,7 @@ Membangun logika gim murni di `@game` (tahap 5), lalu RPC room, service, store, 
   - Selesai bila: keputusan pemilik produk tercatat di PRD bagian 15
   - Bergantung: -
 
-- [ ] **ROOM-44** Tambahkan indikator presence dan label `away` pada slot pemain
+- [x] **ROOM-44** Tambahkan indikator presence dan label `away` pada slot pemain
   - Rujukan: AGENTS.md 4.9, 7.7; layar N8
   - Selesai bila: `shows away label when last seen is stale` lulus; presence hanya untuk tampilan
   - Bergantung: ROOM-30, ROOM-26
@@ -1359,7 +1359,7 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
   - Selesai bila: `useLeaveGuard.test.ts` memeriksa `opens the dialog on back press` dan `makes Lanjut Main the primary button`; aksi permanen memakai gaya `danger`
   - Bergantung: ENG-30, ROOM (RPC `leave_room`)
 
-- [ ] **ENG-32** Sambungkan putus koneksi dan pemain away ke alur ronde (N4, N8, akhiri bila manusia terhubung kurang dari batas 30 detik)
+- [x] **ENG-32** Sambungkan putus koneksi dan pemain away ke alur ronde (N4, N8, akhiri bila manusia terhubung kurang dari batas 30 detik)
   - Rujukan: FR-NEG-02, FR-NEG-03, AGENTS.md 4.9, kanvas N4, N8
   - Selesai bila: `awayRule.test.ts` memeriksa `ends the match after 30s below the human threshold` dan `uses threshold 1 for one human plus bots`
   - Bergantung: ENG-17, ROOM (heartbeat)
@@ -1386,22 +1386,22 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
   - Selesai bila: `botSimulator.test.ts` memeriksa `Normal stays within 55 to 75 percent of the reference score`
   - Bergantung: BOT-01
 
-- [ ] **BOT-05** Hitung `bot_lock_ms` per bot tanpa membocorkan pilihan
+- [x] **BOT-05** Hitung `bot_lock_ms` per bot tanpa membocorkan pilihan
   - Rujukan: AGENTS.md 4.11, 7.7
   - Selesai bila: `botLock.test.ts` memeriksa `payload has bot_lock_ms and no choice id` dan nilai sama dengan `elapsedMs` simulasi
   - Bergantung: BOT-01, ENG-08
 
-- [ ] **BOT-06** Migrasi RPC `add_bot` dan `remove_bot` (host saja, maksimum 3, kunci `rooms`, nama dari daftar tetap)
+- [x] **BOT-06** Migrasi RPC `add_bot` dan `remove_bot` (host saja, maksimum 3, kunci `rooms`, nama dari daftar tetap)
   - Rujukan: FR-BOT-01, AGENTS.md 4.11, 8
   - Selesai bila: check constraint tepat satu dari `user_id` dan `bot_name`; bot selalu Ready; lock yang sama dengan `join_room`; advisor tanpa temuan
   - Bergantung: DB (tabel `room_players`)
 
-- [ ] **BOT-07** Migrasi penggantian bot oleh manusia saat room penuh (bot terakhir ditambahkan keluar) di `join_room`
+- [x] **BOT-07** Migrasi penggantian bot oleh manusia saat room penuh (bot terakhir ditambahkan keluar) di `join_room`
   - Rujukan: AGENTS.md 4.11
   - Selesai bila: `join_room` menghapus bot dengan `joined_at` terbaru dalam transaksi yang sama; room selalu punya minimal satu manusia
   - Bergantung: BOT-06, ROOM (RPC `join_room`)
 
-- [ ] **BOT-08** Sambungkan simulasi bot ke aksi `close` (ditulis oleh `apply_round_result` pemenang CAS saja, `elapsed_ms` simulasi)
+- [x] **BOT-08** Sambungkan simulasi bot ke aksi `close` (ditulis oleh `apply_round_result` pemenang CAS saja, `elapsed_ms` simulasi)
   - Rujukan: AGENTS.md 4.11, 8; FR-GAME-06
   - Selesai bila: `closeAction.test.ts` memeriksa `writes bot answers once` dan `still scores bots when all humans answered early`
   - Bergantung: BOT-01, BOT-03, ENG-17
@@ -1411,12 +1411,12 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
   - Selesai bila: `botService.test.ts` memeriksa `maps ROOM_FULL and NOT_HOST`; store tidak melampaui 3 bot
   - Bergantung: BOT-06
 
-- [ ] **BOT-10** Bangun tombol "Tambah Bot", cip "BOT", dan avatar bot berantena di lobi (03)
+- [x] **BOT-10** Bangun tombol "Tambah Bot", cip "BOT", dan avatar bot berantena di lobi (03)
   - Rujukan: FR-BOT-01, AGENTS.md 10.5, 10.6, kanvas 03
   - Selesai bila: `PlayerSlot.test.tsx` memeriksa `shows BOT chip and no Ready toggle for a bot` dan `hides Tambah Bot for non-host`
   - Bergantung: BOT-09, UI (`PlayerSlot`)
 
-- [ ] **BOT-11** Keluarkan semua bot saat host pindah ke mode tanpa bot, dan tampilkan spanduk (N5, N6)
+- [x] **BOT-11** Keluarkan semua bot saat host pindah ke mode tanpa bot, dan tampilkan spanduk (N5, N6)
   - Rujukan: FR-BOT-02, AGENTS.md 4.10, kanvas N5, N6
   - Selesai bila: `applySettingsBots.test.ts` memeriksa `removes all bots when the new mode disallows bots`; spanduk "Bot nggak bisa ikut di mode ini" dapat ditutup
   - Bergantung: BOT-06, ENG-15
@@ -2069,47 +2069,47 @@ Menutup seluruh keadaan gagal, memenuhi aksesibilitas dan anggaran performa, lal
 
 ### Tahap 13: Negative Case (NEG)
 
-- [ ] **NEG-01** Tulis uji pemetaan kode galat server ke kunci `copy.ts`
+- [x] **NEG-01** Tulis uji pemetaan kode galat server ke kunci `copy.ts`
   - Rujukan: FR-NEG-04, AGENTS.md 9.7 (kode galat Inggris, teks di `copy.ts`), 10.8
   - Selesai bila: `maps every GameErrorCode to an existing copy key` dan `falls back to SERVER_ERROR copy for unknown code` lulus terhadap `ERROR_COPY_KEYS`
   - Bergantung: AUTH-06, UI-02
-- [ ] **NEG-02** Lengkapi teks negative case 10.8 di `copy.ts`
+- [x] **NEG-02** Lengkapi teks negative case 10.8 di `copy.ts`
   - Rujukan: AGENTS.md 5, 10.8, 2 (aturan 6 sampai 8)
   - Selesai bila: semua teks utama dan aksi tabel 10.8 ada di `copy.ts` dengan nama konstanta Inggris; `copyStates.test.ts` memeriksa tiap baris tabel; tiap kalimat paling banyak dua istilah Inggris
   - Bergantung: UI-02
-- [ ] **NEG-03** Tulis uji dan perbaiki Error Boundary akar
+- [x] **NEG-03** Tulis uji dan perbaiki Error Boundary akar
   - Rujukan: FR-NEG-04, AGENTS.md 9.8, 10.8, layar N11
   - Selesai bila: `renders fallback with retry and home actions when a child throws` dan `resets after retry` lulus; kode galat kecil tampil di bawah layar; satu Kuvi kaget lembut
   - Bergantung: SETUP-26, AUTH-26
-- [ ] **NEG-04** Bangun komponen `NoticeCard` untuk layar galat penuh
+- [x] **NEG-04** Bangun komponen `NoticeCard` untuk layar galat penuh
   - Rujukan: AGENTS.md 10.8 (aturan negative case), 10.5; layar N2, N3, N11
   - Selesai bila: `NoticeCard` menerima pose maskot, judul, tombol utama, dan tombol teks; uji keadaan bawaan dan memuat lulus; tanpa gaya inline
   - Bergantung: UI-09, UI-11
-- [ ] **NEG-05** Bangun layar "Lagi nyiapin game kamu…" (N1)
+- [x] **NEG-05** Bangun layar "Lagi nyiapin game kamu…" (N1)
   - Rujukan: AGENTS.md 10.4, 10.8; layar N1
   - Selesai bila: layar hero dengan Kuvi berpikir dan bilah memuat tampil selama sesi dipulihkan; `shows loading hero until session restored` lulus; tanpa timeout yang mengunci pemain
   - Bergantung: NEG-04, AUTH-08
-- [ ] **NEG-06** Bangun layar Login gagal (N2)
+- [x] **NEG-06** Bangun layar Login gagal (N2)
   - Rujukan: AGENTS.md 10.8; layar N2
   - Selesai bila: teks "Login-nya belum berhasil" dan tombol "Coba Masuk Lagi" tampil saat login batal atau gagal; `retries Google sign in on tap` lulus
   - Bergantung: NEG-04, AUTH-07
-- [ ] **NEG-07** Tulis hook `useNetworkStatus` di atas NetInfo
+- [x] **NEG-07** Tulis hook `useNetworkStatus` di atas NetInfo
   - Rujukan: FR-NEG-01, AGENTS.md 9.8, 19.5
   - Selesai bila: `reports offline then online on NetInfo change` lulus dengan NetInfo tiruan; pembersihan langganan saat dilepas diuji
   - Bergantung: SETUP-15
-- [ ] **NEG-08** Sambungkan layar Luring (N3) dengan pulih otomatis
+- [x] **NEG-08** Sambungkan layar Luring (N3) dengan pulih otomatis
   - Rujukan: FR-NEG-01, AGENTS.md 10.8; layar N3
   - Selesai bila: layar Kuvi tidur "Kamu lagi offline" tampil saat luring; tombol "Coba Lagi" mencoba ulang tiap `OFFLINE_RETRY_INTERVAL_MS`; `returns to previous route when network is back` lulus
   - Bergantung: NEG-07, AUTH-25
-- [ ] **NEG-09** Tulis mesin penyambungan ulang `reconnectBackoff`
+- [x] **NEG-09** Tulis mesin penyambungan ulang `reconnectBackoff`
   - Rujukan: FR-NEG-02, NFR-RT-05, AGENTS.md 7.7, 19.5
   - Selesai bila: `waits 1, 2, 4 then 8 seconds and stays at 8` lulus memakai `getReconnectDelayMs`; mesin berhenti saat berhasil
   - Bergantung: ROOM-16
-- [ ] **NEG-10** Sambungkan snapshot `get_room_state` setelah channel pulih
+- [x] **NEG-10** Sambungkan snapshot `get_room_state` setelah channel pulih
   - Rujukan: FR-NEG-02, NFR-RT-03, AGENTS.md 7.7
   - Selesai bila: `fetches snapshot once after channel resubscribes` dan `ignores events with older round_no after snapshot` lulus; tanpa polling HTTP
   - Bergantung: NEG-09, ROOM-25
-- [ ] **NEG-11** Bangun banner "Koneksi terputus. Reconnecting…" (N4)
+- [x] **NEG-11** Bangun banner "Koneksi terputus. Reconnecting…" (N4)
   - Rujukan: FR-NEG-02, AGENTS.md 10.8; layar N4
   - Selesai bila: spanduk di atas, isi layar meredup dan nonaktif, tombol "Keluar dari Room"; `disables answer cards while reconnecting` lulus; `role="status"`
   - Bergantung: NEG-10, UI-29
@@ -2117,27 +2117,27 @@ Menutup seluruh keadaan gagal, memenuhi aksesibilitas dan anggaran performa, lal
   - Rujukan: FR-NEG-02, AGENTS.md 4.9
   - Selesai bila: `resumes from active round with remaining time from deadline_ms` lulus; jawaban yang sudah terkirim tidak dapat dikirim ulang
   - Bergantung: NEG-10, ENG-21
-- [ ] **NEG-13** Bangun spanduk "{nama} lagi away" dengan hitung mundur 30 detik (N8)
+- [x] **NEG-13** Bangun spanduk "{nama} lagi away" dengan hitung mundur 30 detik (N8)
   - Rujukan: FR-NEG-03, AGENTS.md 4.9, 10.8; layar N8
   - Selesai bila: Kuvi berpikir dan hitung mundur dari `AWAY_GRACE_MS`; `shows away countdown when connected humans below threshold` lulus; tombol "Keluar dari Room"
   - Bergantung: ROOM-44, ENG-32
-- [ ] **NEG-14** Tulis uji aturan akhir pertandingan saat manusia terhubung kurang dari batas
+- [x] **NEG-14** Tulis uji aturan akhir pertandingan saat manusia terhubung kurang dari batas
   - Rujukan: FR-NEG-03, AGENTS.md 4.9
   - Selesai bila: `ends match after 30 seconds below two humans` dan `uses limit one for one human plus bots` lulus di `@game`
   - Bergantung: GAME-01
-- [ ] **NEG-15** Tangani pesan gagal gabung dan di-kick (N12)
+- [x] **NEG-15** Tangani pesan gagal gabung dan di-kick (N12)
   - Rujukan: AGENTS.md 10.8; layar N12
   - Selesai bila: pesan "Room-nya udah penuh", "Room-nya lagi dikunci", "Game-nya udah mulai", "Kamu di-kick dari Room", dan "Room nggak ketemu, cek lagi kodenya" tampil dengan aksi kembali ke beranda; satu uji per kode
   - Bergantung: NEG-01, ROOM-17
-- [ ] **NEG-16** Tangani batas laju `RATE_LIMITED` ("Pelan-pelan ya")
+- [x] **NEG-16** Tangani batas laju `RATE_LIMITED` ("Pelan-pelan ya")
   - Rujukan: AGENTS.md 13, 10.8
   - Selesai bila: `locks join button for one minute after RATE_LIMITED` lulus; hitung mundur tidak memakai jam ponsel untuk keputusan server
   - Bergantung: NEG-01, DB-13
-- [ ] **NEG-17** Bangun daftar periksa "Belum bisa mulai nih" di lobi (N5)
+- [x] **NEG-17** Bangun daftar periksa "Belum bisa mulai nih" di lobi (N5)
   - Rujukan: AGENTS.md 4.10, 10.8; layar N5
   - Selesai bila: tiap syarat mulai menjadi butir yang terpenuhi atau belum; `disables start and lists unmet conditions` lulus memakai `MODE_RULES`
   - Bergantung: ROOM-33, GAME-01
-- [ ] **NEG-18** Tampilkan pilihan Room Settings yang tidak dapat dipakai (N6)
+- [x] **NEG-18** Tampilkan pilihan Room Settings yang tidak dapat dipakai (N6)
   - Rujukan: AGENTS.md 4.10 (aturan penerapan), 10.8; layar N6
   - Selesai bila: opsi nonaktif disertai alasan dari `MODE_RULES`; `disables bots option for modes without bots` lulus
   - Bergantung: ROOM-33
@@ -2149,11 +2149,11 @@ Menutup seluruh keadaan gagal, memenuhi aksesibilitas dan anggaran performa, lal
   - Rujukan: FR-NEG-05, AGENTS.md 7.11, 10.8; layar M1
   - Selesai bila: kotak `pink-100` polos tanpa teks tampil setelah `IMAGE_LOAD_TIMEOUT_MS` atau galat; `keeps choices tappable when image fails` lulus
   - Bergantung: UI-02
-- [ ] **NEG-21** Satukan alur konfirmasi aksi permanen
+- [x] **NEG-21** Satukan alur konfirmasi aksi permanen
   - Rujukan: FR-NEG-06, AGENTS.md 10.8; layar N10, W7, W8
   - Selesai bila: `ConfirmDialog` memakai "Nggak Jadi" sebagai tombol utama dan tombol putih bergaris `danger` untuk aksi permanen; uji untuk hapus gambar, keluar game, hapus akun
   - Bergantung: UI-28
-- [ ] **NEG-22** Pastikan pesan otomatis memakai `role="status"` atau `role="alert"`
+- [x] **NEG-22** Pastikan pesan otomatis memakai `role="status"` atau `role="alert"`
   - Rujukan: AGENTS.md 10.8 (aturan negative case), `LIVE_REGIONS`
   - Selesai bila: `uses alert role for errors and status role for banners` lulus untuk Banner, Toast, dan spanduk "Time's Up!"
   - Bergantung: UI-29, ENG-28

@@ -1,22 +1,12 @@
-import { useRouter } from 'expo-router';
-import { View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
-import { ScreenContainer } from '@components/ScreenContainer/ScreenContainer';
-import { ScreenHeader } from '@components/ScreenHeader/ScreenHeader';
-import { Text } from '@components/Text/Text';
-import { COPY } from '@copy/copy';
+import { isGameMode } from '@game/gameMode';
+import { HowToPlayScreen } from '@screens/HowToPlay/HowToPlayScreen';
 
-// Rute tipis HowToPlay: panduan singkat cara bermain tiap mode.
+// Rute tipis HowToPlay: menampilkan panduan mode dari MODE_RULES.
 export default function HowToPlayRoute() {
   const router = useRouter();
-  return (
-    <ScreenContainer variant="default">
-      <ScreenHeader title={COPY.howToPlay.title} onBack={() => router.back()} />
-      <View className="flex-1 items-center justify-center px-4">
-        <Text variant="body" tone="secondary" className="text-center">
-          {COPY.onboarding.slides[0].body}
-        </Text>
-      </View>
-    </ScreenContainer>
-  );
+  const { mode } = useLocalSearchParams<{ mode?: string }>();
+  const initialMode = mode && isGameMode(mode) ? mode : undefined;
+  return <HowToPlayScreen initialMode={initialMode} onBack={() => router.back()} />;
 }
