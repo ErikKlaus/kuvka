@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, View } from 'react-native';
+import { Image, ScrollView, View } from 'react-native';
 
 import type { AnswerBadge } from '@components/AnswerCard/AnswerCard';
 import { AnswerCard } from '@components/AnswerCard/AnswerCard';
 import { Banner } from '@components/Banner/Banner';
 import { Chip } from '@components/Chip/Chip';
 import { ConfirmDialog } from '@components/ConfirmDialog/ConfirmDialog';
+import { IconButton } from '@components/IconButton/IconButton';
 import { Lives } from '@components/Lives/Lives';
 import { ReadTimeBanner } from '@components/ReadTimeBanner/ReadTimeBanner';
 import { ScreenContainer } from '@components/ScreenContainer/ScreenContainer';
@@ -106,7 +107,17 @@ export function QuestionScreen({
     <ScreenContainer variant="default" testID="question-screen">
       <View className="flex-1 gap-3.5 py-4">
         <View className="flex-row items-center justify-between">
-          <Chip label={COPY.round.label(roundNo, totalRounds)} tone="default" />
+          <View className="flex-row items-center gap-2">
+            {onLeaveGame ? (
+              <IconButton
+                icon="close"
+                accessibilityLabel="Keluar dari game"
+                onPress={() => setIsLeaveOpen(true)}
+                testID="question-exit-btn"
+              />
+            ) : null}
+            <Chip label={COPY.round.label(roundNo, totalRounds)} tone="default" />
+          </View>
           <Text variant="caption" tone="secondary" className="font-bold">
             {modeLabel}
           </Text>
@@ -305,20 +316,6 @@ export function QuestionScreen({
                 })}
               </View>
             </View>
-          ) : null}
-
-          {onLeaveGame ? (
-            <Pressable
-              testID="question-exit-btn"
-              accessibilityRole="button"
-              accessibilityLabel="Keluar dari game"
-              onPress={() => setIsLeaveOpen(true)}
-              className="mt-1 self-center rounded-full px-4 py-2"
-            >
-              <Text variant="caption" tone="secondary" className="font-bold underline">
-                Keluar dari game
-              </Text>
-            </Pressable>
           ) : null}
         </ScrollView>
       </View>
