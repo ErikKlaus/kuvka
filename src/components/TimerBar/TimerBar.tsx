@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, Easing, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Text } from '@components/Text/Text';
 import { COPY } from '@copy/copy';
@@ -14,6 +14,7 @@ export interface TimerBarProps {
 }
 
 const WARNING_THRESHOLD_SECONDS = 3;
+const SMOOTH_TICK_MS = 50;
 
 // Hitung rasio sisa waktu 0 sampai 1 dari tenggat server dan selisih jam. O(1)
 export function computeRemainingFraction(
@@ -27,7 +28,7 @@ export function computeRemainingFraction(
   return Math.min(1, remainingMs / durationMs);
 }
 
-// Bilah waktu ronde berbasis tenggat server dengan animasi scaleX halus 60fps dari kiri ke kanan.
+// Bilah waktu ronde berbasis tenggat server dengan pembaruan halus 50 ms pada View NativeWind.
 export function TimerBar({
   deadlineMs,
   durationMs,
@@ -37,36 +38,21 @@ export function TimerBar({
 }: TimerBarProps) {
   const secondsLeft = useCountdown({ deadlineMs, serverOffsetMs, onExpire });
   const isWarning = secondsLeft > 0 && secondsLeft <= WARNING_THRESHOLD_SECONDS;
-  const [progress] = useState(() => new Animated.Value(1));
+  const [fraction, setFraction] = useState(1);
 
   useEffect(() => {
-    const now = Date.now();
-    const initialRatio = computeRemainingFraction(deadlineMs, durationMs, now, serverOffsetMs);
-    const remainingMs = Math.max(0, deadlineMs - (now + serverOffsetMs));
-
-    progress.stopAnimation();
-    progress.setValue(initialRatio);
-
-    if (remainingMs <= 0 || initialRatio <= 0) return;
-
-    const anim = Animated.timing(progress, {
-      toValue: 0,
-      duration: remainingMs,
-      easing: Easing.linear,
-      useNativeDriver: false,
-    });
-    anim.start();
-
-    return () => {
-      anim.stop();
+    const update = () => {
+      setFraction(computeRemainingFraction(deadlineMs, durationMs, Date.now(), serverOffsetMs));
     };
-  }, [deadlineMs, durationMs, serverOffsetMs, progress]);
+    update();
+    const id = setInterval(update, SMOOTH_TICK_MS);
+    return () => {
+      clearInterval(id);
+    };
+  }, [deadlineMs, durationMs, serverOffsetMs]);
 
-  const fillWidth = progress.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0%', '100%'],
-  });
-  const fillStyle = { width: fillWidth };
+  const widthPercent = `${Math.round(fraction * 1000) / 10}%` as `${number}%`;
+  const fillStyle = { width: widthPercent };
 
   return (
     <View
@@ -77,16 +63,14 @@ export function TimerBar({
     >
       <View
         testID={`${testID}-track`}
-        className={`h-[18px] flex-1 overflow-hidden rounded-full bg-pink-100 ${
+        className={`h-4 flex-1 overflow-hidden rounded-full bg-pink-100 ${
           isWarning ? 'border-2 border-warning' : ''
         }`.trim()}
       >
-        <Animated.View
+        <View
           testID={`${testID}-fill`}
           style={fillStyle}
-          className={`h-full rounded-full transition-colors duration-300 ${
-            isWarning ? 'bg-warning' : 'bg-pink-400'
-          }`}
+          className={`h-full rounded-full ${isWarning ? 'bg-warning' : 'bg-pink-400'}`}
         />
       </View>
       <Text variant="display" testID={`${testID}-seconds`} className="min-w-[32px] text-right">

@@ -12,7 +12,7 @@ export interface CountdownScreenProps {
 
 const SEQUENCE = [...COPY.countdown.steps, COPY.countdown.go] as const;
 
-// Layar hitung mundur (W4): "Get Ready!", 3, 2, 1, "Go!" lalu masuk otomatis ke soal.
+// Layar hitung mundur (W4): "Get Ready!", 3, 2, 1, "Go!" tanpa maskot dengan angka besar dan cincin ringkas.
 export function CountdownScreen({ onComplete }: CountdownScreenProps) {
   const { isLiteMode } = useTheme();
   const [stepIndex, setStepIndex] = useState(0);
@@ -41,20 +41,22 @@ export function CountdownScreen({ onComplete }: CountdownScreenProps) {
 
   return (
     <ScreenContainer variant="hero" blobVariant="countdown" testID="countdown-screen">
-      <View className="flex-1 items-center justify-center gap-8">
+      <View className="flex-1 items-center justify-center gap-6">
         <View className="rounded-full bg-cream px-4 py-1.5">
           <Text variant="caption" className="font-bold tracking-wider text-pink-500">
             SIAP-SIAP MAIN
           </Text>
         </View>
-        <Text variant="display">{COPY.countdown.getReady}</Text>
-        <View className="rounded-full border-2 border-cream bg-pink-100 p-3">
+        <Text variant="display" className="text-4xl">
+          {COPY.countdown.getReady}
+        </Text>
+        <View className="rounded-full border-2 border-cream bg-pink-100 p-2.5">
           <View
             testID="countdown-ring"
             data-lite={String(isLiteMode)}
-            className="h-[220px] w-[220px] items-center justify-center rounded-full border-[10px] border-pink-400 bg-cream"
+            className="h-40 w-40 items-center justify-center rounded-full border-8 border-pink-400 bg-cream"
           >
-            <Text variant="display" testID="countdown-value" className="text-[76px] leading-[80px]">
+            <Text variant="countdown" testID="countdown-value" className="text-center">
               {SEQUENCE[stepIndex] ?? COPY.countdown.go}
             </Text>
           </View>

@@ -5,6 +5,7 @@ import { MaxFontSizeMultiplier } from '@constants/design/typography';
 
 export type TextVariant =
   | 'display'
+  | 'countdown'
   | 'title'
   | 'subtitle'
   | 'body'
@@ -27,6 +28,7 @@ export interface TextProps extends RNTextProps {
 
 const VARIANT_CLASSES: Record<TextVariant, string> = {
   display: 'font-display text-[28px] leading-[31px]',
+  countdown: 'font-display text-7xl leading-none',
   title: 'font-display text-[22px] leading-[26px]',
   subtitle: 'font-sans-bold text-[18px] leading-[25px]',
   body: 'font-sans-medium text-[15px] leading-[21px]',

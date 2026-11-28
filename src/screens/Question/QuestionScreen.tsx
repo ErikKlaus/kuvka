@@ -6,6 +6,7 @@ import type { AnswerBadge } from '@components/AnswerCard/AnswerCard';
 import { Banner } from '@components/Banner/Banner';
 import { Chip } from '@components/Chip/Chip';
 import { ConfirmDialog } from '@components/ConfirmDialog/ConfirmDialog';
+import { IconButton } from '@components/IconButton/IconButton';
 import { ReadTimeBanner } from '@components/ReadTimeBanner/ReadTimeBanner';
 import { ScreenContainer } from '@components/ScreenContainer/ScreenContainer';
 import { Text } from '@components/Text/Text';
@@ -64,7 +65,7 @@ export function QuestionScreen({
     serverOffsetMs,
   });
   const isReading = isStudyCase && readSeconds > 0;
-  const leaveGuard = useLeaveGuard(true);
+  const leaveGuard = useLeaveGuard(false);
 
   const handleSelect = (choiceId: string) => {
     if (isReading || selectedId !== null || isTimeUp) return;
@@ -76,7 +77,15 @@ export function QuestionScreen({
     <ScreenContainer variant="default" testID="question-screen">
       <View className="flex-1 py-4 gap-3">
         <View className="flex-row items-center justify-between">
-          <Chip label={COPY.round.label(roundNo, totalRounds)} tone="default" />
+          <View className="flex-row items-center gap-2">
+            <IconButton
+              icon="back"
+              accessibilityLabel="Keluar dari permainan"
+              onPress={leaveGuard.openDialog}
+              testID="question-leave-btn"
+            />
+            <Chip label={COPY.round.label(roundNo, totalRounds)} tone="default" />
+          </View>
           {isStudyCase ? <Chip label={COPY.studyCase.chip} tone="studyCase" /> : null}
         </View>
 
@@ -101,11 +110,11 @@ export function QuestionScreen({
 
         <ScrollView
           className="flex-1"
-          contentContainerClassName="flex-grow justify-between gap-5 pb-6 pt-2"
+          contentContainerClassName="flex-grow gap-6 pb-8 pt-3"
           showsVerticalScrollIndicator={false}
         >
           <View className="rounded-[28px] border border-pink-200 bg-pink-100/70 p-1.5">
-            <View className="min-h-[156px] justify-center gap-3 rounded-[22px] bg-cream p-6">
+            <View className="min-h-[168px] justify-center gap-3 rounded-[22px] bg-cream p-6">
               {context ? (
                 <View className="rounded-story bg-pink-100 p-3">
                   <Text variant="studyCaseContext">{context}</Text>
@@ -133,7 +142,7 @@ export function QuestionScreen({
             </View>
           </View>
 
-          <View className="gap-3.5">
+          <View className="gap-4">
             {choices.map((choice, idx) => {
               const badge = BADGES[idx] ?? 'A';
               const state = isReading
