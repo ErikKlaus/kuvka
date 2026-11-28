@@ -101,7 +101,11 @@ describe('LobbyScreen', () => {
     );
 
     expect(screen.getByTestId('lobby-playlist-banner')).toBeTruthy();
-    expect(screen.queryByTestId('lobby-slot-2-add')).toBeNull();
+    expect(screen.queryByText(COPY.lobby.buttons.addBot)).toBeNull();
+    expect(screen.queryByTestId('icon-plus', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getAllByTestId('icon-heartOutline', { includeHiddenElements: true }).length).toBe(
+      2,
+    );
   });
 
   it('asks for confirmation before leaving room when back is pressed', async () => {

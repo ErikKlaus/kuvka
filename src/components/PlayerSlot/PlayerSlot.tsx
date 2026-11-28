@@ -4,6 +4,7 @@ import { Chip } from '@components/Chip/Chip';
 import { Icon } from '@components/Icon/Icon';
 import { Text } from '@components/Text/Text';
 import { COPY } from '@copy/copy';
+import { TOKENS } from '@theme/tokens';
 
 export type AvatarColorKey = 'pink' | 'periwinkle' | 'butter' | 'mint' | 'lavender' | 'pinkStrong';
 
@@ -47,6 +48,23 @@ export function PlayerSlot({
   testID = 'player-slot',
 }: PlayerSlotProps) {
   if (!displayName) {
+    if (!onAddPress) {
+      return (
+        <View
+          testID={`${testID}-empty`}
+          accessibilityLabel="Menunggu teman bergabung"
+          className="min-h-[124px] flex-1 items-center justify-center rounded-card border-2 border-dashed border-pink-200 bg-pink-100/70 p-3"
+        >
+          <View className="h-[64px] w-[64px] items-center justify-center rounded-full border-2 border-dashed border-pink-300 bg-pink-50">
+            <Icon name="heartOutline" size={26} color={TOKENS.palette['pink-400']} />
+          </View>
+          <Text variant="caption" tone="secondary" className="mt-2">
+            Menunggu teman...
+          </Text>
+        </View>
+      );
+    }
+
     return (
       <Pressable
         testID={`${testID}-empty`}

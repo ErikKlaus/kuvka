@@ -16,7 +16,17 @@ describe('PlayerSlot', () => {
     const onAddPress = jest.fn();
     await render(<PlayerSlot onAddPress={onAddPress} />);
 
+    expect(screen.getByTestId('icon-plus', { includeHiddenElements: true })).toBeTruthy();
     fireEvent.press(screen.getByTestId('player-slot-empty'));
     expect(onAddPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides Tambah Bot and shows heartOutline waiting state when onAddPress is omitted', async () => {
+    await render(<PlayerSlot />);
+
+    expect(screen.queryByText('Tambah Bot')).toBeNull();
+    expect(screen.queryByTestId('icon-plus', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByTestId('icon-heartOutline', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText('Menunggu teman...')).toBeTruthy();
   });
 });
