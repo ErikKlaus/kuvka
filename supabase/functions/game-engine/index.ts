@@ -47,6 +47,7 @@ Deno.serve(async (req: Request) => {
 
   const deps: EngineDeps = {
     getRoom: async (roomId) => {
+      if (!roomId) return null;
       const { data, error } = await admin
         .from('rooms')
         .select(
@@ -56,7 +57,7 @@ Deno.serve(async (req: Request) => {
         .maybeSingle();
       if (error) {
         console.error('getRoom error:', error);
-        return null;
+        throw new Error(error.message);
       }
       if (!data) return null;
 

@@ -44,7 +44,14 @@ export const useRoomStore = create<RoomStoreState>((set, get) => ({
     const currentRound = get().room?.roundNo ?? 0;
 
     if (event === REALTIME_EVENTS.roomState) {
-      get().applySnapshot(payload as RoomSnapshot);
+      const incoming = payload as Partial<RoomSnapshot> | null;
+      if (incoming && typeof incoming.roomId === 'string' && Array.isArray(incoming.players)) {
+        get().applySnapshot(incoming as RoomSnapshot);
+      } else if (incoming?.settings) {
+        set((state) => ({
+          room: state.room ? { ...state.room, settings: incoming.settings! } : state.room,
+        }));
+      }
       return;
     }
 

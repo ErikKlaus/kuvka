@@ -85,4 +85,16 @@ describe('useRoomStore', () => {
     expect(checklist.canStart).toBe(false);
     expect(checklist.reasons).toContain('NOT_ALL_READY');
   });
+
+  it('merges partial room.state settings without wiping roomId or players', () => {
+    useRoomStore.getState().applySnapshot(BASE_SNAPSHOT);
+    useRoomStore.getState().applyEvent(REALTIME_EVENTS.roomState, {
+      round_no: 0,
+      settings: { ...BASE_SNAPSHOT.settings, rounds: 5 },
+    });
+    const room = useRoomStore.getState().room;
+    expect(room?.roomId).toBe(BASE_SNAPSHOT.roomId);
+    expect(room?.players).toHaveLength(BASE_SNAPSHOT.players.length);
+    expect(room?.settings.rounds).toBe(5);
+  });
 });
