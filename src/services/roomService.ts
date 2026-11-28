@@ -31,7 +31,7 @@ export interface RpcClientLike {
   readonly rpc: (
     fn: string,
     params?: Record<string, unknown>,
-  ) => Promise<{ data: unknown; error: unknown }>;
+  ) => PromiseLike<{ data: unknown; error: unknown }>;
 }
 
 // Panggil RPC Supabase dan petakan galat ke AppError secara seragam.
@@ -95,4 +95,9 @@ export function sendHeartbeat(client: RpcClientLike, roomId: string): Promise<vo
 // Ambil snapshot lengkap room dari server lewat RPC get_room_state.
 export function getRoomState(client: RpcClientLike, roomId: string): Promise<RoomSnapshot> {
   return callRpc<RoomSnapshot>(client, 'get_room_state', { p_room_id: roomId });
+}
+
+// Kembalikan room FINISHED ke LOBBY dengan skor nol lewat RPC reset_room.
+export function resetRoom(client: RpcClientLike, roomId: string): Promise<RoomSnapshot> {
+  return callRpc<RoomSnapshot>(client, 'reset_room', { p_room_id: roomId });
 }

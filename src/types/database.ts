@@ -466,6 +466,7 @@ export type Database = {
         };
         Returns: boolean;
       };
+      create_room: { Args: { p_mode?: string }; Returns: Json };
       get_room_state: { Args: { p_room_id: string }; Returns: Json };
       heartbeat: { Args: { p_room_id: string }; Returns: undefined };
       is_room_member: { Args: { p_room_id: string }; Returns: boolean };
@@ -473,6 +474,12 @@ export type Database = {
         Args: { p_room_id: string; p_team: string };
         Returns: boolean;
       };
+      join_room: { Args: { p_code: string }; Returns: Json };
+      kick_player: {
+        Args: { p_player_id: string; p_room_id: string };
+        Returns: undefined;
+      };
+      leave_room: { Args: { p_room_id: string }; Returns: undefined };
       list_playable_question_ids: {
         Args: {
           p_category_id?: string;
@@ -483,6 +490,10 @@ export type Database = {
           question_id: string;
           style: string;
         }[];
+      };
+      remove_bot: {
+        Args: { p_player_id: string; p_room_id: string };
+        Returns: undefined;
       };
       reset_room: { Args: { p_room_id: string }; Returns: Json };
       select_team: {

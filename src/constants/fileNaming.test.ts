@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SCAN_DIRS = ['src', 'supabase'];
-const SKIPPED_NAMES = new Set(['node_modules', '.expo']);
+const SKIPPED_NAMES = new Set(['node_modules', '.expo', '.temp']);
 
 const COMPONENT_FILE = /^[A-Z][A-Za-z0-9]*(\.styles|\.test)?\.tsx?$/;
 const CAMEL_FILE = /^[a-z][A-Za-z0-9]*(\.test)?\.(ts|json)$/;

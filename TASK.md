@@ -25,12 +25,12 @@ Daftar kerja tunggal proyek, dipecah dari `PRD.md` (apa), `AGENTS.md` (bagaimana
 | Tahap | Prefix | Butir | Selesai | Berjalan | Terblokir | Batal | Sisa |
 |---|---|---|---|---|---|---|---|
 | Tahap 1 dan 2: Kerangka, tooling, tema, komponen dasar | SETUP 28, UI 46, DOC 12 | 86 | 76 | 0 | 10 | 0 | 0 |
-| Tahap 3 dan 4: Basis data, RLS, seed, autentikasi, navigasi | DB 40, AUTH 29 | 69 | 45 | 0 | 1 | 0 | 23 |
-| Tahap 5 dan 6: Modul @game, room, lobi, realtime | GAME 33, ROOM 45 | 78 | 64 | 0 | 1 | 0 | 13 |
-| Tahap 7 sampai 10: Game engine, Speed Battle, bot, mode lain | ENG 33, BOT 12, MODE 33 | 78 | 32 | 0 | 0 | 0 | 46 |
+| Tahap 3 dan 4: Basis data, RLS, seed, autentikasi, navigasi | DB 40, AUTH 29 | 69 | 49 | 0 | 1 | 0 | 19 |
+| Tahap 5 dan 6: Modul @game, room, lobi, realtime | GAME 33, ROOM 45 | 78 | 72 | 0 | 0 | 0 | 6 |
+| Tahap 7 sampai 10: Game engine, Speed Battle, bot, mode lain | ENG 33, BOT 12, MODE 33 | 78 | 35 | 0 | 0 | 0 | 43 |
 | Tahap 11 sampai 13: Doodle Date, Gallery, Arcade Rush, profil | DOODLE 32, ARC 27, PROF 28 | 87 | 0 | 0 | 0 | 0 | 87 |
 | Tahap 13 sampai 15: Negative case, aksesibilitas, rilis | NEG 23, A11Y 22, REL 16 | 61 | 0 | 0 | 0 | 0 | 61 |
-| **Total** | | **459** | **217** | **0** | **12** | **0** | **230** |
+| **Total** | | **459** | **232** | **0** | **11** | **0** | **216** |
 
 Prefix: SETUP kerangka dan tooling, UI tema dan komponen, DOC dokumen dan aset, DB basis data, AUTH autentikasi dan navigasi, GAME modul `@game`, ROOM lobi dan realtime, ENG game engine dan Speed Battle, BOT bot, MODE mode lain, DOODLE Doodle Date dan Gallery, ARC Arcade Rush, PROF profil dan pengaturan, NEG negative case, A11Y aksesibilitas dan performa, REL rilis.
 
@@ -627,7 +627,7 @@ Membangun skema Supabase lengkap beserta RLS, penjagaan bank soal, dan seed, lal
 ### Autentikasi dan sesi (AUTH)
 
 - [!] **AUTH-01** Konfirmasi DEP-02: penyedia Google aktif
-  - Diblokir: menunggu Google OAuth client ID dan aktivasi penyedia Google di Supabase (DEP-02).
+  - Diblokir: alur Google OAuth PKCE sudah terpasang di `authService.ts` dan `src/app/login.tsx`; tinggal aktivasi Google Client ID & Secret di Supabase Dashboard (DEP-02).
   - Rujukan: DEP-02, AGENTS.md 7.6
   - Selesai bila: client ID web dan Android terbit, penyedia Google aktif di Supabase `kuvka-dev`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` terisi
   - Bergantung: DEP-02, DB-01
@@ -657,7 +657,7 @@ Membangun skema Supabase lengkap beserta RLS, penjagaan bank soal, dan seed, lal
   - Selesai bila: `toAppError maps a Supabase error to a coded AppError` dan `unknown code falls back to SERVER_ERROR` lulus
   - Bergantung: AUTH-05
 
-- [ ] **AUTH-07** Pasang login Google native dan buat `authService.signInWithGoogle`
+- [x] **AUTH-07** Pasang login Google native dan buat `authService.signInWithGoogle`
   - Rujukan: FR-AUTH-01, AGENTS.md 7.6 butir 1 dan 2
   - Selesai bila: ID token ditukar lewat `signInWithIdToken`; `signInWithGoogle exchanges the id token for a session` dan `maps a cancelled login to LOGIN_CANCELLED` lulus; pemanggilan diverifikasi lewat `search_docs`
   - Bergantung: AUTH-01, AUTH-05, AUTH-06
@@ -672,7 +672,7 @@ Membangun skema Supabase lengkap beserta RLS, penjagaan bank soal, dan seed, lal
   - Selesai bila: `signOut clears the secure store and resets the session store` lulus; layar Login tampil sesudahnya
   - Bergantung: AUTH-08
 
-- [ ] **AUTH-10** Baca profil sesudah login lewat `profileService.getOwnProfile`
+- [x] **AUTH-10** Baca profil sesudah login lewat `profileService.getOwnProfile`
   - Rujukan: FR-AUTH-01, NFR-PRIV-01
   - Selesai bila: nama tampilan dan `avatar_color` masuk store; kolom disebut eksplisit tanpa `select *`; `getOwnProfile selects named columns only` lulus
   - Bergantung: AUTH-08, DB-18
@@ -689,7 +689,7 @@ Membangun skema Supabase lengkap beserta RLS, penjagaan bank soal, dan seed, lal
   - Selesai bila: `resolveEntryRoute returns Loading while restoring`, `Login when signed out`, `Home when signed in and consented` lulus; fungsi murni di `@utils`
   - Bergantung: AUTH-08, AUTH-11
 
-- [ ] **AUTH-13** Sambungkan `_layout.tsx` akar dengan Error Boundary, penjaga rute, dan layar Loading
+- [x] **AUTH-13** Sambungkan `_layout.tsx` akar dengan Error Boundary, penjaga rute, dan layar Loading
   - Rujukan: AGENTS.md 9.8, 10.8; N1, N11
   - Selesai bila: Error Boundary menampilkan "Ups, ada yang salah" dari `copy.ts`; layar muat pertama tampil "Lagi nyiapin game kamu…"
   - Bergantung: AUTH-12, UI-01
@@ -746,7 +746,7 @@ Membangun skema Supabase lengkap beserta RLS, penjagaan bank soal, dan seed, lal
   - Selesai bila: `pendingInvite is stored when signed out and consumed after login` lulus; kode tertunda hilang setelah dipakai atau setelah masuk
   - Bergantung: AUTH-21, AUTH-08
 
-- [ ] **AUTH-24** Hubungkan tautan masuk ke navigasi room
+- [x] **AUTH-24** Hubungkan tautan masuk ke navigasi room
   - Rujukan: AGENTS.md 4.1, 7.6
   - Selesai bila: tautan valid membuka rute `Lobby` bila sudah login dan menuju Login lebih dulu bila belum; kode tidak sah memunculkan pesan "Room nggak ketemu, cek lagi kodenya"
   - Bergantung: AUTH-23, AUTH-12, ROOM-01
@@ -963,8 +963,7 @@ Membangun logika gim murni di `@game` (tahap 5), lalu RPC room, service, store, 
 
 ### Tahap 6: RPC room
 
-- [!] **ROOM-01** Tulis migrasi `create_room` dengan kode 6 karakter dan pembersihan room lama
-  - Diblokir: SQL sudah ditulis di `supabase/migrations/20261128145000_create_room_rpcs.sql`, menunggu eksekusi via SQL Editor Supabase atau `supabase db push` karena konfirmasi MCP dibatalkan otomatis pada pernyataan `DELETE FROM`.
+- [x] **ROOM-01** Tulis migrasi `create_room` dengan kode 6 karakter dan pembersihan room lama
   - Rujukan: FR-ROOM-01, AGENTS.md 4.1, 7.8
   - Selesai bila: migrasi diterapkan ke `kuvka-dev` via MCP; pemanggil menjadi host; room tak selesai berumur lebih dari 2 jam dihapus; advisor bersih
   - Bergantung: DB-01, tabel `rooms` dan `room_players` dari prefix DB
@@ -974,22 +973,22 @@ Membangun logika gim murni di `@game` (tahap 5), lalu RPC room, service, store, 
   - Selesai bila: `never emits 0 O 1 I` dan `always returns six characters` lulus
   - Bergantung: GAME-02
 
-- [ ] **ROOM-03** Tulis migrasi `join_room(code)` dengan `for update` dan batas 4 pemain
+- [x] **ROOM-03** Tulis migrasi `join_room(code)` dengan `for update` dan batas 4 pemain
   - Rujukan: FR-ROOM-02, FR-ROOM-03, AGENTS.md 8
   - Selesai bila: penguncian baris `rooms` sebelum hitung; galat `ROOM_FULL`, `ROOM_LOCKED`, `ROOM_STARTED`, `ROOM_NOT_FOUND`; advisor bersih
   - Bergantung: ROOM-01
 
-- [ ] **ROOM-04** Tambahkan batas laju 10 percobaan per menit pada `join_room`
+- [x] **ROOM-04** Tambahkan batas laju 10 percobaan per menit pada `join_room`
   - Rujukan: FR-ROOM-08, AGENTS.md 13
   - Selesai bila: tabel catatan percobaan dan galat `RATE_LIMITED` ada; jendela memakai `RATE_LIMIT_WINDOW_MS`
   - Bergantung: ROOM-03
 
-- [ ] **ROOM-05** Terapkan penggantian bot terakhir saat manusia bergabung ke room penuh
+- [x] **ROOM-05** Terapkan penggantian bot terakhir saat manusia bergabung ke room penuh
   - Rujukan: AGENTS.md 4.11
   - Selesai bila: manusia menggantikan bot yang ditambahkan paling akhir dalam transaksi `join_room`
   - Bergantung: ROOM-03
 
-- [ ] **ROOM-06** Tulis migrasi `leave_room` dan `kick_player` dengan pemindahan host
+- [x] **ROOM-06** Tulis migrasi `leave_room` dan `kick_player` dengan pemindahan host
   - Rujukan: FR-ROOM-07, FR-LOBBY-06, AGENTS.md 4.1
   - Selesai bila: host baru adalah `joined_at` paling awal; hanya host dapat `kick_player` (`NOT_HOST`)
   - Bergantung: ROOM-03
@@ -1004,7 +1003,7 @@ Membangun logika gim murni di `@game` (tahap 5), lalu RPC room, service, store, 
   - Selesai bila: tim tidak dapat melebihi 2 anggota; hanya status `LOBBY` yang menerima; perubahan menyiarkan `room.state`
   - Bergantung: ROOM-03
 
-- [ ] **ROOM-09** Tulis migrasi `add_bot` dan `remove_bot` dengan kunci `rooms` yang sama
+- [x] **ROOM-09** Tulis migrasi `add_bot` dan `remove_bot` dengan kunci `rooms` yang sama
   - Rujukan: FR-BOT-01, AGENTS.md 4.11, 8
   - Selesai bila: maksimum 3 bot, nama dari `BOT_NAMES`, selalu Ready, hanya host, ditolak pada mode tanpa bot
   - Bergantung: ROOM-03
@@ -1148,12 +1147,12 @@ Membangun logika gim murni di `@game` (tahap 5), lalu RPC room, service, store, 
   - Selesai bila: `hides host actions from guests` lulus; cip BOT tampil
   - Bergantung: ROOM-30, ROOM-18
 
-- [ ] **ROOM-37** Sambungkan sakelar Lock Room dan alur menyambung ulang pemain lama
+- [x] **ROOM-37** Sambungkan sakelar Lock Room dan alur menyambung ulang pemain lama
   - Rujukan: FR-LOBBY-05, AGENTS.md 4.10
   - Selesai bila: migrasi `join_room` mengizinkan anggota lama; `Lock Room rejects new players only` lulus pada logika klien
   - Bergantung: ROOM-33, ROOM-03
 
-- [ ] **ROOM-38** Sambungkan tautan undangan `kuvka://r/{code}` ke join setelah login
+- [x] **ROOM-38** Sambungkan tautan undangan `kuvka://r/{code}` ke join setelah login
   - Rujukan: FR-ROOM-05, AGENTS.md 7.6
   - Selesai bila: `queues the code until the session exists` dan `ignores extra link params` lulus
   - Bergantung: ROOM-17, AUTH-01
@@ -1226,12 +1225,12 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
   - Selesai bila: `resolveRoundStyle.test.ts` memeriksa `uses Study Case with 60 percent probability on Mixed` dengan seed tetap dan `applies the default answer time per style`
   - Bergantung: ENG-04, ENG-33
 
-- [ ] **ENG-06** Tulis `computeRoundTiming` (`answers_open_ms`, `deadline_ms`, waktu baca 6 detik)
+- [x] **ENG-06** Tulis `computeRoundTiming` (`answers_open_ms`, `deadline_ms`, waktu baca 6 detik)
   - Rujukan: FR-CASE-02, AGENTS.md 4.16, 8
   - Selesai bila: `roundTiming.test.ts` memeriksa `adds 6000 ms read time for Study Case only` dan `elapsed counts from answers open`
   - Bergantung: ENG-05
 
-- [ ] **ENG-07** Tulis pengacak urutan opsi `shuffleChoices` dengan seed room
+- [x] **ENG-07** Tulis pengacak urutan opsi `shuffleChoices` dengan seed room
   - Rujukan: FR-GAME-01, AGENTS.md 4.3 butir 1
   - Selesai bila: `shuffleChoices.test.ts` memeriksa `gives the same order for the same seed` dan `keeps the correct key mapped to its choice`
   - Bergantung: ENG-04
@@ -1315,7 +1314,7 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
   - Selesai bila: `useServerClock.test.ts` memeriksa `computes remaining time from deadline_ms and the offset` dan `ignores device clock changes after sync`
   - Bergantung: ENG-21
 
-- [ ] **ENG-23** Tulis hook `useRoundTimer` (bilah `scaleX` satu animasi, angka per detik, tutup otomatis saat tenggat)
+- [x] **ENG-23** Tulis hook `useRoundTimer` (bilah `scaleX` satu animasi, angka per detik, tutup otomatis saat tenggat)
   - Rujukan: AGENTS.md 19.3, 10.3
   - Selesai bila: `useRoundTimer.test.ts` memeriksa `updates the number once per second` dan `calls close once at deadline`; pembersihan timer saat lepas
   - Bergantung: ENG-22

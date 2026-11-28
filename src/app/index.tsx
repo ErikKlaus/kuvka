@@ -1,6 +1,50 @@
-import { HomeScreen } from '@screens/Home/HomeScreen';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
 
-// Rute tipis: hanya merender layar dari @screens
+import { ROUTE_PATHS, resolveRoutePath } from '@constants/app/routes';
+import { HomeScreen } from '@screens/Home/HomeScreen';
+import { toAppError } from '@services/appError';
+import { createRoom, joinRoom } from '@services/roomService';
+import { getSupabaseClient } from '@services/supabaseClient';
+import { useRoomStore } from '@stores/useRoomStore';
+import { useSessionStore } from '@stores/useSessionStore';
+
+// Rute tipis Home: membuat atau bergabung ke room live via Supabase RPC.
 export default function Index() {
-  return <HomeScreen />;
+  const router = useRouter();
+  const [joinError, setJoinError] = useState<string | null>(null);
+  const displayName = useSessionStore((s) => s.session?.displayName ?? 'Kamu');
+  const applySnapshot = useRoomStore((s) => s.applySnapshot);
+
+  const handleCreateRoom = async () => {
+    setJoinError(null);
+    try {
+      const snapshot = await createRoom(getSupabaseClient());
+      applySnapshot(snapshot);
+      router.push(resolveRoutePath('Lobby', { code: snapshot.code }) as never);
+    } catch (err) {
+      setJoinError(toAppError(err).message);
+    }
+  };
+
+  const handleJoinRoom = async (code: string) => {
+    setJoinError(null);
+    try {
+      const snapshot = await joinRoom(getSupabaseClient(), code);
+      applySnapshot(snapshot);
+      router.push(resolveRoutePath('Lobby', { code: snapshot.code }) as never);
+    } catch (err) {
+      setJoinError(toAppError(err).message);
+    }
+  };
+
+  return (
+    <HomeScreen
+      displayName={displayName}
+      joinError={joinError}
+      onCreateRoom={() => void handleCreateRoom()}
+      onJoinRoom={(code) => void handleJoinRoom(code)}
+      onOpenGallery={() => router.push(ROUTE_PATHS.Gallery as never)}
+    />
+  );
 }

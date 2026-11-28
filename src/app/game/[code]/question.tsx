@@ -1,16 +1,42 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo } from 'react';
 
 import { ROUTE_PATHS, resolveRoutePath } from '@constants/app/routes';
+import { useRoomChannel } from '@hooks/useRoomChannel';
 import { LoadingScreen } from '@screens/Loading/LoadingScreen';
 import { QuestionScreen } from '@screens/Question/QuestionScreen';
+import { closeRound } from '@services/gameEngineService';
+import { getRoomState, leaveRoom } from '@services/roomService';
+import { createSubmitAnswerService } from '@services/submitAnswerService';
+import { getSupabaseClient } from '@services/supabaseClient';
 import { useRoomStore } from '@stores/useRoomStore';
 
-// Rute tipis Question: merender soal aktif dari useRoomStore.
+// Rute tipis Question: mengirim jawaban ke submit_answer dan menutup ronde via game-engine.
 export default function QuestionRoute() {
   const router = useRouter();
   const { code } = useLocalSearchParams<{ code: string }>();
   const room = useRoomStore((s) => s.room);
   const round = useRoomStore((s) => s.activeRound);
+  const lastRoundResult = useRoomStore((s) => s.lastRoundResult);
+  const clearRoom = useRoomStore((s) => s.clearRoom);
+  const answerService = useMemo(() => createSubmitAnswerService(getSupabaseClient()), []);
+
+  const fetchSnapshot = useCallback(
+    (roomId: string) => getRoomState(getSupabaseClient(), roomId),
+    [],
+  );
+
+  useRoomChannel({
+    client: getSupabaseClient() as never,
+    roomId: room?.roomId ?? null,
+    fetchSnapshot,
+    deadlineMs: round?.deadline_ms ?? null,
+  });
+
+  useEffect(() => {
+    if (!room || !lastRoundResult) return;
+    router.replace(resolveRoutePath('RoundResult', { code: code ?? room.code }) as never);
+  }, [room, lastRoundResult, code, router]);
 
   if (!room || !round) {
     return <LoadingScreen />;
@@ -26,10 +52,28 @@ export default function QuestionRoute() {
       answersOpenMs={round.answers_open_ms}
       deadlineMs={round.deadline_ms}
       durationMs={Math.max(1000, round.deadline_ms - round.answers_open_ms)}
-      onSelectChoice={() =>
-        router.replace(resolveRoutePath('RoundResult', { code: code ?? room.code }) as never)
-      }
-      onLeaveGame={() => router.replace(ROUTE_PATHS.Home as never)}
+      onSelectChoice={(choiceId) => {
+        void answerService
+          .submitAnswer({
+            roomId: room.roomId,
+            roundNo: round.round_no,
+            choiceId,
+          })
+          .then((res) => {
+            if (res.allAnswered) {
+              void closeRound(getSupabaseClient(), room.roomId, round.round_no);
+            }
+          });
+      }}
+      onExpire={() => {
+        void closeRound(getSupabaseClient(), room.roomId, round.round_no);
+      }}
+      onLeaveGame={() => {
+        void leaveRoom(getSupabaseClient(), room.roomId).finally(() => {
+          clearRoom();
+          router.replace(ROUTE_PATHS.Home as never);
+        });
+      }}
     />
   );
 }

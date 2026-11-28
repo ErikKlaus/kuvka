@@ -1,6 +1,11 @@
 import { CHOICE_COUNT_BY_GROUP, hasSubjectPlaceholder } from './questionBank.ts';
 import type { ModeGroup } from './questionBank.ts';
-import { QUESTION_LIMITS, fitsQuestionLimits, pickQuestionKind } from './questionStyle.ts';
+import {
+  QUESTION_LIMITS,
+  STUDY_CASE_READ_MS,
+  fitsQuestionLimits,
+  pickQuestionKind,
+} from './questionStyle.ts';
 import type { QuestionKind, QuestionStyle } from './questionStyle.ts';
 import type { RoundStartedPayload } from './realtimeEvents.ts';
 
@@ -129,4 +134,36 @@ export function buildRoundStartedPayload(input: BuildRoundStartedInput): RoundSt
     ...(input.theme === undefined ? {} : { theme: input.theme }),
     ...(input.seed === undefined ? {} : { seed: input.seed }),
   };
+}
+
+export interface RoundTiming {
+  readonly answersOpenMs: number;
+  readonly deadlineMs: number;
+  readonly readMs: number;
+  readonly durationMs: number;
+}
+
+// Hitung waktu buka jawaban dan tenggat ronde dari serverNowMs (Study Case +6 detik baca). O(1)
+export function computeRoundTiming(
+  serverNowMs: number,
+  answerSeconds: number,
+  kind: QuestionKind,
+): RoundTiming {
+  const readMs = kind === 'STUDY_CASE' ? STUDY_CASE_READ_MS : 0;
+  const durationMs = Math.max(1000, answerSeconds * 1000);
+  const answersOpenMs = serverNowMs + readMs;
+  const deadlineMs = answersOpenMs + durationMs;
+  return { answersOpenMs, deadlineMs, readMs, durationMs };
+}
+
+// Acak urutan opsi jawaban secara deterministik memakai rng ber-seed agar semua pemain melihat urutan sama. O(n)
+export function shuffleChoices<T>(choices: readonly T[], rng: () => number): readonly T[] {
+  const copy = [...choices];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = copy[i]!;
+    copy[i] = copy[j]!;
+    copy[j] = tmp;
+  }
+  return copy;
 }

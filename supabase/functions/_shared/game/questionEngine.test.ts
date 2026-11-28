@@ -1,5 +1,11 @@
 import { mulberry32 } from './arcade.ts';
-import { isPlayableQuestion, pickQuestionIds, planRounds } from './questionEngine.ts';
+import {
+  computeRoundTiming,
+  isPlayableQuestion,
+  pickQuestionIds,
+  planRounds,
+  shuffleChoices,
+} from './questionEngine.ts';
 
 describe('pickQuestionIds', () => {
   it('returns distinct ids and never exceeds the pool', () => {
@@ -101,5 +107,29 @@ describe('isPlayableQuestion', () => {
         choices: [],
       }),
     ).toBe(true);
+  });
+});
+
+describe('computeRoundTiming & shuffleChoices', () => {
+  it('menambahkan waktu baca 6 detik khusus Study Case dan menjaga urutan acak deterministik', () => {
+    const quick = computeRoundTiming(1000, 10, 'QUICK');
+    expect(quick).toEqual({
+      answersOpenMs: 1000,
+      deadlineMs: 11000,
+      readMs: 0,
+      durationMs: 10000,
+    });
+
+    const study = computeRoundTiming(1000, 30, 'STUDY_CASE');
+    expect(study).toEqual({
+      answersOpenMs: 7000,
+      deadlineMs: 37000,
+      readMs: 6000,
+      durationMs: 30000,
+    });
+
+    const items = ['A', 'B', 'C', 'D'];
+    expect(shuffleChoices(items, mulberry32(42))).toEqual(shuffleChoices(items, mulberry32(42)));
+    expect([...shuffleChoices(items, mulberry32(42))].sort()).toEqual(items);
   });
 });

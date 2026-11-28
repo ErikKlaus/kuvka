@@ -1,19 +1,77 @@
 import '../../global.css';
 
-import { Stack } from 'expo-router';
+import * as Linking from 'expo-linking';
+import { Stack, usePathname, useRouter } from 'expo-router';
+import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ErrorBoundary } from '@components/ErrorBoundary/ErrorBoundary';
+import { PUBLIC_ROUTES, ROUTE_PATHS, parseInviteLink } from '@constants/app/routes';
+import { restoreAuthSession } from '@services/authService';
+import { getSupabaseClient } from '@services/supabaseClient';
+import { useSessionStore } from '@stores/useSessionStore';
 import { DeviceSettingsProvider } from '@theme/DeviceSettingsProvider';
 import { ThemeProvider } from '@theme/ThemeProvider';
+import { resolveEntryRoute } from '@utils/resolveEntryRoute';
 
-// Akar aplikasi Kuvka: membungkus SafeArea, pengaturan perangkat, tema, dan penangkap galat.
+const PUBLIC_PATHS: readonly string[] = PUBLIC_ROUTES.map((name) => ROUTE_PATHS[name]);
+
+// Penjaga rute dan penangkap tautan undangan kuvka://r/{code}.
+function SessionGate() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const status = useSessionStore((s) => s.status);
+  const onboardingSeen = useSessionStore((s) => s.onboardingSeen);
+  const privacyConsented = useSessionStore((s) => s.privacyConsented);
+  const pendingInviteCode = useSessionStore((s) => s.pendingInviteCode);
+  const restore = useSessionStore((s) => s.restore);
+  const setPendingInviteCode = useSessionStore((s) => s.setPendingInviteCode);
+
+  useEffect(() => {
+    void restore(() => restoreAuthSession(getSupabaseClient()));
+  }, [restore]);
+
+  useEffect(() => {
+    const captureUrl = (url: string | null) => {
+      if (!url) return;
+      const code = parseInviteLink(url);
+      if (code) {
+        setPendingInviteCode(code);
+      }
+    };
+    void Linking.getInitialURL().then(captureUrl);
+    const sub = Linking.addEventListener('url', ({ url }) => captureUrl(url));
+    return () => sub.remove();
+  }, [setPendingInviteCode]);
+
+  useEffect(() => {
+    if (status === 'restoring') return;
+    if (status === 'signedOut' && !PUBLIC_PATHS.includes(pathname)) {
+      router.replace(ROUTE_PATHS.Login as never);
+      return;
+    }
+    if (status === 'signedIn' && pathname === ROUTE_PATHS.Login) {
+      const next = resolveEntryRoute({
+        status,
+        onboardingSeen,
+        privacyConsented,
+        pendingInviteCode,
+      });
+      router.replace(next as never);
+    }
+  }, [status, onboardingSeen, privacyConsented, pendingInviteCode, pathname, router]);
+
+  return null;
+}
+
+// Akar aplikasi Kuvka: membungkus SafeArea, pengaturan perangkat, tema, penjaga sesi, dan penangkap galat.
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <DeviceSettingsProvider>
         <ThemeProvider>
           <ErrorBoundary>
+            <SessionGate />
             <Stack screenOptions={{ headerShown: false }} />
           </ErrorBoundary>
         </ThemeProvider>
