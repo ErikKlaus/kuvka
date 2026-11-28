@@ -58,6 +58,10 @@ export function Kuvi({ pose = 'greeting', size = 180, testID = 'mascot-kuvi' }: 
         />
         <Ellipse cx="100" cy="148" rx="54" ry="48" fill={MascotColors.kuviBody} />
         <Ellipse cx="100" cy="154" rx="32" ry="30" fill={MascotColors.kuviBelly} />
+        <Ellipse cx="72" cy="194" rx="18" ry="12" fill={MascotColors.kuviHead} />
+        <Ellipse cx="128" cy="194" rx="18" ry="12" fill={MascotColors.kuviHead} />
+        <Ellipse cx="72" cy="196" rx="8" ry="5" fill={MascotColors.kuviInnerEar} opacity={0.55} />
+        <Ellipse cx="128" cy="196" rx="8" ry="5" fill={MascotColors.kuviInnerEar} opacity={0.55} />
         <Path d="M46 84L38 36L80 62Z" fill={MascotColors.kuviBody} />
         <Path d="M154 84L162 36L120 62Z" fill={MascotColors.kuviBody} />
         <Path d="M51 74L46 46L73 62Z" fill={MascotColors.kuviInnerEar} />

@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { Text } from '@components/Text/Text';
 import { COPY } from '@copy/copy';
 import { useCountdown } from '@hooks/useCountdown';
+import { TOKENS } from '@theme/tokens';
 
 export interface TimerBarProps {
   readonly deadlineMs: number;
@@ -15,6 +16,18 @@ export interface TimerBarProps {
 
 const WARNING_THRESHOLD_SECONDS = 3;
 const SMOOTH_TICK_MS = 50;
+const TRACK_STYLE = {
+  height: 18,
+  borderRadius: 9999,
+  backgroundColor: TOKENS.palette['pink-100'],
+} as const;
+const TRACK_WARNING_STYLE = {
+  height: 18,
+  borderRadius: 9999,
+  backgroundColor: TOKENS.palette['pink-100'],
+  borderWidth: 2,
+  borderColor: TOKENS.palette['pink-500'],
+} as const;
 
 // Hitung rasio sisa waktu 0 sampai 1 dari tenggat server dan selisih jam. O(1)
 export function computeRemainingFraction(
@@ -28,7 +41,7 @@ export function computeRemainingFraction(
   return Math.min(1, remainingMs / durationMs);
 }
 
-// Bilah waktu ronde berbasis tenggat server dengan pembaruan halus 50 ms pada View NativeWind.
+// Bilah waktu ronde 18 dp bertoken Kuvka dengan pembaruan halus 50 ms tanpa garis coklat.
 export function TimerBar({
   deadlineMs,
   durationMs,
@@ -52,7 +65,12 @@ export function TimerBar({
   }, [deadlineMs, durationMs, serverOffsetMs]);
 
   const widthPercent = `${Math.round(fraction * 1000) / 10}%` as `${number}%`;
-  const fillStyle = { width: widthPercent };
+  const fillStyle = {
+    width: widthPercent,
+    height: '100%' as const,
+    borderRadius: 9999,
+    backgroundColor: isWarning ? TOKENS.palette['pink-500'] : TOKENS.palette['pink-400'],
+  };
 
   return (
     <View
@@ -63,14 +81,13 @@ export function TimerBar({
     >
       <View
         testID={`${testID}-track`}
-        className={`h-4 flex-1 overflow-hidden rounded-full bg-pink-100 ${
-          isWarning ? 'border-2 border-warning' : ''
-        }`.trim()}
+        style={isWarning ? TRACK_WARNING_STYLE : TRACK_STYLE}
+        className="h-[18px] flex-1 overflow-hidden rounded-full bg-pink-100"
       >
         <View
           testID={`${testID}-fill`}
           style={fillStyle}
-          className={`h-full rounded-full ${isWarning ? 'bg-warning' : 'bg-pink-400'}`}
+          className={`h-full rounded-full ${isWarning ? 'bg-pink-500' : 'bg-pink-400'}`}
         />
       </View>
       <Text variant="display" testID={`${testID}-seconds`} className="min-w-[32px] text-right">

@@ -20,6 +20,10 @@ export function Kavi({ size = 160, testID = 'mascot-kavi' }: KaviProps) {
     >
       <Svg width={size} height={height} viewBox="0 0 200 210" testID={`${testID}-svg`}>
         <Ellipse cx="100" cy="148" rx="54" ry="48" fill={MascotColors.kaviBody} />
+        <Ellipse cx="72" cy="194" rx="18" ry="12" fill={MascotColors.kaviHead} />
+        <Ellipse cx="128" cy="194" rx="18" ry="12" fill={MascotColors.kaviHead} />
+        <Ellipse cx="52" cy="150" rx="14" ry="11" fill={MascotColors.kaviBody} />
+        <Ellipse cx="148" cy="150" rx="14" ry="11" fill={MascotColors.kaviBody} />
         <Path
           d="M100 166C100 166 84 155 84 144C84 139 88 135 93 135C96.5 135 99 137 100 139.5C101 137 103.5 135 107 135C112 135 116 139 116 144C116 155 100 166 100 166Z"
           fill={MascotColors.kaviBellyHeart}

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Image, ScrollView, View } from 'react-native';
 
-import { AnswerCard } from '@components/AnswerCard/AnswerCard';
 import type { AnswerBadge } from '@components/AnswerCard/AnswerCard';
+import { AnswerCard } from '@components/AnswerCard/AnswerCard';
 import { Banner } from '@components/Banner/Banner';
 import { Chip } from '@components/Chip/Chip';
 import { Lives } from '@components/Lives/Lives';
@@ -155,7 +155,7 @@ export function QuestionScreen({
           contentContainerClassName="flex-grow gap-4 pb-4 pt-1"
           showsVerticalScrollIndicator={false}
         >
-          <View className="items-center gap-3 rounded-[24px] bg-cream px-5 py-6">
+          <View className="items-center gap-3 rounded-card border border-pink-200 bg-cream px-5 py-6">
             {categoryLabel ? (
               <View
                 testID="question-category-pill"
@@ -233,17 +233,17 @@ export function QuestionScreen({
                 return (
                   <View
                     key={player.id}
-                    className={`flex-row items-center justify-between rounded-[18px] px-3.5 py-2.5 ${
+                    className={`flex-row items-center justify-between rounded-option px-3.5 py-2.5 ${
                       isOut
                         ? 'border-2 border-dashed border-dashed-border bg-pink-50 opacity-70'
                         : isMe
                           ? 'bg-pink-200'
-                          : 'bg-cream'
+                          : 'border border-pink-200 bg-cream'
                     }`}
                   >
                     <View className="flex-row items-center gap-2.5">
                       <View
-                        className={`h-8 w-8 items-center justify-center rounded-full ${
+                        className={`h-[36px] w-[36px] items-center justify-center rounded-full ${
                           AVATAR_BG[idx % AVATAR_BG.length]
                         }`}
                       >
@@ -267,7 +267,7 @@ export function QuestionScreen({
           ) : players.length > 0 ? (
             <View
               testID="question-locked-footer"
-              className="mt-auto flex-row items-center justify-between rounded-[20px] bg-cream px-4 py-3"
+              className="mt-auto flex-row items-center justify-between rounded-option border border-pink-200 bg-cream px-4 py-3"
             >
               <View className="gap-0.5">
                 <Text variant="bodyBold">{selectedId ? 'Locked in!' : 'Ayo jawab!'}</Text>
@@ -277,7 +277,7 @@ export function QuestionScreen({
                     : 'Pilih jawaban tercepatmu'}
                 </Text>
               </View>
-              <View className="flex-row items-center gap-1.5">
+              <View className="flex-row items-center gap-2">
                 {players.map((player, idx) => {
                   const isMe = player.id === currentPlayerId;
                   const isLocked = isMe && selectedId !== null;
@@ -285,12 +285,12 @@ export function QuestionScreen({
                   return (
                     <View
                       key={player.id}
-                      className={`h-9 w-9 items-center justify-center rounded-full ${
+                      className={`h-[36px] w-[36px] items-center justify-center rounded-full ${
                         AVATAR_BG[idx % AVATAR_BG.length]
                       } ${
                         isLocked
                           ? 'border-2 border-success'
-                          : 'border-2 border-dashed border-periwinkle-400'
+                          : 'border-2 border-dashed border-dashed-border'
                       }`}
                     >
                       <Text variant="caption" className="font-bold text-plum-900">
