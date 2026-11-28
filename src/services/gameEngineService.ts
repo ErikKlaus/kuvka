@@ -1,3 +1,4 @@
+import type { RoundStartedPayload } from '@game/realtimeEvents';
 import type { RoomSettings } from '@game/roomSettings';
 import { toAppError } from './appError';
 
@@ -48,8 +49,15 @@ export function configureRoom(
 }
 
 // Mulai pertandingan melalui game-engine aksi start.
-export function startGame(client: FunctionsClientLike, roomId: string): Promise<void> {
-  return invokeGameEngine<void>(client, 'start', { roomId });
+export function startGame(
+  client: FunctionsClientLike,
+  roomId: string,
+): Promise<{ readonly roundNo?: number; readonly round?: RoundStartedPayload }> {
+  return invokeGameEngine<{ readonly roundNo?: number; readonly round?: RoundStartedPayload }>(
+    client,
+    'start',
+    { roomId },
+  );
 }
 
 // Minta penutupan ronde aktif melalui game-engine aksi close.

@@ -1,6 +1,6 @@
 import { ScrollView, Share, View } from 'react-native';
 
-import { Banner } from '@components/Banner/Banner';
+import { Banner, Toast } from '@components/Banner/Banner';
 import { Button } from '@components/Button/Button';
 import { PlayerSlot } from '@components/PlayerSlot/PlayerSlot';
 import type { AvatarColorKey } from '@components/PlayerSlot/PlayerSlot';
@@ -18,7 +18,11 @@ export interface LobbyScreenProps {
   readonly room: RoomSnapshot;
   readonly currentUserId: string;
   readonly botRemovedNotice?: boolean;
+  readonly copiedNotice?: boolean;
+  readonly errorMessage?: string | null;
+  readonly isStarting?: boolean;
   readonly onDismissBotNotice?: () => void;
+  readonly onDismissError?: () => void;
   readonly onCopyCode?: (code: string) => void;
   readonly onToggleReady?: (nextReady: boolean) => void;
   readonly onOpenSettings?: () => void;
@@ -34,7 +38,11 @@ export function LobbyScreen({
   room,
   currentUserId,
   botRemovedNotice = false,
+  copiedNotice = false,
+  errorMessage = null,
+  isStarting = false,
   onDismissBotNotice,
+  onDismissError,
   onCopyCode,
   onToggleReady,
   onOpenSettings,
@@ -70,6 +78,15 @@ export function LobbyScreen({
     <ScreenContainer variant="default" testID="lobby-screen">
       <ScreenHeader title={COPY.lobby.title} onBack={onBack} />
       <ScrollView className="flex-1" contentContainerClassName="gap-4 pb-8 pt-2">
+        {errorMessage ? (
+          <Banner
+            message={errorMessage}
+            tone="danger"
+            onDismiss={onDismissError}
+            testID="lobby-error-banner"
+          />
+        ) : null}
+
         {botRemovedNotice ? (
           <Banner
             message={COPY.botRemoved.banner}
@@ -159,7 +176,8 @@ export function LobbyScreen({
               <Button
                 label={COPY.lobby.buttons.start}
                 variant="primary"
-                disabled={!startCheck.canStart}
+                disabled={!startCheck.canStart || isStarting}
+                loading={isStarting}
                 onPress={() => onStartGame?.()}
                 testID="lobby-start-btn"
               />
@@ -174,6 +192,14 @@ export function LobbyScreen({
           )}
         </View>
       </ScrollView>
+
+      <View className="absolute bottom-6 left-0 right-0 items-center">
+        <Toast
+          message="Kode room sudah tersalin!"
+          visible={copiedNotice}
+          testID="lobby-copy-toast"
+        />
+      </View>
     </ScreenContainer>
   );
 }

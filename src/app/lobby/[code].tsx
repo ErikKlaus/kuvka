@@ -1,11 +1,12 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ROUTE_PATHS, resolveRoutePath } from '@constants/app/routes';
 import { useHeartbeat } from '@hooks/useHeartbeat';
 import { useRoomChannel } from '@hooks/useRoomChannel';
 import { LoadingScreen } from '@screens/Loading/LoadingScreen';
 import { LobbyScreen } from '@screens/Lobby/LobbyScreen';
+import { toAppError } from '@services/appError';
 import { startGame } from '@services/gameEngineService';
 import {
   addBot,
@@ -20,7 +21,15 @@ import { useRoomStore } from '@stores/useRoomStore';
 import { useSessionStore } from '@stores/useSessionStore';
 import { wasKickedFromRoom } from '@utils/presenceHelpers';
 
-// Rute tipis Lobby: menyambungkan LobbyScreen ke RPC room, Realtime channel, dan heartbeat.
+// Salin kode room ke papan klip pada lingkungan web/perangkat bila tersedia.
+async function copyTextToClipboard(text: string): Promise<void> {
+  const nav = globalThis.navigator as { clipboard?: { writeText?: (v: string) => Promise<void> } };
+  if (nav?.clipboard?.writeText) {
+    await nav.clipboard.writeText(text);
+  }
+}
+
+// Rute tipis Lobby: menyambungkan LobbyScreen ke RPC room, Realtime channel, heartbeat, dan snackbar salin.
 export default function LobbyRoute() {
   const router = useRouter();
   const { code } = useLocalSearchParams<{ code: string }>();
@@ -29,6 +38,17 @@ export default function LobbyRoute() {
   const applyEvent = useRoomStore((s) => s.applyEvent);
   const clearRoom = useRoomStore((s) => s.clearRoom);
   const userId = useSessionStore((s) => s.session?.userId ?? '');
+
+  const [copiedNotice, setCopiedNotice] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isStarting, setIsStarting] = useState(false);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (room || !code) return;
@@ -74,29 +94,56 @@ export default function LobbyRoute() {
     applySnapshot(snap);
   };
 
+  const handleCopyCode = (roomCode: string) => {
+    void copyTextToClipboard(roomCode).catch(() => {});
+    setCopiedNotice(true);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setCopiedNotice(false), 2500);
+  };
+
+  const handleStartGame = async () => {
+    if (isStarting) return;
+    setIsStarting(true);
+    setErrorMessage(null);
+    try {
+      const res = await startGame(getSupabaseClient(), room.roomId);
+      if (res?.round) {
+        applyEvent('round.started', res.round);
+        router.replace(resolveRoutePath('Question', { code: room.code }) as never);
+        return;
+      }
+      await refresh();
+    } catch (err) {
+      setErrorMessage(toAppError(err).message);
+    } finally {
+      setIsStarting(false);
+    }
+  };
+
   return (
     <LobbyScreen
       room={room}
       currentUserId={userId}
+      copiedNotice={copiedNotice}
+      errorMessage={errorMessage}
+      isStarting={isStarting}
+      onDismissError={() => setErrorMessage(null)}
+      onCopyCode={handleCopyCode}
       onToggleReady={(nextReady) => {
-        void setReady(getSupabaseClient(), room.roomId, nextReady).then(refresh);
+        void setReady(getSupabaseClient(), room.roomId, nextReady)
+          .then(refresh)
+          .catch((err) => setErrorMessage(toAppError(err).message));
       }}
       onAddBot={() => {
-        void addBot(getSupabaseClient(), room.roomId).then(refresh);
+        void addBot(getSupabaseClient(), room.roomId)
+          .then(refresh)
+          .catch((err) => setErrorMessage(toAppError(err).message));
       }}
       onOpenSettings={() =>
         router.push(resolveRoutePath('RoomSettings', { code: room.code }) as never)
       }
       onStartGame={() => {
-        void startGame(getSupabaseClient(), room.roomId)
-          .then((res) => {
-            const payload = (res as { round?: unknown } | undefined)?.round;
-            if (payload) {
-              applyEvent('round.started', payload);
-            }
-            return refresh();
-          })
-          .catch(() => {});
+        void handleStartGame();
       }}
       onBack={() => {
         void leaveRoom(getSupabaseClient(), room.roomId).finally(() => {

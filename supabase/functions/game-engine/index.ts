@@ -47,18 +47,32 @@ Deno.serve(async (req: Request) => {
 
   const deps: EngineDeps = {
     getRoom: async (roomId) => {
-      const { data } = await admin
+      const { data, error } = await admin
         .from('rooms')
         .select(
-          'id, host_id, status, round_no, mode, category_id, total_rounds, answer_seconds, question_style, difficulty, lives, bot_level, is_locked, question_ids, seed, categories(slug)',
+          'id, host_id, status, round_no, mode, category_id, total_rounds, answer_seconds, question_style, difficulty, lives, bot_level, is_locked, question_ids, seed',
         )
         .eq('id', roomId)
         .maybeSingle();
+      if (error) {
+        console.error('getRoom error:', error);
+        return null;
+      }
       if (!data) return null;
-      const cat = Array.isArray(data.categories) ? data.categories[0] : data.categories;
+
+      let categorySlug: string | null = null;
+      if (data.category_id) {
+        const { data: cat } = await admin
+          .from('categories')
+          .select('slug')
+          .eq('id', data.category_id)
+          .maybeSingle();
+        categorySlug = (cat?.slug as string | null) ?? null;
+      }
+
       const settings: RoomSettings = {
         mode: data.mode as GameMode,
-        category: (cat?.slug as string | null) ?? null,
+        category: categorySlug,
         rounds: data.total_rounds,
         roundTime: data.answer_seconds,
         answerTime: data.answer_seconds,
