@@ -25,12 +25,12 @@ Daftar kerja tunggal proyek, dipecah dari `PRD.md` (apa), `AGENTS.md` (bagaimana
 | Tahap | Prefix | Butir | Selesai | Berjalan | Terblokir | Batal | Sisa |
 |---|---|---|---|---|---|---|---|
 | Tahap 1 dan 2: Kerangka, tooling, tema, komponen dasar | SETUP 28, UI 46, DOC 12 | 86 | 76 | 0 | 10 | 0 | 0 |
-| Tahap 3 dan 4: Basis data, RLS, seed, autentikasi, navigasi | DB 40, AUTH 29 | 69 | 50 | 0 | 1 | 0 | 18 |
-| Tahap 5 dan 6: Modul @game, room, lobi, realtime | GAME 33, ROOM 45 | 78 | 75 | 0 | 0 | 0 | 3 |
-| Tahap 7 sampai 10: Game engine, Speed Battle, bot, mode lain | ENG 33, BOT 12, MODE 33 | 78 | 42 | 0 | 0 | 0 | 36 |
+| Tahap 3 dan 4: Basis data, RLS, seed, autentikasi, navigasi | DB 40, AUTH 29 | 69 | 52 | 0 | 1 | 0 | 16 |
+| Tahap 5 dan 6: Modul @game, room, lobi, realtime | GAME 33, ROOM 45 | 78 | 76 | 0 | 0 | 0 | 2 |
+| Tahap 7 sampai 10: Game engine, Speed Battle, bot, mode lain | ENG 33, BOT 12, MODE 33 | 78 | 44 | 0 | 0 | 0 | 34 |
 | Tahap 11 sampai 13: Doodle Date, Gallery, Arcade Rush, profil | DOODLE 32, ARC 27, PROF 28 | 87 | 0 | 0 | 0 | 0 | 87 |
-| Tahap 13 sampai 15: Negative case, aksesibilitas, rilis | NEG 23, A11Y 22, REL 16 | 61 | 19 | 0 | 0 | 0 | 42 |
-| **Total** | | **459** | **262** | **0** | **11** | **0** | **186** |
+| Tahap 13 sampai 15: Negative case, aksesibilitas, rilis | NEG 23, A11Y 22, REL 16 | 61 | 23 | 0 | 0 | 0 | 38 |
+| **Total** | | **459** | **271** | **0** | **11** | **0** | **177** |
 
 Prefix: SETUP kerangka dan tooling, UI tema dan komponen, DOC dokumen dan aset, DB basis data, AUTH autentikasi dan navigasi, GAME modul `@game`, ROOM lobi dan realtime, ENG game engine dan Speed Battle, BOT bot, MODE mode lain, DOODLE Doodle Date dan Gallery, ARC Arcade Rush, PROF profil dan pengaturan, NEG negative case, A11Y aksesibilitas dan performa, REL rilis.
 
@@ -763,7 +763,7 @@ Membangun skema Supabase lengkap beserta RLS, penjagaan bank soal, dan seed, lal
   - Selesai bila: "Ups, ada yang salah", tombol "Coba Lagi" dan "Balik ke Home", kode galat kecil di bawah
   - Bergantung: AUTH-13, AUTH-06
 
-- [ ] **AUTH-27** Tangani tombol kembali Android dan transisi layar sesuai Lite Mode
+- [x] **AUTH-27** Tangani tombol kembali Android dan transisi layar sesuai Lite Mode
   - Rujukan: AGENTS.md 9.8, 19.4; `screenTransitions.ts`
   - Selesai bila: transisi memakai preset yang ada dan mati pada Lite Mode; dialog keluar muncul di layar permainan; `resolveTransition returns none in lite mode` lulus
   - Bergantung: AUTH-11, A11Y-01
@@ -775,7 +775,7 @@ Membangun skema Supabase lengkap beserta RLS, penjagaan bank soal, dan seed, lal
   - Selesai bila: keputusan dicatat; task PROF terkait mengikuti
   - Bergantung: -
 
-- [ ] **AUTH-29** Periksa ulang DB dan AUTH terhadap definisi selesai
+- [x] **AUTH-29** Periksa ulang DB dan AUTH terhadap definisi selesai
   - Rujukan: AGENTS.md 16
   - Selesai bila: `npm run lint`, `npm run typecheck`, `npm test` lulus; advisor Supabase bersih; tanpa `console.log`, `any`, atau gaya inline
   - Bergantung: DB-20, AUTH-24, AUTH-26
@@ -1187,7 +1187,7 @@ Membangun logika gim murni di `@game` (tahap 5), lalu RPC room, service, store, 
   - Selesai bila: `shows away label when last seen is stale` lulus; presence hanya untuk tampilan
   - Bergantung: ROOM-30, ROOM-26
 
-- [ ] **ROOM-45** Tulis anggaran performa lobi (komponen dirender, selector sempit)
+- [x] **ROOM-45** Tulis anggaran performa lobi (komponen dirender, selector sempit)
   - Rujukan: AGENTS.md 19.2, 19.3
   - Selesai bila: `score change does not rerender slots` lulus; paling banyak 150 komponen
   - Bergantung: ROOM-30
@@ -1406,7 +1406,7 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
   - Selesai bila: `closeAction.test.ts` memeriksa `writes bot answers once` dan `still scores bots when all humans answered early`
   - Bergantung: BOT-01, BOT-03, ENG-17
 
-- [ ] **BOT-09** Tulis `botService` dan aksi store `addBot`, `removeBot`
+- [x] **BOT-09** Tulis `botService` dan aksi store `addBot`, `removeBot`
   - Rujukan: AGENTS.md 7.2, 4.11
   - Selesai bila: `botService.test.ts` memeriksa `maps ROOM_FULL and NOT_HOST`; store tidak melampaui 3 bot
   - Bergantung: BOT-06
@@ -1421,7 +1421,7 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
   - Selesai bila: `applySettingsBots.test.ts` memeriksa `removes all bots when the new mode disallows bots`; spanduk "Bot nggak bisa ikut di mode ini" dapat ditutup
   - Bergantung: BOT-06, ENG-15
 
-- [ ] **BOT-12** Pisahkan bot dari riwayat dan statistik pemain
+- [x] **BOT-12** Pisahkan bot dari riwayat dan statistik pemain
   - Rujukan: FR-BOT-04, AGENTS.md 4.11, 7.4
   - Selesai bila: agregasi `get_profile_summary` dan `list_history` hanya membaca `room_players` ber-`user_id`; `historyFilter.test.ts` memeriksa `excludes bot rows`
   - Bergantung: BOT-06, PROF (riwayat)
@@ -2113,7 +2113,7 @@ Menutup seluruh keadaan gagal, memenuhi aksesibilitas dan anggaran performa, lal
   - Rujukan: FR-NEG-02, AGENTS.md 10.8; layar N4
   - Selesai bila: spanduk di atas, isi layar meredup dan nonaktif, tombol "Keluar dari Room"; `disables answer cards while reconnecting` lulus; `role="status"`
   - Bergantung: NEG-10, UI-29
-- [ ] **NEG-12** Tulis pemilihan ulang ronde aktif setelah sambung ulang
+- [x] **NEG-12** Tulis pemilihan ulang ronde aktif setelah sambung ulang
   - Rujukan: FR-NEG-02, AGENTS.md 4.9
   - Selesai bila: `resumes from active round with remaining time from deadline_ms` lulus; jawaban yang sudah terkirim tidak dapat dikirim ulang
   - Bergantung: NEG-10, ENG-21
@@ -2141,11 +2141,11 @@ Menutup seluruh keadaan gagal, memenuhi aksesibilitas dan anggaran performa, lal
   - Rujukan: AGENTS.md 4.10 (aturan penerapan), 10.8; layar N6
   - Selesai bila: opsi nonaktif disertai alasan dari `MODE_RULES`; `disables bots option for modes without bots` lulus
   - Bergantung: ROOM-33
-- [ ] **NEG-19** Sempurnakan layar Gallery dan riwayat kosong (N9)
+- [x] **NEG-19** Sempurnakan layar Gallery dan riwayat kosong (N9)
   - Rujukan: AGENTS.md 10.8; layar N9
   - Selesai bila: Kuvi tidur, "Belum ada gambar", tombol "Buat Room"; `shows empty state when first page has no items` lulus
   - Bergantung: NEG-04
-- [ ] **NEG-20** Pasang fallback gambar soal gagal dimuat
+- [x] **NEG-20** Pasang fallback gambar soal gagal dimuat
   - Rujukan: FR-NEG-05, AGENTS.md 7.11, 10.8; layar M1
   - Selesai bila: kotak `pink-100` polos tanpa teks tampil setelah `IMAGE_LOAD_TIMEOUT_MS` atau galat; `keeps choices tappable when image fails` lulus
   - Bergantung: UI-02
@@ -2157,7 +2157,7 @@ Menutup seluruh keadaan gagal, memenuhi aksesibilitas dan anggaran performa, lal
   - Rujukan: AGENTS.md 10.8 (aturan negative case), `LIVE_REGIONS`
   - Selesai bila: `uses alert role for errors and status role for banners` lulus untuk Banner, Toast, dan spanduk "Time's Up!"
   - Bergantung: UI-29, ENG-28
-- [ ] **NEG-23** Tulis uji baris galat paginasi dengan "Coba Lagi"
+- [x] **NEG-23** Tulis uji baris galat paginasi dengan "Coba Lagi"
   - Rujukan: NFR-PAGE-01, AGENTS.md 9.9
   - Selesai bila: `keeps loaded pages and shows retry row when a page fails` lulus; `onEndReached` diabaikan selama panggilan berjalan
   - Bergantung: UI-02

@@ -11,8 +11,9 @@ import { restoreAuthSession } from '@services/authService';
 import { getSupabaseClient } from '@services/supabaseClient';
 import { useSessionStore } from '@stores/useSessionStore';
 import { DeviceSettingsProvider } from '@theme/DeviceSettingsProvider';
-import { ThemeProvider } from '@theme/ThemeProvider';
+import { ThemeProvider, useTheme } from '@theme/ThemeProvider';
 import { resolveEntryRoute } from '@utils/resolveEntryRoute';
+import { getScreenAnimation } from '@utils/screenTransition';
 
 const PUBLIC_PATHS: readonly string[] = PUBLIC_ROUTES.map((name) => ROUTE_PATHS[name]);
 
@@ -64,6 +65,14 @@ function SessionGate() {
   return null;
 }
 
+// Stack navigasi yang menonaktifkan animasi transisi saat Lite Mode aktif.
+function RootNavigator() {
+  const { isLiteMode } = useTheme();
+  return (
+    <Stack screenOptions={{ headerShown: false, animation: getScreenAnimation(isLiteMode) }} />
+  );
+}
+
 // Akar aplikasi Kuvka: membungkus SafeArea, pengaturan perangkat, tema, penjaga sesi, dan penangkap galat.
 export default function RootLayout() {
   return (
@@ -72,7 +81,7 @@ export default function RootLayout() {
         <ThemeProvider>
           <ErrorBoundary>
             <SessionGate />
-            <Stack screenOptions={{ headerShown: false }} />
+            <RootNavigator />
           </ErrorBoundary>
         </ThemeProvider>
       </DeviceSettingsProvider>

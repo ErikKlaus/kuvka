@@ -1,22 +1,23 @@
 import { useRouter } from 'expo-router';
-import { View } from 'react-native';
 
+import { EmptyState } from '@components/EmptyState/EmptyState';
 import { ScreenContainer } from '@components/ScreenContainer/ScreenContainer';
 import { ScreenHeader } from '@components/ScreenHeader/ScreenHeader';
-import { Text } from '@components/Text/Text';
+import { ROUTE_PATHS } from '@constants/app/routes';
 import { COPY } from '@copy/copy';
 
-// Rute tipis Gallery (tahap R3): daftar gambar Doodle Date.
+// Rute tipis Gallery (N9 kosong): mengarahkan pemain ke Beranda untuk membuat Room.
 export default function GalleryRoute() {
   const router = useRouter();
   return (
     <ScreenContainer variant="default">
       <ScreenHeader title={COPY.profile.galleryLink} onBack={() => router.back()} />
-      <View className="flex-1 items-center justify-center px-4">
-        <Text variant="body" tone="secondary" className="text-center">
-          {COPY.profile.galleryCount(0)}
-        </Text>
-      </View>
+      <EmptyState
+        title={COPY.emptyStates.gallery.title}
+        body={COPY.emptyStates.gallery.body}
+        ctaLabel={COPY.emptyStates.gallery.cta}
+        onPressCta={() => router.replace(ROUTE_PATHS.Home as never)}
+      />
     </ScreenContainer>
   );
 }
