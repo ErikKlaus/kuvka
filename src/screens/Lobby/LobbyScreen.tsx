@@ -4,6 +4,7 @@ import { ScrollView, Share, View } from 'react-native';
 import { Banner, Toast } from '@components/Banner/Banner';
 import { Button } from '@components/Button/Button';
 import { ConfirmDialog } from '@components/ConfirmDialog/ConfirmDialog';
+import { ModeCard } from '@components/ModeCard/ModeCard';
 import { PlayerSlot } from '@components/PlayerSlot/PlayerSlot';
 import type { AvatarColorKey } from '@components/PlayerSlot/PlayerSlot';
 import { ScreenContainer } from '@components/ScreenContainer/ScreenContainer';
@@ -12,7 +13,9 @@ import { SpeechBubble } from '@components/SpeechBubble/SpeechBubble';
 import { Text } from '@components/Text/Text';
 import { ModeVisuals } from '@constants/design/modeVisuals';
 import { COPY } from '@copy/copy';
-import { MODE_RULES, canUseBots } from '@game/modeRules';
+import { GAME_MODES } from '@game/gameMode';
+import type { GameMode } from '@game/gameMode';
+import { MODE_RULES, canUseBots, isPlayerCountAllowed } from '@game/modeRules';
 import { getSelectedModes } from '@game/roomSettings';
 import { canStartGame } from '@game/settingsValidator';
 import { buildInviteLink } from '@game/validation';
@@ -29,6 +32,7 @@ export interface LobbyScreenProps {
   readonly onDismissError?: () => void;
   readonly onCopyCode?: (code: string) => void;
   readonly onToggleReady?: (nextReady: boolean) => void;
+  readonly onToggleMode?: (mode: GameMode) => void;
   readonly onOpenSettings?: () => void;
   readonly onAddBot?: () => void;
   readonly onStartGame?: () => void;
@@ -49,6 +53,7 @@ export function LobbyScreen({
   onDismissError,
   onCopyCode,
   onToggleReady,
+  onToggleMode,
   onOpenSettings,
   onAddBot,
   onStartGame,
@@ -141,19 +146,58 @@ export function LobbyScreen({
           </View>
         </View>
 
-        {selectedModes.length > 1 ? (
-          <View
-            testID="lobby-playlist-banner"
-            className="rounded-card border border-pink-200 bg-cream px-4 py-3 gap-1"
-          >
-            <Text variant="caption" className="font-bold text-plum-900">
-              {`Playlist (${selectedModes.length} mode)`}
-            </Text>
-            <Text variant="caption" tone="secondary">
-              {selectedModes.map((m, i) => `${i + 1}. ${ModeVisuals[m].shortLabel}`).join(' → ')}
-            </Text>
+        <View
+          testID="lobby-mode-picker"
+          className="rounded-[26px] border border-pink-200 bg-pink-100/70 p-1.5"
+        >
+          <View className="gap-3 rounded-[20px] bg-cream p-4">
+            <View className="flex-row items-center justify-between">
+              <Text variant="bodyBold">{COPY.roomSettings.labels.gameMode}</Text>
+              <Text variant="caption" tone="secondary">
+                {selectedModes.length > 1
+                  ? `${selectedModes.length} mode dipilih`
+                  : isHost
+                    ? 'Ketuk untuk pilih banyak'
+                    : ModeVisuals[room.settings.mode].shortLabel}
+              </Text>
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View className="flex-row gap-3">
+                {GAME_MODES.map((mode) => {
+                  const orderIdx = selectedModes.indexOf(mode);
+                  const isSelected = orderIdx >= 0;
+                  const lockedByCount =
+                    room.players.length >= 3 && !isPlayerCountAllowed(mode, room.players.length);
+                  return (
+                    <ModeCard
+                      key={mode}
+                      mode={mode}
+                      selected={isSelected}
+                      orderBadge={isSelected && selectedModes.length > 1 ? orderIdx + 1 : undefined}
+                      disabled={!isHost || lockedByCount}
+                      onPress={(picked) => onToggleMode?.(picked)}
+                    />
+                  );
+                })}
+              </View>
+            </ScrollView>
+            {selectedModes.length > 1 ? (
+              <View
+                testID="lobby-playlist-banner"
+                className="rounded-card border border-pink-200 bg-pink-100 px-3 py-2 gap-0.5"
+              >
+                <Text variant="caption" className="font-bold text-plum-900">
+                  {`Urutan Main (${selectedModes.length} mode)`}
+                </Text>
+                <Text variant="caption" tone="secondary">
+                  {selectedModes
+                    .map((m, i) => `${i + 1}. ${ModeVisuals[m].shortLabel}`)
+                    .join(' → ')}
+                </Text>
+              </View>
+            ) : null}
           </View>
-        ) : null}
+        </View>
 
         {room.players.length < 2 ? <SpeechBubble text={COPY.waiting.partnerJoin} /> : null}
 

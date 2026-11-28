@@ -2,13 +2,16 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ROUTE_PATHS, resolveRoutePath } from '@constants/app/routes';
+import type { GameMode } from '@game/gameMode';
 import { canUseBots } from '@game/modeRules';
+import { toggleModeInPlaylist } from '@game/roomSettings';
+import { normalizeSettings } from '@game/settingsValidator';
 import { useHeartbeat } from '@hooks/useHeartbeat';
 import { useRoomChannel } from '@hooks/useRoomChannel';
 import { LoadingScreen } from '@screens/Loading/LoadingScreen';
 import { LobbyScreen } from '@screens/Lobby/LobbyScreen';
 import { toAppError } from '@services/appError';
-import { startGame } from '@services/gameEngineService';
+import { configureRoom, startGame } from '@services/gameEngineService';
 import {
   addBot,
   getRoomState,
@@ -130,6 +133,17 @@ export default function LobbyRoute() {
     }
   };
 
+  const handleToggleMode = async (mode: GameMode) => {
+    setErrorMessage(null);
+    const nextSettings = normalizeSettings(toggleModeInPlaylist(room.settings, mode));
+    try {
+      await configureRoom(getSupabaseClient(), room.roomId, nextSettings);
+      await refresh();
+    } catch (err) {
+      setErrorMessage(toAppError(err).message);
+    }
+  };
+
   return (
     <LobbyScreen
       room={room}
@@ -141,6 +155,9 @@ export default function LobbyRoute() {
       onDismissBotNotice={() => setBotRemovedNotice(false)}
       onDismissError={() => setErrorMessage(null)}
       onCopyCode={handleCopyCode}
+      onToggleMode={(mode) => {
+        void handleToggleMode(mode);
+      }}
       onToggleReady={(nextReady) => {
         void setReady(getSupabaseClient(), room.roomId, nextReady)
           .then(refresh)

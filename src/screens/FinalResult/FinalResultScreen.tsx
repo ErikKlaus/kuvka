@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { Button } from '@components/Button/Button';
 import { Confetti } from '@components/Confetti/Confetti';
@@ -24,7 +24,9 @@ export interface FinalResultScreenProps {
   readonly onBackHome: () => void;
 }
 
-// Layar hasil akhir (05) berlatar hero pink-200 dengan pemenang/Seri nih!, Confetti, lanjut mode berikutnya, dan Main Lagi.
+const MEDAL_BG_CLASSES = ['bg-butter-300', 'bg-periwinkle-300', 'bg-lavender-200', 'bg-pink-100'];
+
+// Layar hasil akhir (05) berlatar hero pink-200 dengan halo Kuvi, papan peringkat double-bezel, dan tombol lanjut mode.
 export function FinalResultScreen({
   standings,
   isDraw,
@@ -38,23 +40,69 @@ export function FinalResultScreen({
   return (
     <ScreenContainer variant="hero" blobVariant="finalResult" testID="final-result-screen">
       <Confetti count={24} />
-      <View className="flex-1 items-center justify-between py-8">
-        <View className="items-center gap-2 pt-2">
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="flex-grow justify-between gap-6 py-6"
+        showsVerticalScrollIndicator={false}
+      >
+        <View className="items-center gap-3 pt-2">
+          <View className="rounded-full bg-cream px-3.5 py-1">
+            <Text variant="caption" className="font-bold tracking-wider text-pink-500">
+              {isDraw ? 'HASIL SERI' : 'PERTANDINGAN SELESAI'}
+            </Text>
+          </View>
           <Text variant="display" testID="final-headline" className="text-center">
             {isDraw ? COPY.results.draw : COPY.results.playerWins(winnerName)}
           </Text>
-          <View className="h-[170px] w-[170px] items-center justify-center rounded-full bg-pink-50">
-            <Kuvi pose="happy" size={145} />
+          <View className="rounded-full border-2 border-cream bg-pink-100 p-2">
+            <View className="h-[156px] w-[156px] items-center justify-center rounded-full bg-cream">
+              <Kuvi pose="happy" size={132} />
+            </View>
           </View>
         </View>
 
-        <View className="w-full rounded-card border border-pink-200 bg-cream p-4 gap-2.5">
-          {standings.map((row, idx) => (
-            <View key={row.id} className="flex-row items-center justify-between">
-              <Text variant="bodyBold">{`${idx + 1}. ${row.name}`}</Text>
-              <Text variant="bodyBold">{COPY.results.finalScore(row.score)}</Text>
+        <View className="w-full rounded-[28px] border border-pink-300 bg-pink-100/80 p-1.5">
+          <View className="gap-2.5 rounded-[22px] bg-cream p-4">
+            <View className="flex-row items-center justify-between px-1">
+              <Text variant="bodyBold">Klasemen Akhir</Text>
+              <Text variant="caption" tone="secondary">
+                {`${standings.length} peserta`}
+              </Text>
             </View>
-          ))}
+            {standings.map((row, idx) => (
+              <View
+                key={row.id}
+                className={`flex-row items-center justify-between rounded-card border px-3.5 py-3 ${
+                  idx === 0 && !isDraw
+                    ? 'border-butter-300 bg-pink-50'
+                    : 'border-pink-100 bg-pink-50/60'
+                }`}
+              >
+                <View className="flex-row items-center gap-2.5">
+                  <View
+                    className={`h-8 w-8 items-center justify-center rounded-full ${
+                      MEDAL_BG_CLASSES[idx] ?? 'bg-pink-100'
+                    }`}
+                  >
+                    <Text variant="caption" className="font-bold text-plum-900">
+                      {`#${idx + 1}`}
+                    </Text>
+                  </View>
+                  <Text variant="bodyBold">{row.name}</Text>
+                  {idx === 0 && !isDraw ? (
+                    <View className="rounded-full bg-butter-300 px-2 py-0.5">
+                      <Text variant="caption" className="font-bold text-plum-900">
+                        Juara
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
+                <View className="rounded-full bg-cream px-3 py-1">
+                  <Text variant="bodyBold">{COPY.results.finalScore(row.score)}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
         </View>
 
         <View className="w-full gap-3">
@@ -81,7 +129,7 @@ export function FinalResultScreen({
             testID="final-home-btn"
           />
         </View>
-      </View>
+      </ScrollView>
     </ScreenContainer>
   );
 }

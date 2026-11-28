@@ -119,4 +119,13 @@ describe('LobbyScreen', () => {
     await fireEvent.press(screen.getByTestId('confirm-destructive-btn'));
     expect(onBack).toHaveBeenCalledTimes(1);
   });
+
+  it('lets host pick modes directly inside the Lobby without opening RoomSettings', async () => {
+    const onToggleMode = jest.fn();
+    await render(<LobbyScreen room={BASE_ROOM} currentUserId="u1" onToggleMode={onToggleMode} />);
+
+    expect(screen.getByTestId('lobby-mode-picker')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('mode-card-SURVIVAL'));
+    expect(onToggleMode).toHaveBeenCalledWith('SURVIVAL');
+  });
 });
