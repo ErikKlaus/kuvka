@@ -161,9 +161,6 @@ export function LoginScreen({ onSignInWithGoogle, errorCode = null }: LoginScree
 
           <View className="items-center gap-3 px-1">
             <View className="rounded-full bg-cream px-3.5 py-1">
-              <Text variant="caption" className="font-bold tracking-wider text-pink-500">
-                GAGAL MASUK
-              </Text>
             </View>
             <Text variant="display" className="text-center">
               {COPY.auth.title}
