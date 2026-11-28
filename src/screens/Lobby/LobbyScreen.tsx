@@ -8,8 +8,10 @@ import { ScreenContainer } from '@components/ScreenContainer/ScreenContainer';
 import { ScreenHeader } from '@components/ScreenHeader/ScreenHeader';
 import { SpeechBubble } from '@components/SpeechBubble/SpeechBubble';
 import { Text } from '@components/Text/Text';
+import { ModeVisuals } from '@constants/design/modeVisuals';
 import { COPY } from '@copy/copy';
-import { MODE_RULES } from '@game/modeRules';
+import { MODE_RULES, canUseBots } from '@game/modeRules';
+import { getSelectedModes } from '@game/roomSettings';
 import { canStartGame } from '@game/settingsValidator';
 import { buildInviteLink } from '@game/validation';
 import type { RoomSnapshot } from '@services/roomService';
@@ -66,6 +68,8 @@ export function LobbyScreen({
   const isSeriousPairMode =
     room.settings.questionStyle === 'STUDY_CASE' &&
     MODE_RULES[room.settings.mode].format === 'PAIR';
+  const allowsBots = canUseBots(room.settings.mode);
+  const selectedModes = getSelectedModes(room.settings);
 
   const handleShareInvite = async () => {
     const link = buildInviteLink(room.code);
@@ -131,6 +135,20 @@ export function LobbyScreen({
           </View>
         </View>
 
+        {selectedModes.length > 1 ? (
+          <View
+            testID="lobby-playlist-banner"
+            className="rounded-card border border-pink-200 bg-cream px-4 py-3 gap-1"
+          >
+            <Text variant="caption" className="font-bold text-plum-900">
+              {`Playlist (${selectedModes.length} mode)`}
+            </Text>
+            <Text variant="caption" tone="secondary">
+              {selectedModes.map((m, i) => `${i + 1}. ${ModeVisuals[m].shortLabel}`).join(' → ')}
+            </Text>
+          </View>
+        ) : null}
+
         {room.players.length < 2 ? <SpeechBubble text={COPY.waiting.partnerJoin} /> : null}
 
         <View className="flex-row flex-wrap gap-3" testID="lobby-slots-grid">
@@ -144,7 +162,7 @@ export function LobbyScreen({
                 isReady={Boolean(player?.isReady)}
                 isBot={Boolean(player?.isBot)}
                 team={player?.team ?? null}
-                onAddPress={isHost ? onAddBot : undefined}
+                onAddPress={isHost && allowsBots ? onAddBot : undefined}
               />
             </View>
           ))}

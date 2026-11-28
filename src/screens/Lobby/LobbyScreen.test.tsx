@@ -83,4 +83,24 @@ describe('LobbyScreen', () => {
     expect(shareSpy).toHaveBeenCalledWith({ message: 'kuvka://r/ABC234' });
     shareSpy.mockRestore();
   });
+
+  it('hides Tambah Bot on non-bot modes and displays playlist banner when modeQueue is set', async () => {
+    const onAddBot = jest.fn();
+    await render(
+      <LobbyScreen
+        room={{
+          ...BASE_ROOM,
+          settings: {
+            ...defaultSettingsFor('KNOW_YOUR_PARTNER'),
+            modeQueue: ['THIS_OR_THAT'],
+          },
+        }}
+        currentUserId="u1"
+        onAddBot={onAddBot}
+      />,
+    );
+
+    expect(screen.getByTestId('lobby-playlist-banner')).toBeTruthy();
+    expect(screen.queryByTestId('lobby-slot-2-add')).toBeNull();
+  });
 });

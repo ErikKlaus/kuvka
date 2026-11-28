@@ -1,4 +1,4 @@
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { ShapeBuddy } from '@components/ShapeBuddy/ShapeBuddy';
 import { Text } from '@components/Text/Text';
@@ -9,6 +9,7 @@ import { MODE_RULES } from '@game/modeRules';
 export interface ModeCardProps {
   readonly mode: ModeIdValue;
   readonly selected?: boolean;
+  readonly orderBadge?: number;
   readonly disabled?: boolean;
   readonly onPress?: (mode: ModeIdValue) => void;
   readonly testID?: string;
@@ -22,10 +23,11 @@ export function formatPlayerRequirement(mode: ModeIdValue): string {
   return `${counts[0]}-${counts[counts.length - 1]} pemain`;
 }
 
-// Kartu pemilih mode 140 kali 160 dp dengan shape buddy, nama mode, dan syarat peserta.
+// Kartu pemilih mode 140 kali 160 dp dengan shape buddy, nomor urutan playlist, nama mode, dan syarat peserta.
 export function ModeCard({
   mode,
   selected = false,
+  orderBadge,
   disabled = false,
   onPress,
   testID,
@@ -43,10 +45,20 @@ export function ModeCard({
       accessibilityRole="button"
       accessibilityLabel={`${visual.shortLabel}, ${requirement}`}
       accessibilityState={{ selected, disabled }}
-      className={`h-[160px] w-[140px] items-center justify-between rounded-card p-3.5 ${
+      className={`relative h-[160px] w-[140px] items-center justify-between rounded-card p-3.5 ${
         selected ? 'border-[3px] border-pink-500 bg-pink-200' : 'border-2 border-pink-200 bg-cream'
       } ${disabled ? 'opacity-50' : ''}`.trim()}
     >
+      {orderBadge !== undefined ? (
+        <View
+          testID={`mode-order-${mode}`}
+          className="absolute right-2 top-2 h-6 min-w-[24px] items-center justify-center rounded-full bg-pink-500 px-1.5"
+        >
+          <Text variant="caption" className="font-bold text-cream">
+            {`#${orderBadge}`}
+          </Text>
+        </View>
+      ) : null}
       <ShapeBuddy mode={mode} size={48} />
       <Text variant="bodyBold" numberOfLines={2} className="text-center">
         {visual.shortLabel}

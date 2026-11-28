@@ -48,6 +48,10 @@ export function validateSettings(settings: RoomSettings): ValidationResult {
     return { ok: false, code: 'INVALID_SETTINGS' };
   }
 
+  if (settings.modeQueue && settings.modeQueue.some((m) => !isGameMode(m))) {
+    return { ok: false, code: 'INVALID_SETTINGS' };
+  }
+
   const rule = MODE_RULES[settings.mode];
 
   if (settings.category !== null) {
@@ -132,8 +136,18 @@ export function normalizeSettings(settings: RoomSettings): RoomSettings {
     ? settings.rounds
     : defaults.rounds;
 
+  const cleanQueue: GameMode[] = [];
+  const seenQueue = new Set<GameMode>([settings.mode]);
+  for (const m of settings.modeQueue ?? []) {
+    if (isGameMode(m) && !seenQueue.has(m)) {
+      seenQueue.add(m);
+      cleanQueue.push(m);
+    }
+  }
+
   return {
     mode: settings.mode,
+    modeQueue: cleanQueue,
     category: isSettingApplicable(settings.mode, 'category') ? validCategory : null,
     rounds: validRounds,
     roundTime: isSettingApplicable(settings.mode, 'roundTime')

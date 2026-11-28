@@ -74,10 +74,20 @@ export const useRoomStore = create<RoomStoreState>((set, get) => ({
 
     if (event === REALTIME_EVENTS.roundClosed) {
       const closed = payload as RoundClosedPayload;
+      const scoreByPlayer = new Map(closed.standings.map((s) => [s.player_id, s.score]));
       set((state) => ({
         lastRoundResult: closed,
         room: state.room
-          ? { ...state.room, status: 'REVEAL', roundNo: closed.round_no }
+          ? {
+              ...state.room,
+              status: 'REVEAL',
+              roundNo: closed.round_no,
+              players: state.room.players.map((p) => ({
+                ...p,
+                score: scoreByPlayer.get(p.id) ?? p.score,
+                lives: closed.lives[p.id] ?? p.lives,
+              })),
+            }
           : state.room,
       }));
       return;
@@ -85,10 +95,19 @@ export const useRoomStore = create<RoomStoreState>((set, get) => ({
 
     if (event === REALTIME_EVENTS.gameFinished) {
       const finished = payload as GameFinishedPayload;
+      const scoreByPlayer = new Map(finished.standings.map((s) => [s.player_id, s.score]));
       set((state) => ({
         finalResult: finished,
         room: state.room
-          ? { ...state.room, status: 'FINISHED', roundNo: finished.round_no }
+          ? {
+              ...state.room,
+              status: 'FINISHED',
+              roundNo: finished.round_no,
+              players: state.room.players.map((p) => ({
+                ...p,
+                score: scoreByPlayer.get(p.id) ?? p.score,
+              })),
+            }
           : state.room,
       }));
     }

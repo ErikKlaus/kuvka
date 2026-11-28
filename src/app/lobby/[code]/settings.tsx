@@ -20,6 +20,7 @@ export default function RoomSettingsRoute() {
       visible
       initialSettings={room?.settings ?? defaultSettingsFor('SPEED_BATTLE')}
       playerCount={room?.players.length ?? 2}
+      hasBots={room ? room.players.some((p) => p.isBot) : false}
       isHost={room ? room.hostId === userId : false}
       onSave={(nextSettings) => {
         if (!room) {

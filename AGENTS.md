@@ -201,7 +201,8 @@ Aturan penerapan:
 - Seluruh syarat pada kedua tabel disimpan sebagai satu struktur `MODE_RULES` di `@game/modeRules.ts`. Validasi server, tampilan lobi, dan strategi mode membaca struktur yang sama.
 - Satu fungsi `validateSettings` memeriksa semua kombinasi, baik di aplikasi maupun di Edge Function. Kombinasi tidak sah ditolak dengan kode galat.
 - Pengaturan yang tidak berlaku pada mode terpilih disembunyikan di lobi dan dikembalikan ke nilai bawaan.
-- Saat host berpindah ke mode tanpa bot, semua bot dikeluarkan dan lobi menampilkan "Bot nggak bisa ikut di mode ini".
+- Saat host berpindah ke mode tanpa bot, semua bot dikeluarkan dan lobi menampilkan "Bot nggak bisa ikut di mode ini". Tombol "Tambah Bot" disembunyikan pada mode tanpa bot.
+- Host dapat memilih lebih dari satu mode di Room Settings sebagai **Multi-Mode Playlist** (`rooms.mode_queue`). Mode pertama dimainkan lebih dulu; saat selesai (`FINISHED`), layar hasil akhir menampilkan tombol **"Lanjut: {Mode Berikutnya}"** yang memajukan room ke mode berikutnya dengan pengaturan bawaan mode tersebut (dan otomatis mengeluarkan bot bila mode berikutnya tidak mengizinkan bot).
 - Lock Room menolak pemain baru dengan pesan "Room-nya lagi dikunci". Pemain yang sudah berada di room tetap dapat menyambung ulang.
 - Tombol "Mulai Game" aktif bila jumlah peserta memenuhi syarat mode, semua manusia berstatus Ready, dan jumlah soal mencukupi.
 

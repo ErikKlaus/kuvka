@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo } from 'react';
 
 import { ROUTE_PATHS, resolveRoutePath } from '@constants/app/routes';
+import { REALTIME_EVENTS } from '@game/realtimeEvents';
 import { useRoomChannel } from '@hooks/useRoomChannel';
 import { LoadingScreen } from '@screens/Loading/LoadingScreen';
 import { QuestionScreen } from '@screens/Question/QuestionScreen';
@@ -18,8 +19,27 @@ export default function QuestionRoute() {
   const room = useRoomStore((s) => s.room);
   const round = useRoomStore((s) => s.activeRound);
   const lastRoundResult = useRoomStore((s) => s.lastRoundResult);
+  const applyEvent = useRoomStore((s) => s.applyEvent);
   const clearRoom = useRoomStore((s) => s.clearRoom);
   const answerService = useMemo(() => createSubmitAnswerService(getSupabaseClient()), []);
+
+  const handleCloseRound = useCallback(
+    (roomId: string, roundNo: number) => {
+      void closeRound(getSupabaseClient(), roomId, roundNo)
+        .then((res) => {
+          if (res?.roundClosed) {
+            applyEvent(REALTIME_EVENTS.roundClosed, res.roundClosed);
+          }
+          if (res?.gameFinished) {
+            applyEvent(REALTIME_EVENTS.gameFinished, res.gameFinished);
+          }
+        })
+        .catch(() => {
+          // Abaikan bila ronde sudah ditutup lebih dulu oleh pemain lain.
+        });
+    },
+    [applyEvent],
+  );
 
   const fetchSnapshot = useCallback(
     (roomId: string) => getRoomState(getSupabaseClient(), roomId),
@@ -61,12 +81,12 @@ export default function QuestionRoute() {
           })
           .then((res) => {
             if (res.allAnswered) {
-              void closeRound(getSupabaseClient(), room.roomId, round.round_no);
+              handleCloseRound(room.roomId, round.round_no);
             }
           });
       }}
       onExpire={() => {
-        void closeRound(getSupabaseClient(), room.roomId, round.round_no);
+        handleCloseRound(room.roomId, round.round_no);
       }}
       onLeaveGame={() => {
         void leaveRoom(getSupabaseClient(), room.roomId).finally(() => {

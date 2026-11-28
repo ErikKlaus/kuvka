@@ -145,6 +145,7 @@ export const SETTINGS_BY_MODE: Readonly<Record<GameMode, readonly SettingKey[]>>
 // Bentuk pengaturan room tersimpan, category null berarti Mixed atau kategori pertama.
 export interface RoomSettings {
   readonly mode: GameMode;
+  readonly modeQueue?: readonly GameMode[];
   readonly category: string | null;
   readonly rounds: number;
   readonly roundTime: number;
@@ -157,6 +158,45 @@ export interface RoomSettings {
   readonly lockRoom: boolean;
 }
 
+// Mengembalikan seluruh mode terpilih berurutan: mode utama diikuti antrean mode berikutnya. O(n)
+export function getSelectedModes(settings: RoomSettings): readonly GameMode[] {
+  const queue = settings.modeQueue ?? [];
+  const seen = new Set<GameMode>([settings.mode]);
+  const ordered: GameMode[] = [settings.mode];
+  for (const m of queue) {
+    if (!seen.has(m)) {
+      seen.add(m);
+      ordered.push(m);
+    }
+  }
+  return ordered;
+}
+
+// Menambah atau menghapus mode pada daftar playlist, menjaga minimal satu mode tetap terpilih. O(n)
+export function toggleModeInPlaylist(settings: RoomSettings, target: GameMode): RoomSettings {
+  const current = getSelectedModes(settings);
+  if (current.includes(target)) {
+    if (current.length <= 1) return settings;
+    const remaining = current.filter((m) => m !== target);
+    const [nextPrimary, ...rest] = remaining;
+    if (!nextPrimary) return settings;
+    if (nextPrimary === settings.mode) {
+      return { ...settings, modeQueue: rest };
+    }
+    return {
+      ...defaultSettingsFor(nextPrimary),
+      lockRoom: settings.lockRoom,
+      bots: settings.bots,
+      botLevel: settings.botLevel,
+      modeQueue: rest,
+    };
+  }
+  return {
+    ...settings,
+    modeQueue: [...current.slice(1), target],
+  };
+}
+
 // Memeriksa apakah pengaturan berlaku pada mode. O(n) untuk n pengaturan.
 export function isSettingApplicable(mode: GameMode, key: SettingKey): boolean {
   return SETTINGS_BY_MODE[mode].includes(key);
@@ -166,6 +206,7 @@ export function isSettingApplicable(mode: GameMode, key: SettingKey): boolean {
 export function defaultSettingsFor(mode: GameMode): RoomSettings {
   return {
     mode,
+    modeQueue: [],
     category: null,
     rounds: DEFAULT_ROUNDS[mode],
     roundTime: DEFAULT_ROUND_TIME,

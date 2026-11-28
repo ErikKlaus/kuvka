@@ -192,6 +192,7 @@ Format kriteria penerimaan: **Jika** kondisi, **maka** hasil yang dapat diamati.
 | FR-LOBBY-06 | Kick | P1 | Jika Host mengeluarkan pemain di lobi, maka pemain itu kembali ke beranda dengan pesan | N5, N12 | 4.1 |
 | FR-LOBBY-07 | Cara main | P1 | Jika pemain membuka info sebuah mode, maka lembar cara main tampil dengan syarat pemain dan langkah bermain | W3 | Belum tercatat (bagian 15) |
 | FR-LOBBY-08 | Main Lagi | P0 | Jika Host menekan "Main Lagi" pada hasil akhir, maka room yang sama kembali ke lobi dengan skor nol | 05 | 4.1 |
+| FR-LOBBY-09 | Multi-Mode Playlist | P1 | Jika Host memilih lebih dari satu mode di Room Settings, maka mode tersimpan berurutan di `mode_queue` dan tombol "Lanjut: {Mode Berikutnya}" di hasil akhir memajukan room ke mode berikutnya dengan pengaturan bawaan mode tersebut | 03, 04, 05 | 4.10 |
 
 ### 8.4 Inti Permainan
 

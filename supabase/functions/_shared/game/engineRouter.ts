@@ -217,7 +217,7 @@ export async function handleEngineRequest(
     if (!check.canStart) {
       return { ok: false, status: 400, code: check.reasons[0] ?? 'INVALID_SETTINGS' };
     }
-    const seed = hashSeed(`${room.id}:${deps.nowMs()}`);
+    const seed = hashSeed(`${room.id}:${deps.nowMs()}`) & 0x7fffffff;
     const picked = pickQuestionIds(pool, room.settings.rounds, createSeededRng(seed));
     return startSingleRound(deps, room, players, 'LOBBY', 0, 1, picked, seed);
   }
@@ -312,9 +312,10 @@ export async function handleEngineRequest(
     };
     await deps.broadcast(roomChannel(room.id), REALTIME_EVENTS.roundClosed, closedPayload);
 
+    let finishedPayload: GameFinishedPayload | undefined;
     if (finished) {
       const outcome = determineWinner(updatedPlayers.map((p) => ({ id: p.id, score: p.score })));
-      const finishedPayload: GameFinishedPayload = {
+      finishedPayload = {
         round_no: roundNo,
         standings,
         winner_ids: outcome.winnerIds,
@@ -322,7 +323,14 @@ export async function handleEngineRequest(
       await deps.broadcast(roomChannel(room.id), REALTIME_EVENTS.gameFinished, finishedPayload);
     }
 
-    return { ok: true, data: { nextStatus } };
+    return {
+      ok: true,
+      data: {
+        nextStatus,
+        roundClosed: closedPayload,
+        ...(finishedPayload ? { gameFinished: finishedPayload } : {}),
+      },
+    };
   }
 
   if (body.action === 'next') {

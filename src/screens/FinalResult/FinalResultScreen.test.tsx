@@ -35,4 +35,30 @@ describe('FinalResultScreen', () => {
     expect(onPlayAgain).toHaveBeenCalledTimes(1);
     expect(onBackHome).toHaveBeenCalledTimes(1);
   });
+
+  it('shows Lanjut next mode button for host when playlist has queued mode', async () => {
+    const onNextMode = jest.fn();
+    await render(
+      <DeviceSettingsProvider initialSettings={{ liteMode: 'ON' }}>
+        <ThemeProvider detector={async () => true}>
+          <FinalResultScreen
+            isDraw={false}
+            winnerName="Sari"
+            isHost
+            nextModeLabel="Know Your Partner"
+            onNextMode={onNextMode}
+            standings={[
+              { id: 'p1', name: 'Sari', score: 800 },
+              { id: 'p2', name: 'Dimas', score: 400 },
+            ]}
+            onPlayAgain={jest.fn()}
+            onBackHome={jest.fn()}
+          />
+        </ThemeProvider>
+      </DeviceSettingsProvider>,
+    );
+
+    await fireEvent.press(screen.getByTestId('final-next-mode-btn'));
+    expect(onNextMode).toHaveBeenCalledTimes(1);
+  });
 });

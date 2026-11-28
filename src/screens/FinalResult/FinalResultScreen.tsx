@@ -18,16 +18,20 @@ export interface FinalResultScreenProps {
   readonly isDraw: boolean;
   readonly winnerName?: string;
   readonly isHost: boolean;
+  readonly nextModeLabel?: string | null;
+  readonly onNextMode?: () => void;
   readonly onPlayAgain?: () => void;
   readonly onBackHome: () => void;
 }
 
-// Layar hasil akhir (05) berlatar hero pink-200 dengan pemenang/Seri nih!, Confetti, dan Main Lagi.
+// Layar hasil akhir (05) berlatar hero pink-200 dengan pemenang/Seri nih!, Confetti, lanjut mode berikutnya, dan Main Lagi.
 export function FinalResultScreen({
   standings,
   isDraw,
   winnerName = '',
   isHost,
+  nextModeLabel = null,
+  onNextMode,
   onPlayAgain,
   onBackHome,
 }: FinalResultScreenProps) {
@@ -54,10 +58,18 @@ export function FinalResultScreen({
         </View>
 
         <View className="w-full gap-3">
+          {isHost && nextModeLabel && onNextMode ? (
+            <Button
+              label={`Lanjut: ${nextModeLabel}`}
+              variant="primary"
+              onPress={onNextMode}
+              testID="final-next-mode-btn"
+            />
+          ) : null}
           {isHost && onPlayAgain ? (
             <Button
               label={COPY.results.buttons.playAgain}
-              variant="primary"
+              variant={nextModeLabel ? 'secondary' : 'primary'}
               onPress={onPlayAgain}
               testID="final-play-again-btn"
             />

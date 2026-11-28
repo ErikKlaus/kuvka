@@ -51,7 +51,7 @@ Deno.serve(async (req: Request) => {
       const { data, error } = await admin
         .from('rooms')
         .select(
-          'id, host_id, status, round_no, mode, category_id, total_rounds, answer_seconds, question_style, difficulty, lives, bot_level, is_locked, question_ids, seed',
+          'id, host_id, status, round_no, mode, mode_queue, category_id, total_rounds, answer_seconds, question_style, difficulty, lives, bot_level, is_locked, question_ids, seed',
         )
         .eq('id', roomId)
         .maybeSingle();
@@ -73,6 +73,7 @@ Deno.serve(async (req: Request) => {
 
       const settings: RoomSettings = {
         mode: data.mode as GameMode,
+        modeQueue: Array.isArray(data.mode_queue) ? (data.mode_queue as GameMode[]) : [],
         category: categorySlug,
         rounds: data.total_rounds,
         roundTime: data.answer_seconds,
@@ -128,19 +129,29 @@ Deno.serve(async (req: Request) => {
       return (data ?? []).map((row: { question_id: string }) => row.question_id);
     },
     getQuestion: async (questionId) => {
-      const { data } = await admin
+      const { data, error } = await admin
         .from('questions')
-        .select('id, style, context, text, image_path, choices(id, text, is_correct, position)')
+        .select('id, style, context, text, image_path')
         .eq('id', questionId)
         .maybeSingle();
-      if (!data) return null;
-      const choices = (data.choices ?? [])
-        .sort((a: { position: number }, b: { position: number }) => a.position - b.position)
-        .map((c: { id: string; text: string; is_correct: boolean }) => ({
-          id: c.id,
-          text: c.text,
-          isCorrect: c.is_correct,
-        }));
+      if (error || !data) {
+        if (error) console.error('getQuestion error:', error);
+        return null;
+      }
+      const { data: choiceRows, error: choiceErr } = await admin
+        .from('choices')
+        .select('id, text, is_correct, position')
+        .eq('question_id', questionId)
+        .order('position', { ascending: true });
+      if (choiceErr) {
+        console.error('getQuestion choices error:', choiceErr);
+        return null;
+      }
+      const choices = (choiceRows ?? []).map((c) => ({
+        id: c.id as string,
+        text: c.text as string,
+        isCorrect: Boolean(c.is_correct),
+      }));
       return {
         id: data.id,
         style: data.style,
@@ -185,11 +196,12 @@ Deno.serve(async (req: Request) => {
         p_lives: settings.lives,
         p_bot_level: settings.botLevel,
         p_is_locked: settings.lockRoom,
+        p_mode_queue: settings.modeQueue ?? [],
       });
       return Boolean(data);
     },
     applyRoundStart: async (input) => {
-      const { data } = await admin.rpc('apply_round_start', {
+      const { data, error } = await admin.rpc('apply_round_start', {
         p_room_id: input.roomId,
         p_expected_status: input.expectedStatus,
         p_expected_round: input.expectedRound,
@@ -197,8 +209,12 @@ Deno.serve(async (req: Request) => {
         p_read_ms: input.readMs,
         p_duration_ms: input.durationMs,
         p_question_ids: input.questionIds ?? null,
-        p_seed: input.seed ?? null,
+        p_seed: input.seed !== undefined ? input.seed & 0x7fffffff : null,
       });
+      if (error) {
+        console.error('applyRoundStart error:', error);
+        return null;
+      }
       const row = Array.isArray(data) ? data[0] : data;
       if (!row) return null;
       return {

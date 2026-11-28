@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect } from 'react';
 
 import { resolveRoutePath } from '@constants/app/routes';
+import { REALTIME_EVENTS } from '@game/realtimeEvents';
 import { useRoomChannel } from '@hooks/useRoomChannel';
 import { RoundResultScreen } from '@screens/RoundResult/RoundResultScreen';
 import { advanceRound } from '@services/gameEngineService';
@@ -18,6 +19,7 @@ export default function RoundResultRoute() {
   const activeRound = useRoomStore((s) => s.activeRound);
   const lastResult = useRoomStore((s) => s.lastRoundResult);
   const finalResult = useRoomStore((s) => s.finalResult);
+  const applyEvent = useRoomStore((s) => s.applyEvent);
   const userId = useSessionStore((s) => s.session?.userId ?? '');
 
   const fetchSnapshot = useCallback(
@@ -44,12 +46,15 @@ export default function RoundResultRoute() {
   const myDelta = me ? (lastResult?.round_scores[me.id] ?? 0) : 0;
   const correctChoice = activeRound?.choices.find((c) => c.id === lastResult?.correct_choice_id);
 
-  const standings = (room?.players ?? []).map((p) => ({
-    id: p.id,
-    name: p.displayName,
-    delta: lastResult?.round_scores[p.id] ?? 0,
-    total: p.score + (lastResult?.round_scores[p.id] ?? 0),
-  }));
+  const standings = (room?.players ?? []).map((p) => {
+    const authoritative = lastResult?.standings.find((s) => s.player_id === p.id)?.score;
+    return {
+      id: p.id,
+      name: p.displayName,
+      delta: lastResult?.round_scores[p.id] ?? 0,
+      total: authoritative ?? p.score,
+    };
+  });
 
   return (
     <RoundResultScreen
@@ -59,7 +64,15 @@ export default function RoundResultRoute() {
       standings={standings}
       onNext={() => {
         if (!room || !lastResult) return;
-        void advanceRound(getSupabaseClient(), room.roomId, lastResult.round_no);
+        void advanceRound(getSupabaseClient(), room.roomId, lastResult.round_no)
+          .then((res) => {
+            if (res?.round) {
+              applyEvent(REALTIME_EVENTS.roundStarted, res.round);
+            }
+          })
+          .catch(() => {
+            // Abaikan bila ronde berikutnya sudah dibuka lebih dulu.
+          });
       }}
     />
   );

@@ -1,6 +1,6 @@
 # TASK.md: Daftar Kerja Kuvka
 
-Daftar kerja tunggal proyek, dipecah dari `PRD.md` (apa), `AGENTS.md` (bagaimana), dan kanvas "Kuvka Mobile UI/UX v2" (seperti apa). Urutan tahap mengikuti `AGENTS.md` bagian 15. Total 459 butir.
+Daftar kerja tunggal proyek, dipecah dari `PRD.md` (apa), `AGENTS.md` (bagaimana), dan kanvas "Kuvka Mobile UI/UX v2" (seperti apa). Urutan tahap mengikuti `AGENTS.md` bagian 15. Total 460 butir.
 
 ## Aturan Wajib (AGENTS.md bagian 2.1)
 
@@ -26,11 +26,11 @@ Daftar kerja tunggal proyek, dipecah dari `PRD.md` (apa), `AGENTS.md` (bagaimana
 |---|---|---|---|---|---|---|---|
 | Tahap 1 dan 2: Kerangka, tooling, tema, komponen dasar | SETUP 28, UI 46, DOC 12 | 86 | 79 | 0 | 7 | 0 | 0 |
 | Tahap 3 dan 4: Basis data, RLS, seed, autentikasi, navigasi | DB 40, AUTH 29 | 69 | 52 | 0 | 1 | 0 | 16 |
-| Tahap 5 dan 6: Modul @game, room, lobi, realtime | GAME 33, ROOM 45 | 78 | 76 | 0 | 0 | 0 | 2 |
+| Tahap 5 dan 6: Modul @game, room, lobi, realtime | GAME 33, ROOM 46 | 79 | 77 | 0 | 0 | 0 | 2 |
 | Tahap 7 sampai 10: Game engine, Speed Battle, bot, mode lain | ENG 33, BOT 12, MODE 33 | 78 | 76 | 0 | 0 | 0 | 2 |
 | Tahap 11 sampai 13: Doodle Date, Gallery, Arcade Rush, profil | DOODLE 32, ARC 27, PROF 28 | 87 | 0 | 0 | 0 | 0 | 87 |
 | Tahap 13 sampai 15: Negative case, aksesibilitas, rilis | NEG 23, A11Y 22, REL 16 | 61 | 23 | 0 | 0 | 0 | 38 |
-| **Total** | | **459** | **306** | **0** | **8** | **0** | **145** |
+| **Total** | | **460** | **307** | **0** | **8** | **0** | **145** |
 
 Prefix: SETUP kerangka dan tooling, UI tema dan komponen, DOC dokumen dan aset, DB basis data, AUTH autentikasi dan navigasi, GAME modul `@game`, ROOM lobi dan realtime, ENG game engine dan Speed Battle, BOT bot, MODE mode lain, DOODLE Doodle Date dan Gallery, ARC Arcade Rush, PROF profil dan pengaturan, NEG negative case, A11Y aksesibilitas dan performa, REL rilis.
 
@@ -1188,6 +1188,11 @@ Membangun logika gim murni di `@game` (tahap 5), lalu RPC room, service, store, 
   - Rujukan: AGENTS.md 19.2, 19.3
   - Selesai bila: `score change does not rerender slots` lulus; paling banyak 150 komponen
   - Bergantung: ROOM-30
+
+- [x] **ROOM-46** Tambah Multi-Mode Playlist (`mode_queue`) di Room Settings, RPC `advance_next_mode`, tombol "Lanjut: {Mode Berikutnya}" di FinalResult, serta sembunyikan "Tambah Bot" di mode tanpa bot
+  - Rujukan: AGENTS.md 4.10, 4.11
+  - Selesai bila: migrasi `mode_queue` dan `advance_next_mode` aktif di Supabase; unit test `RoomSettingsSheet`, `LobbyScreen`, dan `FinalResultScreen` lulus
+  - Bergantung: ROOM-33, ROOM-40
 
 ---
 

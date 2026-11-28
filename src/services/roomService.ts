@@ -101,3 +101,8 @@ export function getRoomState(client: RpcClientLike, roomId: string): Promise<Roo
 export function resetRoom(client: RpcClientLike, roomId: string): Promise<RoomSnapshot> {
   return callRpc<RoomSnapshot>(client, 'reset_room', { p_room_id: roomId });
 }
+
+// Lanjutkan room FINISHED ke mode berikutnya di playlist lewat RPC advance_next_mode.
+export function advanceNextMode(client: RpcClientLike, roomId: string): Promise<RoomSnapshot> {
+  return callRpc<RoomSnapshot>(client, 'advance_next_mode', { p_room_id: roomId });
+}

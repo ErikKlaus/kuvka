@@ -1,4 +1,8 @@
-import type { RoundStartedPayload } from '@game/realtimeEvents';
+import type {
+  GameFinishedPayload,
+  RoundClosedPayload,
+  RoundStartedPayload,
+} from '@game/realtimeEvents';
 import type { RoomSettings } from '@game/roomSettings';
 import { toAppError } from './appError';
 
@@ -65,8 +69,16 @@ export function closeRound(
   client: FunctionsClientLike,
   roomId: string,
   roundNo: number,
-): Promise<void> {
-  return invokeGameEngine<void>(client, 'close', { roomId, roundNo });
+): Promise<{
+  readonly nextStatus?: string;
+  readonly roundClosed?: RoundClosedPayload;
+  readonly gameFinished?: GameFinishedPayload;
+}> {
+  return invokeGameEngine<{
+    readonly nextStatus?: string;
+    readonly roundClosed?: RoundClosedPayload;
+    readonly gameFinished?: GameFinishedPayload;
+  }>(client, 'close', { roomId, roundNo });
 }
 
 // Lanjut ke ronde berikutnya atau hasil akhir melalui game-engine aksi next.
@@ -74,6 +86,10 @@ export function advanceRound(
   client: FunctionsClientLike,
   roomId: string,
   roundNo: number,
-): Promise<void> {
-  return invokeGameEngine<void>(client, 'next', { roomId, roundNo });
+): Promise<{ readonly roundNo?: number; readonly round?: RoundStartedPayload }> {
+  return invokeGameEngine<{ readonly roundNo?: number; readonly round?: RoundStartedPayload }>(
+    client,
+    'next',
+    { roomId, roundNo },
+  );
 }

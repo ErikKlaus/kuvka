@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ROUTE_PATHS, resolveRoutePath } from '@constants/app/routes';
+import { canUseBots } from '@game/modeRules';
 import { useHeartbeat } from '@hooks/useHeartbeat';
 import { useRoomChannel } from '@hooks/useRoomChannel';
 import { LoadingScreen } from '@screens/Loading/LoadingScreen';
@@ -39,10 +40,21 @@ export default function LobbyRoute() {
   const clearRoom = useRoomStore((s) => s.clearRoom);
   const userId = useSessionStore((s) => s.session?.userId ?? '');
 
+  const [botRemovedNotice, setBotRemovedNotice] = useState(false);
   const [copiedNotice, setCopiedNotice] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isStarting, setIsStarting] = useState(false);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prevBotCountRef = useRef(0);
+
+  useEffect(() => {
+    if (!room) return;
+    const botCount = room.players.filter((p) => p.isBot).length;
+    if (prevBotCountRef.current > 0 && botCount === 0 && !canUseBots(room.settings.mode)) {
+      setBotRemovedNotice(true);
+    }
+    prevBotCountRef.current = botCount;
+  }, [room]);
 
   useEffect(() => {
     return () => {
@@ -124,9 +136,11 @@ export default function LobbyRoute() {
     <LobbyScreen
       room={room}
       currentUserId={userId}
+      botRemovedNotice={botRemovedNotice}
       copiedNotice={copiedNotice}
       errorMessage={errorMessage}
       isStarting={isStarting}
+      onDismissBotNotice={() => setBotRemovedNotice(false)}
       onDismissError={() => setErrorMessage(null)}
       onCopyCode={handleCopyCode}
       onToggleReady={(nextReady) => {

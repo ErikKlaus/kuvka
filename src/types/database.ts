@@ -341,6 +341,7 @@ export type Database = {
           is_locked: boolean;
           lives: number;
           mode: string;
+          mode_queue: string[];
           question_ids: Json;
           question_style: string;
           round_no: number;
@@ -363,6 +364,7 @@ export type Database = {
           is_locked?: boolean;
           lives?: number;
           mode?: string;
+          mode_queue?: string[];
           question_ids?: Json;
           question_style?: string;
           round_no?: number;
@@ -385,6 +387,7 @@ export type Database = {
           is_locked?: boolean;
           lives?: number;
           mode?: string;
+          mode_queue?: string[];
           question_ids?: Json;
           question_style?: string;
           round_no?: number;
@@ -424,6 +427,7 @@ export type Database = {
     };
     Functions: {
       add_bot: { Args: { p_room_id: string }; Returns: undefined };
+      advance_next_mode: { Args: { p_room_id: string }; Returns: Json };
       apply_round_result: {
         Args: {
           p_expected_round: number;
@@ -451,21 +455,38 @@ export type Database = {
           server_now: string;
         }[];
       };
-      apply_settings: {
-        Args: {
-          p_answer_seconds: number;
-          p_bot_level: string;
-          p_category_id: string;
-          p_difficulty: string;
-          p_is_locked: boolean;
-          p_lives: number;
-          p_mode: string;
-          p_question_style: string;
-          p_room_id: string;
-          p_total_rounds: number;
-        };
-        Returns: boolean;
-      };
+      apply_settings:
+        | {
+            Args: {
+              p_answer_seconds: number;
+              p_bot_level: string;
+              p_category_id: string;
+              p_difficulty: string;
+              p_is_locked: boolean;
+              p_lives: number;
+              p_mode: string;
+              p_question_style: string;
+              p_room_id: string;
+              p_total_rounds: number;
+            };
+            Returns: boolean;
+          }
+        | {
+            Args: {
+              p_answer_seconds: number;
+              p_bot_level: string;
+              p_category_id: string;
+              p_difficulty: string;
+              p_is_locked: boolean;
+              p_lives: number;
+              p_mode: string;
+              p_mode_queue?: string[];
+              p_question_style: string;
+              p_room_id: string;
+              p_total_rounds: number;
+            };
+            Returns: boolean;
+          };
       create_room: { Args: { p_mode?: string }; Returns: Json };
       get_room_state: { Args: { p_room_id: string }; Returns: Json };
       heartbeat: { Args: { p_room_id: string }; Returns: undefined };

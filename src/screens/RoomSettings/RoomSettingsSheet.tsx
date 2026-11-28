@@ -1,22 +1,26 @@
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { Banner } from '@components/Banner/Banner';
 import { BottomSheet } from '@components/BottomSheet/BottomSheet';
 import { Button } from '@components/Button/Button';
 import { ModeCard } from '@components/ModeCard/ModeCard';
 import { SegmentedControl } from '@components/SegmentedControl/SegmentedControl';
 import { Switch } from '@components/Switch/Switch';
 import { Text } from '@components/Text/Text';
+import { ModeVisuals } from '@constants/design/modeVisuals';
 import { COPY } from '@copy/copy';
 import { GAME_MODES } from '@game/gameMode';
 import type { GameMode } from '@game/gameMode';
-import { isPlayerCountAllowed } from '@game/modeRules';
+import { canUseBots, isPlayerCountAllowed } from '@game/modeRules';
 import {
   ANSWER_TIME_OPTIONS,
   DIFFICULTY_SETTINGS,
   LIVES_OPTIONS,
   ROUND_OPTIONS,
+  getSelectedModes,
   isSettingApplicable,
+  toggleModeInPlaylist,
 } from '@game/roomSettings';
 import type { RoomSettings } from '@game/roomSettings';
 import { normalizeSettings, validateSettings } from '@game/settingsValidator';
@@ -25,6 +29,7 @@ export interface RoomSettingsSheetProps {
   readonly visible: boolean;
   readonly initialSettings: RoomSettings;
   readonly playerCount: number;
+  readonly hasBots?: boolean;
   readonly isHost: boolean;
   readonly onSave: (settings: RoomSettings) => void;
   readonly onClose: () => void;
@@ -35,15 +40,18 @@ export function RoomSettingsSheet({
   visible,
   initialSettings,
   playerCount,
+  hasBots = false,
   isHost,
   onSave,
   onClose,
 }: RoomSettingsSheetProps) {
   const [draft, setDraft] = useState<RoomSettings>(initialSettings);
+  const selectedModes = getSelectedModes(draft);
+  const willRemoveBots = hasBots && !canUseBots(draft.mode);
 
-  const handleModeChange = (mode: GameMode) => {
+  const handleModeToggle = (mode: GameMode) => {
     if (!isHost || !isPlayerCountAllowed(mode, playerCount)) return;
-    setDraft((prev) => normalizeSettings({ ...prev, mode }));
+    setDraft((prev) => normalizeSettings(toggleModeInPlaylist(prev, mode)));
   };
 
   const validation = validateSettings(draft);
@@ -65,23 +73,48 @@ export function RoomSettingsSheet({
         ) : null}
 
         <View className="gap-2">
-          <Text variant="bodyBold">{COPY.roomSettings.labels.gameMode}</Text>
+          <View className="flex-row items-center justify-between">
+            <Text variant="bodyBold">{COPY.roomSettings.labels.gameMode}</Text>
+            <Text variant="caption" tone="secondary">
+              {selectedModes.length > 1
+                ? `${selectedModes.length} mode dipilih`
+                : 'Bisa pilih lebih dari 1'}
+            </Text>
+          </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View className="flex-row gap-3">
               {GAME_MODES.map((mode) => {
                 const locked = !isPlayerCountAllowed(mode, playerCount);
+                const orderIdx = selectedModes.indexOf(mode);
+                const isSelected = orderIdx >= 0;
                 return (
                   <ModeCard
                     key={mode}
                     mode={mode}
-                    selected={draft.mode === mode}
+                    selected={isSelected}
+                    orderBadge={isSelected && selectedModes.length > 1 ? orderIdx + 1 : undefined}
                     disabled={!isHost || locked}
-                    onPress={handleModeChange}
+                    onPress={handleModeToggle}
                   />
                 );
               })}
             </View>
           </ScrollView>
+          {selectedModes.length > 1 ? (
+            <View
+              testID="settings-playlist-summary"
+              className="rounded-card border border-pink-200 bg-pink-100 px-3 py-2 gap-1"
+            >
+              <Text variant="caption" className="font-bold text-plum-900">
+                {`Urutan Main: ${selectedModes
+                  .map((m, i) => `${i + 1}. ${ModeVisuals[m].shortLabel}`)
+                  .join(' → ')}`}
+              </Text>
+              <Text variant="caption" tone="secondary">
+                Mode berikutnya otomatis memakai pengaturan bawaan masing-masing.
+              </Text>
+            </View>
+          ) : null}
         </View>
 
         <View className="gap-2">
@@ -168,6 +201,14 @@ export function RoomSettingsSheet({
             testID="settings-lock-switch"
           />
         </View>
+
+        {willRemoveBots ? (
+          <Banner
+            message="Mode ini khusus pemain manusia. Bot di lobi bakal otomatis dikeluarkan saat disimpan."
+            tone="butter"
+            testID="settings-bot-warning"
+          />
+        ) : null}
 
         {isHost ? (
           <Button

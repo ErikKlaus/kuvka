@@ -120,7 +120,13 @@ describe('handleEngineRequest', () => {
       { action: 'close', roomId: 'room-1', roundNo: 1 },
       deps,
     );
-    expect(res).toEqual({ ok: true, data: { nextStatus: 'REVEAL' } });
+    expect(res).toMatchObject({
+      ok: true,
+      data: {
+        nextStatus: 'REVEAL',
+        roundClosed: { round_no: 1, correct_choice_id: 'c1', round_scores: { p1: 180, p2: 0 } },
+      },
+    });
     expect(broadcasts[0]?.event).toBe('round.closed');
   });
 
@@ -141,7 +147,14 @@ describe('handleEngineRequest', () => {
       { action: 'close', roomId: 'room-1', roundNo: 5 },
       deps,
     );
-    expect(res).toEqual({ ok: true, data: { nextStatus: 'FINISHED' } });
+    expect(res).toMatchObject({
+      ok: true,
+      data: {
+        nextStatus: 'FINISHED',
+        roundClosed: { round_no: 5 },
+        gameFinished: { round_no: 5, winner_ids: ['p1'] },
+      },
+    });
     expect(broadcasts.map((b) => b.event)).toEqual(['round.closed', 'game.finished']);
   });
 
