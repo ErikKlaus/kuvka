@@ -1,0 +1,40 @@
+# Kuvka
+
+> Gim kuis multipemain daring yang hangat dan santai untuk pasangan dan teman, dengan 8 mode seru dalam pertandingan singkat 3–5 menit.
+
+## Overview
+
+Kuvka adalah aplikasi gim kuis multipemain privat untuk 2 sampai 4 pemain. Pemain membuat room privat dengan kode undangan 6 karakter atau tautan `kuvka://r/{code}`, lalu bermain bersama tanpa daftar room publik, pencarian lawan acak, atau obrolan teks. Antarmuka Kuvka menggunakan bahasa Indonesia santai dengan istilah gim berbahasa Inggris dan hadir lintas platform (Android, iOS, serta PWA di Windows, macOS, dan Linux).
+
+## 8 Game Modes
+
+1. **Speed Battle** (2–4 pemain, mendukung bot): Kuis adu cepat dengan bonus kecepatan pada kategori General Knowledge dan Guess the Country (bendera, ibu kota, benua).
+2. **Know Your Partner** (2 atau 4 pemain manusia, pasangan): Mode saling mengenal pasangan dengan kategori Relationship dan Partner's Family. Mendukung format dual-answer (menjawab tentang diri sendiri sekaligus menebak pasangan) dan opsi santai tanpa batas waktu (untimed) bagi pasangan.
+3. **Heart to Heart** (2 atau 4 pemain manusia, pasangan): Kedua anggota pasangan menjawab tentang dirinya lalu menebak jawaban pasangan secara bersamaan untuk mengejar bonus Perfect Sync!
+4. **This or That** (2 atau 4 pemain manusia, pasangan): Memilih selera dari dua opsi ringan pada kategori Daily Vibes dan Date & Travel untuk mengukur persentase kekompakan.
+5. **Survival** (2–4 pemain, perorangan, mendukung bot): Kuis bertahan hidup dengan sistem nyawa (Lives); jawaban salah mengurangi nyawa hingga tersisa satu pemenang.
+6. **Tag Team** (4 pemain dalam 2 tim, mendukung bot): Anggota tim bergantian menjawab tiap ronde untuk mengumpulkan skor tim tertinggi.
+7. **Doodle Date** (2 atau 4 pemain manusia, pasangan, tanpa skor): Menggambar tema lucu (Animals, Plants, Objects) lalu melihat hasil gambar pasangan di galeri dan memberi reaksi.
+8. **Arcade Rush** (2–4 pemain, mendukung bot): Mini-game aksi singkat bertempo cepat secara perorangan atau tim.
+
+Kuvka juga mendukung **Multi-Mode Playlist**, sehingga host dapat merangkai beberapa mode secara berurutan dalam satu room.
+
+## Tech Stack
+
+- **Frontend & PWA**: React Native (Expo Router Web & Mobile), NativeWind (Tailwind CSS), Zustand, Service Worker, Web App Manifest.
+- **Backend & Realtime**: Supabase (PostgreSQL, Auth, Realtime WebSocket, Edge Functions).
+- **Media Storage**: Cloudflare R2 untuk aset gambar konten.
+
+## Privacy Policy Summary
+
+- Semua room bersifat privat; tidak ada daftar room publik dan tidak ada fitur obrolan teks antar pemain.
+- Mendukung masuk lewat akun atau tamu, dengan opsi hapus akun dan data pribadi secara mandiri dari dalam aplikasi.
+- Pada mode pasangan dengan 4 pemain, rincian jawaban dan tebakan hanya ditampilkan kepada pasangan yang bersangkutan.
+
+## Canonical URLs
+
+- [Beranda Kuvka](https://kuvka.vercel.app/): Halaman utama aplikasi web dan PWA.
+- [Cara Main](https://kuvka.vercel.app/how-to-play): Panduan lengkap 8 mode permainan Kuvka.
+- [Masuk](https://kuvka.vercel.app/login): Halaman autentikasi pemain.
+- [Sitemap](https://kuvka.vercel.app/sitemap.xml): Peta situs XML resmi.
+- [Web App Manifest](https://kuvka.vercel.app/manifest.json): Manifest PWA Kuvka.

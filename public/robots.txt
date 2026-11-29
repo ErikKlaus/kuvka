@@ -1,0 +1,10 @@
+# Kuvka robots.txt
+# Ringkasan terstruktur untuk agen AI tersedia di https://kuvka.vercel.app/llms.txt
+
+User-agent: *
+Allow: /
+Disallow: /lobby/
+Disallow: /game/
+Disallow: /auth/
+
+Sitemap: https://kuvka.vercel.app/sitemap.xml

@@ -7,6 +7,7 @@ import { canUseBots } from '@game/modeRules';
 import { toggleModeInPlaylist } from '@game/roomSettings';
 import { normalizeSettings } from '@game/settingsValidator';
 import { useHeartbeat } from '@hooks/useHeartbeat';
+import { useLeaveGuard } from '@hooks/useLeaveGuard';
 import { useRoomChannel } from '@hooks/useRoomChannel';
 import { LoadingScreen } from '@screens/Loading/LoadingScreen';
 import { LobbyScreen } from '@screens/Lobby/LobbyScreen';
@@ -51,7 +52,17 @@ export default function LobbyRoute() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isStarting, setIsStarting] = useState(false);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const configTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const configSeqRef = useRef(0);
+  const isSyncingConfigRef = useRef(false);
   const prevBotCountRef = useRef(0);
+
+  const {
+    isDialogOpen: isLeaveDialogOpen,
+    openDialog: openLeaveDialog,
+    closeDialog: closeLeaveDialog,
+    confirmLeave,
+  } = useLeaveGuard(Boolean(room));
 
   useEffect(() => {
     if (!room) return;
@@ -65,6 +76,7 @@ export default function LobbyRoute() {
   useEffect(() => {
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (configTimerRef.current) clearTimeout(configTimerRef.current);
     };
   }, []);
 
@@ -92,8 +104,13 @@ export default function LobbyRoute() {
   useEffect(() => {
     if (!roomId || roomStatus !== 'LOBBY') return;
     const interval = setInterval(() => {
+      if (isSyncingConfigRef.current) return;
       void getRoomState(getSupabaseClient(), roomId)
-        .then((snap) => applySnapshot(snap))
+        .then((snap) => {
+          if (!isSyncingConfigRef.current) {
+            applySnapshot(snap);
+          }
+        })
         .catch(() => {});
     }, 2500);
     return () => {
@@ -101,7 +118,7 @@ export default function LobbyRoute() {
     };
   }, [roomId, roomStatus, applySnapshot]);
 
-  const onBeat = useCallback((roomId: string) => sendHeartbeat(getSupabaseClient(), roomId), []);
+  const onBeat = useCallback((id: string) => sendHeartbeat(getSupabaseClient(), id), []);
   useHeartbeat({ roomId: room?.roomId ?? null, onBeat });
 
   useEffect(() => {
@@ -151,16 +168,33 @@ export default function LobbyRoute() {
     }
   };
 
-  const handleToggleMode = async (mode: GameMode) => {
+  const handleToggleMode = (mode: GameMode) => {
+    const latestRoom = useRoomStore.getState().room;
+    if (!latestRoom) return;
     setErrorMessage(null);
-    const nextSettings = normalizeSettings(toggleModeInPlaylist(room.settings, mode));
-    try {
-      await configureRoom(getSupabaseClient(), room.roomId, nextSettings);
-      await refresh();
-      notifyRoomRefresh();
-    } catch (err) {
-      setErrorMessage(toAppError(err).message);
-    }
+    const nextSettings = normalizeSettings(toggleModeInPlaylist(latestRoom.settings, mode));
+    const nextPlayers = !canUseBots(nextSettings.mode)
+      ? latestRoom.players.filter((p) => !p.isBot)
+      : latestRoom.players;
+    applySnapshot({ ...latestRoom, settings: nextSettings, players: nextPlayers });
+
+    isSyncingConfigRef.current = true;
+    const seq = ++configSeqRef.current;
+    if (configTimerRef.current) clearTimeout(configTimerRef.current);
+    configTimerRef.current = setTimeout(() => {
+      void configureRoom(getSupabaseClient(), latestRoom.roomId, nextSettings)
+        .then(() => {
+          if (configSeqRef.current !== seq) return;
+          isSyncingConfigRef.current = false;
+          notifyRoomRefresh();
+        })
+        .catch((err) => {
+          if (configSeqRef.current !== seq) return;
+          isSyncingConfigRef.current = false;
+          setErrorMessage(toAppError(err).message);
+          void refresh().catch(() => {});
+        });
+    }, 220);
   };
 
   const handleRemovePlayer = async (player: RoomPlayerSnapshot) => {
@@ -186,12 +220,13 @@ export default function LobbyRoute() {
       copiedNotice={copiedNotice}
       errorMessage={errorMessage}
       isStarting={isStarting}
+      isLeaveDialogOpen={isLeaveDialogOpen}
+      onOpenLeaveDialog={openLeaveDialog}
+      onCloseLeaveDialog={closeLeaveDialog}
       onDismissBotNotice={() => setBotRemovedNotice(false)}
       onDismissError={() => setErrorMessage(null)}
       onCopyCode={handleCopyCode}
-      onToggleMode={(mode) => {
-        void handleToggleMode(mode);
-      }}
+      onToggleMode={handleToggleMode}
       onToggleReady={(nextReady) => {
         void setReady(getSupabaseClient(), room.roomId, nextReady)
           .then(async () => {
@@ -218,9 +253,11 @@ export default function LobbyRoute() {
         void handleStartGame();
       }}
       onBack={() => {
-        void leaveRoom(getSupabaseClient(), room.roomId).finally(() => {
-          clearRoom();
-          router.replace(ROUTE_PATHS.Home as never);
+        confirmLeave(() => {
+          void leaveRoom(getSupabaseClient(), room.roomId).finally(() => {
+            clearRoom();
+            router.replace(ROUTE_PATHS.Home as never);
+          });
         });
       }}
     />

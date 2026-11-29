@@ -1,15 +1,18 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect } from 'react';
 
-import { resolveRoutePath } from '@constants/app/routes';
+import { ConfirmDialog } from '@components/ConfirmDialog/ConfirmDialog';
+import { ROUTE_PATHS, resolveRoutePath } from '@constants/app/routes';
+import { COPY } from '@copy/copy';
 import type { GameMode } from '@game/gameMode';
 import { REALTIME_EVENTS } from '@game/realtimeEvents';
+import { useLeaveGuard } from '@hooks/useLeaveGuard';
 import { useRoomChannel } from '@hooks/useRoomChannel';
 import { PartnerRoundResultView } from '@screens/Partner/PartnerRoundResultView';
 import type { PartnerResultMode } from '@screens/Partner/PartnerRoundResultView';
 import { RoundResultScreen } from '@screens/RoundResult/RoundResultScreen';
 import { advanceRound } from '@services/gameEngineService';
-import { getRoomState } from '@services/roomService';
+import { getRoomState, leaveRoom } from '@services/roomService';
 import type { RoomPlayerSnapshot } from '@services/roomService';
 import { getSupabaseClient } from '@services/supabaseClient';
 import { useRoomStore } from '@stores/useRoomStore';
@@ -55,7 +58,9 @@ export default function RoundResultRoute() {
   const lastResult = useRoomStore((s) => s.lastRoundResult);
   const finalResult = useRoomStore((s) => s.finalResult);
   const applyEvent = useRoomStore((s) => s.applyEvent);
+  const clearRoom = useRoomStore((s) => s.clearRoom);
   const userId = useSessionStore((s) => s.session?.userId ?? '');
+  const { isDialogOpen, closeDialog, confirmLeave } = useLeaveGuard(true);
 
   const fetchSnapshot = useCallback(
     (roomId: string) => getRoomState(getSupabaseClient(), roomId),
@@ -193,25 +198,51 @@ export default function RoundResultRoute() {
     .sort((a, b) => b.total - a.total);
 
   return (
-    <RoundResultScreen
-      isCorrect={partnerMode ? isPerfectSync || anyPartnerMatch : myDelta > 0}
-      pointsGained={myDelta}
-      correctAnswerText={partnerMode ? '' : (correctChoice?.text ?? '')}
-      headerTitle={partnerHeaderTitle}
-      partnerResultNode={partnerResultNode}
-      standings={standings}
-      onNext={() => {
-        if (!room || !lastResult) return;
-        void advanceRound(getSupabaseClient(), room.roomId, lastResult.round_no)
-          .then((res) => {
-            if (res?.round) {
-              applyEvent(REALTIME_EVENTS.roundStarted, res.round);
-            }
-          })
-          .catch(() => {
-            // Abaikan bila ronde berikutnya sudah dibuka lebih dulu.
+    <>
+      <RoundResultScreen
+        isCorrect={partnerMode ? isPerfectSync || anyPartnerMatch : myDelta > 0}
+        pointsGained={myDelta}
+        correctAnswerText={partnerMode ? '' : (correctChoice?.text ?? '')}
+        headerTitle={partnerHeaderTitle}
+        partnerResultNode={partnerResultNode}
+        standings={standings}
+        onNext={() => {
+          if (!room || !lastResult) return;
+          void advanceRound(getSupabaseClient(), room.roomId, lastResult.round_no)
+            .then((res) => {
+              if (res?.round) {
+                applyEvent(REALTIME_EVENTS.roundStarted, res.round);
+              }
+            })
+            .catch(() => {
+              // Abaikan bila ronde berikutnya sudah dibuka lebih dulu.
+            });
+        }}
+      />
+      <ConfirmDialog
+        visible={isDialogOpen}
+        title={COPY.confirmations.leaveGame.title}
+        body={COPY.confirmations.leaveGame.body(
+          lastResult?.round_no ?? room?.roundNo ?? 1,
+          me?.score ?? 0,
+          partner?.displayName ?? 'pasanganmu',
+        )}
+        safeLabel={COPY.confirmations.leaveGame.safe}
+        destructiveLabel={COPY.confirmations.leaveGame.destructive}
+        onSafe={closeDialog}
+        onDestructive={() => {
+          confirmLeave(() => {
+            const leavePromise = room
+              ? leaveRoom(getSupabaseClient(), room.roomId)
+              : Promise.resolve();
+            void leavePromise.finally(() => {
+              clearRoom();
+              router.replace(ROUTE_PATHS.Home as never);
+            });
           });
-      }}
-    />
+        }}
+        testID="round-result-leave-dialog"
+      />
+    </>
   );
 }

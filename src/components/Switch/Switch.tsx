@@ -1,5 +1,7 @@
 import { Pressable, View } from 'react-native';
 
+import { playSound } from '@utils/soundEffects';
+
 export interface SwitchProps {
   readonly value: boolean;
   readonly onValueChange: (next: boolean) => void;
@@ -21,7 +23,9 @@ export function Switch({
       testID={testID}
       disabled={disabled}
       onPress={() => {
-        if (!disabled) onValueChange(!value);
+        if (disabled) return;
+        playSound('toggle');
+        onValueChange(!value);
       }}
       accessibilityRole="switch"
       accessibilityLabel={accessibilityLabel}

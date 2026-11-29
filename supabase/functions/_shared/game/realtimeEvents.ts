@@ -47,7 +47,7 @@ export interface RoundStartedPayload extends BaseEventPayload {
   readonly choices: readonly { readonly id: string; readonly text: string }[];
   readonly image_path: string | null;
   readonly answers_open_ms: number;
-  readonly deadline_ms: number;
+  readonly deadline_ms: number | null;
   readonly server_now_ms: number;
   readonly responder_ids: readonly string[];
   readonly bot_lock_ms: Readonly<Record<string, number>>;

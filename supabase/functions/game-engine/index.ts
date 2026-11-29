@@ -222,7 +222,7 @@ Deno.serve(async (req: Request) => {
       if (!row) return null;
       return {
         answersOpenMs: new Date(row.answers_open_at).getTime(),
-        deadlineMs: new Date(row.deadline_at).getTime(),
+        deadlineMs: row.deadline_at ? new Date(row.deadline_at).getTime() : null,
         serverNowMs: new Date(row.server_now).getTime(),
       };
     },

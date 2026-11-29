@@ -4,7 +4,7 @@ import type { GameErrorCode } from './errorCodes.ts';
 import type { GameMode, TeamId } from './gameMode.ts';
 import { determineWinner, getStrategy } from './gameStrategy.ts';
 import type { PlayerState, SubmittedAnswer } from './gameStrategy.ts';
-import { roundDurationSeconds } from './partnerRules.ts';
+import { isUntimedMode, roundDurationSeconds } from './partnerRules.ts';
 import { buildRoundStartedPayload, pickQuestionIds } from './questionEngine.ts';
 import type { QuestionKind } from './questionStyle.ts';
 import { STUDY_CASE_READ_MS } from './questionStyle.ts';
@@ -73,7 +73,7 @@ export interface EngineDeps {
     durationMs: number;
     questionIds?: readonly string[];
     seed?: number;
-  }) => Promise<{ answersOpenMs: number; deadlineMs: number; serverNowMs: number } | null>;
+  }) => Promise<{ answersOpenMs: number; deadlineMs: number | null; serverNowMs: number } | null>;
   readonly applyRoundResult: (input: {
     roomId: string;
     expectedRound: number;
@@ -138,8 +138,11 @@ async function startSingleRound(
     return { ok: false, status: 404, code: 'NOT_ENOUGH_QUESTIONS' };
   }
 
-  const readMs = question.style === 'STUDY_CASE' ? STUDY_CASE_READ_MS : 0;
-  const durationMs = roundDurationSeconds(room.settings.mode, room.settings.answerTime) * 1000;
+  const untimed = isUntimedMode(room.settings.mode);
+  const readMs = untimed ? 0 : question.style === 'STUDY_CASE' ? STUDY_CASE_READ_MS : 0;
+  const durationMs = untimed
+    ? 0
+    : roundDurationSeconds(room.settings.mode, room.settings.answerTime) * 1000;
   const started = await deps.applyRoundStart({
     roomId: room.id,
     expectedStatus,

@@ -14,6 +14,7 @@ import { GAME_MODES } from '@game/gameMode';
 import type { GameMode } from '@game/gameMode';
 import { MODE_RULES, canUseBots, isPlayerCountAllowed } from '@game/modeRules';
 import type { CategorySlug } from '@game/modeRules';
+import { isUntimedMode } from '@game/partnerRules';
 import {
   ANSWER_TIME_OPTIONS,
   DIFFICULTY_SETTINGS,
@@ -191,7 +192,16 @@ export function RoomSettingsSheet({
           />
         </View>
 
-        {isSettingApplicable(draft.mode, 'answerTime') ? (
+        {isUntimedMode(draft.mode) ? (
+          <View
+            testID="settings-untimed-notice"
+            className="rounded-2xl border border-pink-200 bg-pink-50 px-4 py-3"
+          >
+            <Text variant="caption" className="text-plum-900">
+              Mode santai tanpa timer — jawab &amp; tebak tanpa buru-buru
+            </Text>
+          </View>
+        ) : isSettingApplicable(draft.mode, 'answerTime') ? (
           <View className="gap-2" testID="settings-answer-time">
             <Text variant="bodyBold">{COPY.roomSettings.labels.answerTime}</Text>
             <SegmentedControl

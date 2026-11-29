@@ -33,11 +33,18 @@ export function ConfirmDialog({
           {body}
         </Text>
         <View className="mt-2 gap-3">
-          <Button label={safeLabel} onPress={onSafe} variant="primary" testID="confirm-safe-btn" />
+          <Button
+            label={safeLabel}
+            onPress={onSafe}
+            variant="primary"
+            sound="back"
+            testID="confirm-safe-btn"
+          />
           <Button
             label={destructiveLabel}
             onPress={onDestructive}
             variant="danger"
+            sound="danger"
             testID="confirm-destructive-btn"
           />
         </View>

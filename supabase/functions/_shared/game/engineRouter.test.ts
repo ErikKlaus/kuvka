@@ -179,9 +179,10 @@ describe('handleEngineRequest', () => {
     expect(res).toEqual({ ok: false, status: 409, code: 'STATUS_CONFLICT' });
   });
 
-  it('menggunakan durasi 2x Answer Time saat start pada mode dual-answer', async () => {
-    let capturedDurationMs = 0;
-    const { deps } = createMockDeps({
+  it('mengirim durationMs 0, readMs 0, dan deadline_ms null saat start pada mode untimed (KYP dan H2H)', async () => {
+    let capturedDurationMs = -1;
+    let capturedReadMs = -1;
+    const { deps, broadcasts } = createMockDeps({
       getRoom: async () => ({
         id: 'room-1',
         hostId: 'u1',
@@ -191,18 +192,37 @@ describe('handleEngineRequest', () => {
         questionIds: [],
         seed: 123,
       }),
+      getQuestion: async () => ({
+        id: 'q1',
+        style: 'STUDY_CASE',
+        context: 'Situasi santai tanpa buru-buru.',
+        text: 'Kalau lagi capek, {subject} paling butuh apa?',
+        imagePath: null,
+        choices: [
+          { id: 'c1', text: 'Dipeluk', isCorrect: false },
+          { id: 'c2', text: 'Ngobrol', isCorrect: false },
+          { id: 'c3', text: 'Me time', isCorrect: false },
+          { id: 'c4', text: 'Jajan', isCorrect: false },
+        ],
+      }),
       applyRoundStart: async (input) => {
         capturedDurationMs = input.durationMs;
+        capturedReadMs = input.readMs;
         return {
           answersOpenMs: 1000,
-          deadlineMs: 1000 + input.durationMs,
+          deadlineMs: input.durationMs > 0 ? 1000 + input.durationMs : null,
           serverNowMs: 1000,
         };
       },
     });
     const res = await handleEngineRequest('u1', { action: 'start', roomId: 'room-1' }, deps);
-    expect(res).toMatchObject({ ok: true, data: { roundNo: 1 } });
-    expect(capturedDurationMs).toBe(30000);
+    expect(res).toMatchObject({
+      ok: true,
+      data: { roundNo: 1, round: { deadline_ms: null } },
+    });
+    expect(capturedDurationMs).toBe(0);
+    expect(capturedReadMs).toBe(0);
+    expect(broadcasts[0]?.payload).toMatchObject({ deadline_ms: null });
   });
 
   it('menyertakan partner_recap dan perfect_sync_pairs saat close pada Know Your Partner', async () => {

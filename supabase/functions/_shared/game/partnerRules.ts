@@ -27,8 +27,14 @@ export function isDualAnswerMode(mode: GameMode): boolean {
   return mode === 'KNOW_YOUR_PARTNER' || mode === 'HEART_TO_HEART';
 }
 
-// Menghitung durasi total ronde dalam detik; mode dua langkah mendapat dua kali Answer Time.
+// Memeriksa apakah mode bermain santai tanpa batas waktu tiap ronde.
+export function isUntimedMode(mode: GameMode): boolean {
+  return mode === 'KNOW_YOUR_PARTNER' || mode === 'HEART_TO_HEART';
+}
+
+// Menghitung durasi total ronde dalam detik; mode santai tanpa timer mengembalikan 0.
 export function roundDurationSeconds(mode: GameMode, answerTime: number): number {
+  if (isUntimedMode(mode)) return 0;
   return isDualAnswerMode(mode) ? answerTime * HEART_TO_HEART_TIMER_FACTOR : answerTime;
 }
 

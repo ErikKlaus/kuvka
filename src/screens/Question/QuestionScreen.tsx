@@ -14,7 +14,9 @@ import { Text } from '@components/Text/Text';
 import { TimerBar } from '@components/TimerBar/TimerBar';
 import { COPY } from '@copy/copy';
 import type { GameMode } from '@game/gameMode';
+import { isUntimedMode } from '@game/partnerRules';
 import { useCountdown } from '@hooks/useCountdown';
+import { useLeaveGuard } from '@hooks/useLeaveGuard';
 import { HeartToHeartView } from '@screens/Partner/HeartToHeartView';
 import { KnowYourPartnerView } from '@screens/Partner/KnowYourPartnerView';
 import { ThisOrThatView } from '@screens/ThisOrThat/ThisOrThatView';
@@ -56,8 +58,8 @@ export interface QuestionScreenProps {
   readonly imageUrl?: string | null;
   readonly isStudyCase?: boolean;
   readonly answersOpenMs: number;
-  readonly deadlineMs: number;
-  readonly durationMs: number;
+  readonly deadlineMs: number | null;
+  readonly durationMs: number | null;
   readonly serverOffsetMs?: number;
   readonly isTimeUp?: boolean;
   readonly onSelectChoice: (choiceId: string) => void;
@@ -105,19 +107,26 @@ export function QuestionScreen({
 }: QuestionScreenProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
-  const [isLeaveOpen, setIsLeaveOpen] = useState(false);
+  const {
+    isDialogOpen: isLeaveOpen,
+    openDialog: openLeaveDialog,
+    closeDialog: closeLeaveDialog,
+    confirmLeave,
+  } = useLeaveGuard(Boolean(onLeaveGame));
+  const isUntimed = deadlineMs === null || isUntimedMode(mode);
+  const effectiveTimeUp = !isUntimed && isTimeUp;
   const readSeconds = useCountdown({
-    deadlineMs: isStudyCase ? answersOpenMs : null,
+    deadlineMs: !isUntimed && isStudyCase ? answersOpenMs : null,
     serverOffsetMs,
   });
-  const isReading = isStudyCase && readSeconds > 0;
+  const isReading = !isUntimed && isStudyCase && readSeconds > 0;
   const isSurvival = mode === 'SURVIVAL';
   const isThisOrThat = mode === 'THIS_OR_THAT' && choices.length === 2;
   const isHeartToHeart = mode === 'HEART_TO_HEART' && heartToHeartStep !== undefined;
   const isKnowYourPartner = mode === 'KNOW_YOUR_PARTNER';
 
   const handleSelect = (choiceId: string) => {
-    if (isReading || isTimeUp) return;
+    if (isReading || effectiveTimeUp) return;
     if (isHeartToHeart) {
       if (heartToHeartSelectedId !== null) return;
       onSelectChoice(choiceId);
@@ -147,7 +156,7 @@ export function QuestionScreen({
               <IconButton
                 icon="close"
                 accessibilityLabel="Keluar dari game"
-                onPress={() => setIsLeaveOpen(true)}
+                onPress={openLeaveDialog}
                 testID="question-exit-btn"
               />
             ) : null}
@@ -181,20 +190,29 @@ export function QuestionScreen({
           </View>
         ) : null}
 
-        {isTimeUp ? (
+        {isUntimed ? (
+          <View
+            testID="question-untimed-badge"
+            className="self-start rounded-full border border-mint-300 bg-mint-300/60 px-3 py-1"
+          >
+            <Text variant="caption" className="font-bold text-plum-900">
+              Tanpa timer · Jawab santai
+            </Text>
+          </View>
+        ) : effectiveTimeUp ? (
           <Banner message={COPY.timeUp.banner} tone="butter" testID="times-up-banner" />
         ) : isStudyCase ? (
           <ReadTimeBanner
             answersOpenMs={answersOpenMs}
             deadlineMs={deadlineMs}
-            durationMs={durationMs}
+            durationMs={durationMs ?? 1000}
             serverOffsetMs={serverOffsetMs}
             onExpire={onExpire}
           />
         ) : (
           <TimerBar
             deadlineMs={deadlineMs}
-            durationMs={durationMs}
+            durationMs={durationMs ?? 1000}
             serverOffsetMs={serverOffsetMs}
             onExpire={onExpire}
           />
@@ -282,7 +300,7 @@ export function QuestionScreen({
                 choices={choices}
                 isStudyCase={isStudyCase}
                 isReading={isReading}
-                isTimeUp={isTimeUp}
+                isTimeUp={effectiveTimeUp}
                 isLocked={isDualLocked}
                 onSubmitDualAnswers={onSubmitDualAnswers ?? (() => {})}
               />
@@ -353,7 +371,7 @@ export function QuestionScreen({
                     ? 'disabled'
                     : selectedId === choice.id
                       ? 'selected'
-                      : selectedId !== null || isTimeUp
+                      : selectedId !== null || effectiveTimeUp
                         ? 'disabled'
                         : 'default';
 
@@ -468,11 +486,8 @@ export function QuestionScreen({
         body={COPY.confirmations.leaveGame.body(roundNo, myScore, 'pasangan')}
         safeLabel={COPY.confirmations.leaveGame.safe}
         destructiveLabel={COPY.confirmations.leaveGame.destructive}
-        onSafe={() => setIsLeaveOpen(false)}
-        onDestructive={() => {
-          setIsLeaveOpen(false);
-          onLeaveGame?.();
-        }}
+        onSafe={closeLeaveDialog}
+        onDestructive={() => confirmLeave(() => onLeaveGame?.())}
         testID="question-leave-dialog"
       />
     </ScreenContainer>

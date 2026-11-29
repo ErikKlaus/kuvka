@@ -2,6 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import { Text } from '@components/Text/Text';
 import { COPY } from '@copy/copy';
+import { playSound } from '@utils/soundEffects';
 
 export interface ThisOrThatOption {
   readonly id: string;
@@ -35,7 +36,11 @@ export function ThisOrThatCard({
       <Pressable
         testID={testId}
         disabled={disabled}
-        onPress={() => onSelect(option.id)}
+        onPress={() => {
+          if (disabled) return;
+          playSound('select');
+          onSelect(option.id);
+        }}
         accessibilityRole="button"
         accessibilityLabel={option.title}
         accessibilityState={{ disabled, selected: isSelected }}

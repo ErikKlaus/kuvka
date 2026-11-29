@@ -1,6 +1,11 @@
 import { GAME_MODES } from './gameMode.ts';
 import { MODE_RULES, canUseBots, isPlayerCountAllowed } from './modeRules.ts';
-import { isDetailPrivate, isDualAnswerMode, roundDurationSeconds } from './partnerRules.ts';
+import {
+  isDetailPrivate,
+  isDualAnswerMode,
+  isUntimedMode,
+  roundDurationSeconds,
+} from './partnerRules.ts';
 import { speedScore, compatibilityPercent } from './scoring.ts';
 import { hashSeed, mulberry32, comboMultiplier } from './arcade.ts';
 import { ROOM_CODE_ALPHABET, canTransition } from './roomStatus.ts';
@@ -59,8 +64,12 @@ describe('game constants', () => {
     expect(isDualAnswerMode('HEART_TO_HEART')).toBe(true);
     expect(isDualAnswerMode('SPEED_BATTLE')).toBe(false);
     expect(isDualAnswerMode('THIS_OR_THAT')).toBe(false);
-    expect(roundDurationSeconds('KNOW_YOUR_PARTNER', 15)).toBe(30);
-    expect(roundDurationSeconds('HEART_TO_HEART', 15)).toBe(30);
+    expect(isUntimedMode('KNOW_YOUR_PARTNER')).toBe(true);
+    expect(isUntimedMode('HEART_TO_HEART')).toBe(true);
+    expect(isUntimedMode('SPEED_BATTLE')).toBe(false);
+    expect(isUntimedMode('THIS_OR_THAT')).toBe(false);
+    expect(roundDurationSeconds('KNOW_YOUR_PARTNER', 15)).toBe(0);
+    expect(roundDurationSeconds('HEART_TO_HEART', 15)).toBe(0);
     expect(roundDurationSeconds('SPEED_BATTLE', 10)).toBe(10);
     expect(roundDurationSeconds('THIS_OR_THAT', 10)).toBe(10);
     expect(isDetailPrivate('KNOW_YOUR_PARTNER', 4)).toBe(true);

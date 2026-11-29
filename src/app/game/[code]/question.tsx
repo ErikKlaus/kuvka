@@ -170,7 +170,11 @@ export default function QuestionRoute() {
       isStudyCase={isStudyCase}
       answersOpenMs={round.answers_open_ms}
       deadlineMs={round.deadline_ms}
-      durationMs={Math.max(1000, round.deadline_ms - round.answers_open_ms)}
+      durationMs={
+        round.deadline_ms !== null
+          ? Math.max(1000, round.deadline_ms - round.answers_open_ms)
+          : null
+      }
       onSubmitDualAnswers={(myChoiceId, guessChoiceId) => {
         setKypLockedRound(round.round_no);
         if (me) {

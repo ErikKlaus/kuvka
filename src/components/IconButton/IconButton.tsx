@@ -2,11 +2,14 @@ import { Pressable } from 'react-native';
 
 import { Icon } from '@components/Icon/Icon';
 import type { IconName } from '@components/Icon/Icon';
+import { playSound } from '@utils/soundEffects';
+import type { SoundEffectName } from '@utils/soundEffects';
 
 export interface IconButtonProps {
   readonly icon: IconName;
   readonly onPress: () => void;
   readonly accessibilityLabel: string;
+  readonly sound?: SoundEffectName;
   readonly disabled?: boolean;
   readonly testID?: string;
 }
@@ -16,13 +19,20 @@ export function IconButton({
   icon,
   onPress,
   accessibilityLabel,
+  sound,
   disabled = false,
   testID,
 }: IconButtonProps) {
+  const handlePress = () => {
+    if (disabled) return;
+    playSound(sound ?? (icon === 'back' || icon === 'close' ? 'back' : 'tap'));
+    onPress();
+  };
+
   return (
     <Pressable
       testID={testID}
-      onPress={onPress}
+      onPress={handlePress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}

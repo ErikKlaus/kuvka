@@ -3,6 +3,8 @@ import { Pressable, View } from 'react-native';
 import { LoadingDots } from '@components/LoadingDots/LoadingDots';
 import { Text } from '@components/Text/Text';
 import { usePressScale } from '@hooks/usePressScale';
+import { playSound } from '@utils/soundEffects';
+import type { SoundEffectName } from '@utils/soundEffects';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'heroLight' | 'danger';
 
@@ -10,6 +12,7 @@ export interface ButtonProps {
   readonly label: string;
   readonly onPress: () => void;
   readonly variant?: ButtonVariant;
+  readonly sound?: SoundEffectName;
   readonly loading?: boolean;
   readonly disabled?: boolean;
   readonly accessibilityLabel?: string;
@@ -35,6 +38,7 @@ export function Button({
   label,
   onPress,
   variant = 'primary',
+  sound,
   loading = false,
   disabled = false,
   accessibilityLabel,
@@ -45,6 +49,7 @@ export function Button({
 
   const handlePress = () => {
     if (isBlocked) return;
+    playSound(sound ?? (variant === 'primary' ? 'primary' : 'tap'));
     onPress();
   };
 

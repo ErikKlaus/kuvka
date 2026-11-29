@@ -1,6 +1,7 @@
 import { Pressable, View } from 'react-native';
 
 import { Text } from '@components/Text/Text';
+import { playSound } from '@utils/soundEffects';
 
 export interface SegmentedOption<T extends string | number> {
   readonly value: T;
@@ -37,7 +38,9 @@ export function SegmentedControl<T extends string | number>({
             testID={`${testID}-option-${String(option.value)}`}
             disabled={isDisabled}
             onPress={() => {
-              if (!isDisabled) onChange(option.value);
+              if (isDisabled) return;
+              playSound('toggle');
+              onChange(option.value);
             }}
             accessibilityRole="radio"
             accessibilityLabel={option.label}

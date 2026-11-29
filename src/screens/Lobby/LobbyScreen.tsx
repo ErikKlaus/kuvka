@@ -38,6 +38,9 @@ export interface LobbyScreenProps {
   readonly onRemovePlayer?: (player: RoomPlayerSnapshot) => void;
   readonly onStartGame?: () => void;
   readonly onBack?: () => void;
+  readonly isLeaveDialogOpen?: boolean;
+  readonly onOpenLeaveDialog?: () => void;
+  readonly onCloseLeaveDialog?: () => void;
 }
 
 const MAX_SLOTS = 4;
@@ -60,9 +63,15 @@ export function LobbyScreen({
   onRemovePlayer,
   onStartGame,
   onBack,
+  isLeaveDialogOpen,
+  onOpenLeaveDialog,
+  onCloseLeaveDialog,
 }: LobbyScreenProps) {
-  const [isLeaveConfirmOpen, setIsLeaveConfirmOpen] = useState(false);
+  const [localLeaveConfirmOpen, setLocalLeaveConfirmOpen] = useState(false);
   const [pendingKickPlayer, setPendingKickPlayer] = useState<RoomPlayerSnapshot | null>(null);
+  const leaveDialogVisible = isLeaveDialogOpen ?? localLeaveConfirmOpen;
+  const openLeaveDialog = onOpenLeaveDialog ?? (() => setLocalLeaveConfirmOpen(true));
+  const closeLeaveDialog = onCloseLeaveDialog ?? (() => setLocalLeaveConfirmOpen(false));
   const isHost = room.hostId === currentUserId;
   const me = room.players.find((p) => p.userId === currentUserId);
   const startCheck = canStartGame({
@@ -91,10 +100,7 @@ export function LobbyScreen({
 
   return (
     <ScreenContainer variant="default" testID="lobby-screen">
-      <ScreenHeader
-        title={COPY.lobby.title}
-        onBack={onBack ? () => setIsLeaveConfirmOpen(true) : undefined}
-      />
+      <ScreenHeader title={COPY.lobby.title} onBack={onBack ? openLeaveDialog : undefined} />
       <ScrollView className="flex-1" contentContainerClassName="gap-4 pb-8 pt-2">
         {errorMessage ? (
           <Banner
@@ -291,8 +297,8 @@ export function LobbyScreen({
       </View>
 
       <ConfirmDialog
-        visible={isLeaveConfirmOpen}
-        title="Keluar dari Room?"
+        visible={leaveDialogVisible}
+        title="Keluar dari room ini?"
         body={
           isHost
             ? 'Kamu host room ini. Kalau keluar sekarang, peran host bakal pindah ke pemain berikutnya.'
@@ -300,9 +306,9 @@ export function LobbyScreen({
         }
         safeLabel="Tetap di Room"
         destructiveLabel="Keluar Room"
-        onSafe={() => setIsLeaveConfirmOpen(false)}
+        onSafe={closeLeaveDialog}
         onDestructive={() => {
-          setIsLeaveConfirmOpen(false);
+          closeLeaveDialog();
           onBack?.();
         }}
         testID="lobby-leave-dialog"

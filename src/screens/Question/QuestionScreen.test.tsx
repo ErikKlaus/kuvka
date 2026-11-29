@@ -263,4 +263,59 @@ describe('QuestionScreen', () => {
       '1 dari 2 pemain udah jawab',
     );
   });
+
+  it('hides TimerBar and shows calm untimed badge for KNOW_YOUR_PARTNER and HEART_TO_HEART', async () => {
+    const onExpire = jest.fn();
+    const now = Date.now();
+    const { rerender } = await render(
+      <QuestionScreen
+        mode="KNOW_YOUR_PARTNER"
+        modeLabel="Know Your Partner"
+        categoryLabel="Relationship"
+        partnerName="Sari"
+        partnerQuestionText="Kalau lagi bad mood, Sari paling butuh apa?"
+        roundNo={1}
+        totalRounds={10}
+        text="Kalau lagi bad mood, kamu paling butuh apa?"
+        choices={CHOICES}
+        answersOpenMs={now}
+        deadlineMs={null}
+        durationMs={null}
+        onSelectChoice={jest.fn()}
+        onSubmitDualAnswers={jest.fn()}
+        onExpire={onExpire}
+      />,
+    );
+
+    expect(screen.queryByTestId('timer-bar')).toBeNull();
+    expect(screen.queryByTestId('read-time-banner')).toBeNull();
+    expect(screen.getByTestId('question-untimed-badge')).toBeTruthy();
+    expect(screen.getByText('Tanpa timer · Jawab santai')).toBeTruthy();
+    expect(onExpire).not.toHaveBeenCalled();
+
+    await rerender(
+      <QuestionScreen
+        mode="HEART_TO_HEART"
+        modeLabel="Heart to Heart"
+        categoryLabel="Relationship"
+        heartToHeartStep={1}
+        heartToHeartSelectedId={null}
+        isStudyCase
+        roundNo={1}
+        totalRounds={10}
+        text="Kalau lagi kangen, kamu biasanya ngapain?"
+        choices={CHOICES}
+        answersOpenMs={now}
+        deadlineMs={null}
+        durationMs={null}
+        onSelectChoice={jest.fn()}
+        onExpire={onExpire}
+      />,
+    );
+
+    expect(screen.queryByTestId('timer-bar')).toBeNull();
+    expect(screen.queryByTestId('read-time-banner')).toBeNull();
+    expect(screen.getByTestId('question-untimed-badge')).toBeTruthy();
+    expect(onExpire).not.toHaveBeenCalled();
+  });
 });

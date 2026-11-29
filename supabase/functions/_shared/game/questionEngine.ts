@@ -109,7 +109,7 @@ export interface BuildRoundStartedInput {
   }[];
   readonly imagePath: string | null;
   readonly answersOpenMs: number;
-  readonly deadlineMs: number;
+  readonly deadlineMs: number | null;
   readonly serverNowMs: number;
   readonly responderIds: readonly string[];
   readonly botLockMs: Readonly<Record<string, number>>;

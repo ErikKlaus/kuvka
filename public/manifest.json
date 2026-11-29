@@ -1,0 +1,71 @@
+{
+  "id": "/",
+  "name": "Kuvka — Kuis Pasangan & Teman",
+  "short_name": "Kuvka",
+  "description": "Gim kuis multipemain santai untuk pasangan dan teman. Mainkan 8 mode seru dalam pertandingan singkat 3 sampai 5 menit.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "portrait-primary",
+  "theme_color": "#FF7FAE",
+  "background_color": "#FFF7FA",
+  "lang": "id",
+  "dir": "ltr",
+  "categories": ["games", "social", "entertainment"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Main Sekarang",
+      "short_name": "Main",
+      "description": "Buka beranda Kuvka untuk buat atau gabung room",
+      "url": "/",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Cara Main",
+      "short_name": "Cara Main",
+      "description": "Pelajari aturan 8 mode seru di Kuvka",
+      "url": "/how-to-play",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

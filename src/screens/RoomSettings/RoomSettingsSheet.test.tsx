@@ -118,4 +118,39 @@ describe('RoomSettingsSheet', () => {
     await fireEvent.press(screen.getByTestId('mode-card-KNOW_YOUR_PARTNER'));
     expect(screen.queryByTestId('settings-category')).toBeNull();
   });
+
+  it('hides Answer Time picker and shows calm untimed notice for KNOW_YOUR_PARTNER and HEART_TO_HEART', async () => {
+    const { rerender } = await render(
+      <RoomSettingsSheet
+        visible
+        initialSettings={defaultSettingsFor('KNOW_YOUR_PARTNER')}
+        playerCount={2}
+        isHost
+        onSave={jest.fn()}
+        onClose={jest.fn()}
+      />,
+    );
+
+    expect(screen.queryByTestId('settings-answer-time')).toBeNull();
+    expect(screen.getByTestId('settings-untimed-notice')).toBeTruthy();
+    expect(
+      screen.getByText('Mode santai tanpa timer — jawab & tebak tanpa buru-buru'),
+    ).toBeTruthy();
+
+    await rerender(
+      <RoomSettingsSheet
+        visible
+        initialSettings={defaultSettingsFor('HEART_TO_HEART')}
+        playerCount={2}
+        isHost
+        onSave={jest.fn()}
+        onClose={jest.fn()}
+      />,
+    );
+    await fireEvent.press(screen.getByTestId('mode-card-HEART_TO_HEART'));
+    await fireEvent.press(screen.getByTestId('mode-card-KNOW_YOUR_PARTNER'));
+
+    expect(screen.queryByTestId('settings-answer-time')).toBeNull();
+    expect(screen.getByTestId('settings-untimed-notice')).toBeTruthy();
+  });
 });

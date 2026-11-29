@@ -5,6 +5,7 @@ import { Text } from '@components/Text/Text';
 import { ModeVisuals } from '@constants/design/modeVisuals';
 import type { ModeIdValue } from '@constants/design/modeVisuals';
 import { MODE_RULES } from '@game/modeRules';
+import { playSound } from '@utils/soundEffects';
 
 export interface ModeCardProps {
   readonly mode: ModeIdValue;
@@ -40,7 +41,9 @@ export function ModeCard({
       testID={testID ?? `mode-card-${mode}`}
       disabled={disabled}
       onPress={() => {
-        if (!disabled) onPress?.(mode);
+        if (disabled) return;
+        playSound('select');
+        onPress?.(mode);
       }}
       accessibilityRole="button"
       accessibilityLabel={`${visual.shortLabel}, ${requirement}`}

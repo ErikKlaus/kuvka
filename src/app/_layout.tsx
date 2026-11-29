@@ -21,6 +21,7 @@ import { getSupabaseClient } from '@services/supabaseClient';
 import { useSessionStore } from '@stores/useSessionStore';
 import { DeviceSettingsProvider } from '@theme/DeviceSettingsProvider';
 import { ThemeProvider, useTheme } from '@theme/ThemeProvider';
+import { registerServiceWorker } from '@utils/registerServiceWorker';
 import { resolveEntryRoute } from '@utils/resolveEntryRoute';
 import { getScreenAnimation } from '@utils/screenTransition';
 
@@ -32,9 +33,10 @@ const PUBLIC_PATHS: readonly string[] = [
 // Menutup jendela popup OAuth web begitu halaman callback dimuat.
 WebBrowser.maybeCompleteAuthSession();
 
-// Mengaktifkan Vercel Web Analytics khusus pada lingkungan web.
+// Mengaktifkan Vercel Web Analytics dan service worker PWA khusus pada web.
 if (Platform.OS === 'web') {
   inject();
+  registerServiceWorker();
 }
 
 // Penjaga rute dan penangkap tautan undangan kuvka://r/{code}.

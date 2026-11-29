@@ -6,6 +6,7 @@ import { Text } from '@components/Text/Text';
 import { COPY } from '@copy/copy';
 import { usePressScale } from '@hooks/usePressScale';
 import { TOKENS } from '@theme/tokens';
+import { playSound } from '@utils/soundEffects';
 
 export type AnswerCardState =
   'default' | 'selected' | 'correct' | 'incorrect' | 'disabled' | 'loading';
@@ -43,10 +44,16 @@ export function AnswerCard({
   const isDisabled = state === 'disabled' || state === 'loading';
   const isSelected = state === 'selected' || state === 'loading';
 
+  const handlePress = () => {
+    if (isDisabled || !onPress) return;
+    playSound('select');
+    onPress();
+  };
+
   return (
     <Pressable
       testID={testID ?? `answer-card-${badge}`}
-      onPress={isDisabled ? undefined : onPress}
+      onPress={isDisabled || !onPress ? undefined : handlePress}
       onPressIn={onPressIn}
       onPressOut={onPressOut}
       disabled={isDisabled}
