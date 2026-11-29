@@ -24,8 +24,6 @@ export interface ProfileScreenProps {
   readonly onBack: () => void;
 }
 
-const AVATAR_SIZE_STYLE = { width: 84, height: 84, borderRadius: 9999 } as const;
-
 // Layar Profil Saya dengan avatar inisial, pengaturan cepat perangkat, riwayat, dan tombol keluar berkonfirmasi.
 export function ProfileScreen({
   displayName,
@@ -51,8 +49,7 @@ export function ProfileScreen({
         <View className="items-center gap-3 rounded-card border border-pink-200 bg-cream p-5">
           <View
             testID="profile-avatar"
-            style={AVATAR_SIZE_STYLE}
-            className="items-center justify-center rounded-full border-2 border-pink-300 bg-pink-200"
+            className="h-[84px] w-[84px] items-center justify-center rounded-full border-2 border-pink-300 bg-pink-200"
           >
             <Text variant="display" className="text-plum-900">
               {getInitials(displayName)}

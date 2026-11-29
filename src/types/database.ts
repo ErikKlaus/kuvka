@@ -501,17 +501,30 @@ export type Database = {
         Returns: undefined;
       };
       leave_room: { Args: { p_room_id: string }; Returns: undefined };
-      list_playable_question_ids: {
-        Args: {
-          p_category_id?: string;
-          p_difficulty?: string;
-          p_style?: string;
-        };
-        Returns: {
-          question_id: string;
-          style: string;
-        }[];
-      };
+      list_playable_question_ids:
+        | {
+            Args: {
+              p_category_id?: string;
+              p_difficulty?: string;
+              p_style?: string;
+            };
+            Returns: {
+              question_id: string;
+              style: string;
+            }[];
+          }
+        | {
+            Args: {
+              p_category_id: string;
+              p_difficulty: string;
+              p_mode: string;
+              p_style: string;
+            };
+            Returns: {
+              question_id: string;
+              style: string;
+            }[];
+          };
       remove_bot: {
         Args: { p_player_id: string; p_room_id: string };
         Returns: undefined;

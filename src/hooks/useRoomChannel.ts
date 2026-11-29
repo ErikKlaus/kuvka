@@ -16,6 +16,7 @@ export interface UseRoomChannelOptions {
 
 export interface UseRoomChannelResult {
   readonly notifyRoomRefresh: () => void;
+  readonly notifyPlayerLocked: (roundNo: number, playerId: string) => void;
 }
 
 // Berlangganan channel privat room sekali per roomId, dengan backoff 1/2/4/8 dtk dan snapshot pemulihan.
@@ -27,6 +28,7 @@ export function useRoomChannel({
 }: UseRoomChannelOptions): UseRoomChannelResult {
   const applyEvent = useRoomStore((s) => s.applyEvent);
   const applySnapshot = useRoomStore((s) => s.applySnapshot);
+  const markPlayerLocked = useRoomStore((s) => s.markPlayerLocked);
   const setReconnecting = useRoomStore((s) => s.setReconnecting);
   const attemptRef = useRef(0);
   const subRef = useRef<RoomSubscription | null>(null);
@@ -51,14 +53,23 @@ export function useRoomChannel({
       sub = subscribeRoomChannel(client, roomId, {
         onEvent: (event, payload) => {
           if (!active) return;
-          if (
-            event === 'room.state' &&
-            payload &&
-            typeof payload === 'object' &&
-            (payload as { refresh?: boolean }).refresh
-          ) {
-            void pullSnapshot();
-            return;
+          if (event === 'room.state' && payload && typeof payload === 'object') {
+            const msg = payload as {
+              refresh?: boolean;
+              locked?: { round_no?: number; player_id?: string };
+            };
+            if (msg.refresh) {
+              void pullSnapshot();
+              return;
+            }
+            if (
+              msg.locked &&
+              typeof msg.locked.round_no === 'number' &&
+              typeof msg.locked.player_id === 'string'
+            ) {
+              markPlayerLocked(msg.locked.round_no, msg.locked.player_id);
+              return;
+            }
           }
           applyEvent(event, payload);
         },
@@ -106,7 +117,7 @@ export function useRoomChannel({
       appSub.remove();
       void sub?.unsubscribe();
     };
-  }, [roomId, client, fetchSnapshot, applyEvent, applySnapshot, setReconnecting]);
+  }, [roomId, client, fetchSnapshot, applyEvent, applySnapshot, markPlayerLocked, setReconnecting]);
 
   useEffect(() => {
     if (!roomId || deadlineMs === null) return;
@@ -124,6 +135,9 @@ export function useRoomChannel({
   return {
     notifyRoomRefresh: () => {
       void subRef.current?.broadcastRoomRefresh().catch(() => {});
+    },
+    notifyPlayerLocked: (roundNo: number, playerId: string) => {
+      void subRef.current?.broadcastPlayerLocked(roundNo, playerId).catch(() => {});
     },
   };
 }

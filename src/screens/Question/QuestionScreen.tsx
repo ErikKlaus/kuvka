@@ -15,6 +15,8 @@ import { TimerBar } from '@components/TimerBar/TimerBar';
 import { COPY } from '@copy/copy';
 import type { GameMode } from '@game/gameMode';
 import { useCountdown } from '@hooks/useCountdown';
+import { HeartToHeartView } from '@screens/Partner/HeartToHeartView';
+import { ThisOrThatView } from '@screens/ThisOrThat/ThisOrThatView';
 
 export interface QuestionChoice {
   readonly id: string;
@@ -33,6 +35,9 @@ export interface QuestionScreenProps {
   readonly mode?: GameMode;
   readonly modeLabel?: string;
   readonly categoryLabel?: string | null;
+  readonly roleLabel?: string | null;
+  readonly heartToHeartStep?: 1 | 2;
+  readonly heartToHeartSelectedId?: string | null;
   readonly roundNo: number;
   readonly totalRounds: number;
   readonly myScore?: number;
@@ -40,6 +45,7 @@ export interface QuestionScreenProps {
   readonly maxLives?: number;
   readonly currentPlayerId?: string;
   readonly players?: readonly QuestionPlayerSummary[];
+  readonly lockedPlayerIds?: readonly string[];
   readonly context?: string | null;
   readonly text: string;
   readonly choices: readonly QuestionChoice[];
@@ -63,6 +69,9 @@ export function QuestionScreen({
   mode = 'SPEED_BATTLE',
   modeLabel = 'Speed Battle',
   categoryLabel = null,
+  roleLabel = null,
+  heartToHeartStep,
+  heartToHeartSelectedId = null,
   roundNo,
   totalRounds,
   myScore = 0,
@@ -70,6 +79,7 @@ export function QuestionScreen({
   maxLives = 3,
   currentPlayerId = '',
   players = [],
+  lockedPlayerIds = [],
   context = null,
   text,
   choices,
@@ -93,15 +103,29 @@ export function QuestionScreen({
   });
   const isReading = isStudyCase && readSeconds > 0;
   const isSurvival = mode === 'SURVIVAL';
+  const isThisOrThat = mode === 'THIS_OR_THAT' && choices.length === 2;
+  const isHeartToHeart = mode === 'HEART_TO_HEART' && heartToHeartStep !== undefined;
 
   const handleSelect = (choiceId: string) => {
-    if (isReading || selectedId !== null || isTimeUp) return;
+    if (isReading || isTimeUp) return;
+    if (isHeartToHeart) {
+      if (heartToHeartSelectedId !== null) return;
+      onSelectChoice(choiceId);
+      return;
+    }
+    if (selectedId !== null) return;
     setSelectedId(choiceId);
     onSelectChoice(choiceId);
   };
 
-  const answeredCount = selectedId ? Math.min(players.length || 1, 1) : 0;
+  const lockedSet = new Set(lockedPlayerIds);
+  if (selectedId && currentPlayerId) {
+    lockedSet.add(currentPlayerId);
+  }
+  const answeredCount = players.filter((p) => lockedSet.has(p.id)).length;
   const sortedSurvivors = [...players].sort((a, b) => b.lives - a.lives || b.score - a.score);
+  const firstChoice = choices[0];
+  const secondChoice = choices[1];
 
   return (
     <ScreenContainer variant="default" testID="question-screen">
@@ -170,71 +194,143 @@ export function QuestionScreen({
           contentContainerClassName="flex-grow gap-4 pb-4 pt-1"
           showsVerticalScrollIndicator={false}
         >
-          <View className="items-center gap-3 rounded-card border border-pink-200 bg-cream px-5 py-6">
-            {categoryLabel ? (
-              <View
-                testID="question-category-pill"
-                className={`rounded-full px-3.5 py-1 ${
-                  isSurvival ? 'bg-mint-300' : 'bg-butter-300'
-                }`}
-              >
-                <Text variant="caption" className="font-bold text-plum-900">
-                  {categoryLabel}
-                </Text>
-              </View>
-            ) : null}
-
-            {context ? (
-              <View className="w-full rounded-story bg-pink-100 p-3">
-                <Text variant="studyCaseContext">{context}</Text>
-              </View>
-            ) : null}
-
-            <Text variant={isStudyCase ? 'studyCaseQuestion' : 'question'} className="text-center">
-              {text}
-            </Text>
-
-            {imageUrl ? (
-              imageFailed ? (
+          {isThisOrThat && firstChoice && secondChoice ? (
+            <View className="gap-4">
+              {categoryLabel ? (
                 <View
-                  testID="question-image-fallback"
-                  className="h-[160px] w-full rounded-story bg-pink-100"
-                />
-              ) : (
-                <Image
-                  testID="question-image"
-                  source={{ uri: imageUrl }}
-                  onError={() => setImageFailed(true)}
-                  className="h-[160px] w-full rounded-story bg-pink-100"
-                  resizeMode="contain"
-                />
-              )
-            ) : null}
-          </View>
+                  testID="question-category-pill"
+                  className="self-center rounded-full bg-butter-300 px-3.5 py-1"
+                >
+                  <Text variant="caption" className="font-bold text-plum-900">
+                    {categoryLabel}
+                  </Text>
+                </View>
+              ) : null}
+              {context ? (
+                <View className="w-full rounded-story bg-pink-100 p-3">
+                  <Text variant="studyCaseContext">{context}</Text>
+                </View>
+              ) : null}
+              <ThisOrThatView
+                prompt={text}
+                options={[
+                  { id: firstChoice.id, title: firstChoice.text },
+                  { id: secondChoice.id, title: secondChoice.text },
+                ]}
+                selectedId={selectedId}
+                isStudyCase={isStudyCase}
+                onSelect={handleSelect}
+              />
+            </View>
+          ) : isHeartToHeart && heartToHeartStep ? (
+            <View className="gap-4">
+              {categoryLabel ? (
+                <View
+                  testID="question-category-pill"
+                  className="self-start rounded-full bg-butter-300 px-3.5 py-1"
+                >
+                  <Text variant="caption" className="font-bold text-plum-900">
+                    {categoryLabel}
+                  </Text>
+                </View>
+              ) : null}
+              {context ? (
+                <View className="w-full rounded-story bg-pink-100 p-3">
+                  <Text variant="studyCaseContext">{context}</Text>
+                </View>
+              ) : null}
+              <HeartToHeartView
+                step={heartToHeartStep}
+                questionText={text}
+                choices={choices}
+                selectedChoiceId={heartToHeartSelectedId}
+                onSelect={handleSelect}
+              />
+            </View>
+          ) : (
+            <>
+              <View className="items-center gap-3 rounded-card border border-pink-200 bg-cream px-5 py-6">
+                <View className="flex-row flex-wrap items-center justify-center gap-2">
+                  {categoryLabel ? (
+                    <View
+                      testID="question-category-pill"
+                      className={`rounded-full px-3.5 py-1 ${
+                        isSurvival ? 'bg-mint-300' : 'bg-butter-300'
+                      }`}
+                    >
+                      <Text variant="caption" className="font-bold text-plum-900">
+                        {categoryLabel}
+                      </Text>
+                    </View>
+                  ) : null}
+                  {roleLabel ? (
+                    <View
+                      testID="question-role-pill"
+                      className="rounded-full bg-pink-200 px-3.5 py-1"
+                    >
+                      <Text variant="caption" className="font-bold text-plum-900">
+                        {roleLabel}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
 
-          <View className="gap-3">
-            {choices.map((choice, idx) => {
-              const badge = BADGES[idx] ?? 'A';
-              const state = isReading
-                ? 'disabled'
-                : selectedId === choice.id
-                  ? 'selected'
-                  : selectedId !== null || isTimeUp
+                {context ? (
+                  <View className="w-full rounded-story bg-pink-100 p-3">
+                    <Text variant="studyCaseContext">{context}</Text>
+                  </View>
+                ) : null}
+
+                <Text
+                  variant={isStudyCase ? 'studyCaseQuestion' : 'question'}
+                  className="text-center"
+                >
+                  {text}
+                </Text>
+
+                {imageUrl ? (
+                  imageFailed ? (
+                    <View
+                      testID="question-image-fallback"
+                      className="h-[160px] w-full rounded-story bg-pink-100"
+                    />
+                  ) : (
+                    <Image
+                      testID="question-image"
+                      source={{ uri: imageUrl }}
+                      onError={() => setImageFailed(true)}
+                      className="h-[160px] w-full rounded-story bg-pink-100"
+                      resizeMode="contain"
+                    />
+                  )
+                ) : null}
+              </View>
+
+              <View className="gap-3">
+                {choices.map((choice, idx) => {
+                  const badge = BADGES[idx] ?? 'A';
+                  const state = isReading
                     ? 'disabled'
-                    : 'default';
+                    : selectedId === choice.id
+                      ? 'selected'
+                      : selectedId !== null || isTimeUp
+                        ? 'disabled'
+                        : 'default';
 
-              return (
-                <AnswerCard
-                  key={choice.id}
-                  badge={badge}
-                  label={choice.text}
-                  state={state}
-                  isStudyCase={isStudyCase}
-                  onPress={() => handleSelect(choice.id)}
-                />
-              );
-            })}
-          </View>
+                  return (
+                    <AnswerCard
+                      key={choice.id}
+                      badge={badge}
+                      label={choice.text}
+                      state={state}
+                      isStudyCase={isStudyCase}
+                      onPress={() => handleSelect(choice.id)}
+                    />
+                  );
+                })}
+              </View>
+            </>
+          )}
 
           {isSurvival && sortedSurvivors.length > 0 ? (
             <View className="gap-2 pt-2" testID="survival-players-list">
@@ -285,21 +381,27 @@ export function QuestionScreen({
               className="mt-auto flex-row items-center justify-between rounded-option border border-pink-200 bg-cream px-4 py-3"
             >
               <View className="gap-0.5">
-                <Text variant="bodyBold">{selectedId ? 'Locked in!' : 'Ayo jawab!'}</Text>
-                <Text variant="caption" tone="secondary">
+                <Text variant="bodyBold">
                   {selectedId
+                    ? 'Locked in!'
+                    : answeredCount > 0
+                      ? 'Temanmu udah jawab!'
+                      : 'Ayo jawab!'}
+                </Text>
+                <Text variant="caption" tone="secondary" testID="question-locked-count">
+                  {answeredCount > 0
                     ? `${answeredCount} dari ${players.length} pemain udah jawab`
                     : 'Pilih jawaban tercepatmu'}
                 </Text>
               </View>
               <View className="flex-row items-center gap-2">
                 {players.map((player, idx) => {
-                  const isMe = player.id === currentPlayerId;
-                  const isLocked = isMe && selectedId !== null;
+                  const isLocked = lockedSet.has(player.id);
                   const initial = (player.displayName.trim()[0] ?? '?').toUpperCase();
                   return (
                     <View
                       key={player.id}
+                      testID={`question-locked-avatar-${player.id}`}
                       className={`h-[36px] w-[36px] items-center justify-center rounded-full ${
                         AVATAR_BG[idx % AVATAR_BG.length]
                       } ${

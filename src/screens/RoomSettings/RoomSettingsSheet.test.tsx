@@ -68,4 +68,54 @@ describe('RoomSettingsSheet', () => {
       }),
     );
   });
+
+  it('lets host pick a category, resets category to null on primary mode change, and hides category for Arcade Rush', async () => {
+    const onSave = jest.fn();
+    const { rerender } = await render(
+      <RoomSettingsSheet
+        visible
+        initialSettings={defaultSettingsFor('SPEED_BATTLE')}
+        playerCount={2}
+        isHost
+        onSave={onSave}
+        onClose={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByTestId('settings-category')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('settings-category-option-guess-the-country'));
+    await fireEvent.press(screen.getByTestId('settings-save-btn'));
+    expect(onSave).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        mode: 'SPEED_BATTLE',
+        category: 'guess-the-country',
+      }),
+    );
+
+    await fireEvent.press(screen.getByTestId('mode-card-KNOW_YOUR_PARTNER'));
+    await fireEvent.press(screen.getByTestId('mode-card-SPEED_BATTLE'));
+    expect(screen.getByTestId('settings-category-option-relationship')).toBeTruthy();
+    expect(screen.getByTestId('settings-category-option-partners-family')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('settings-save-btn'));
+    expect(onSave).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        mode: 'KNOW_YOUR_PARTNER',
+        category: null,
+      }),
+    );
+
+    await rerender(
+      <RoomSettingsSheet
+        visible
+        initialSettings={defaultSettingsFor('ARCADE_RUSH')}
+        playerCount={2}
+        isHost
+        onSave={onSave}
+        onClose={jest.fn()}
+      />,
+    );
+    await fireEvent.press(screen.getByTestId('mode-card-ARCADE_RUSH'));
+    await fireEvent.press(screen.getByTestId('mode-card-KNOW_YOUR_PARTNER'));
+    expect(screen.queryByTestId('settings-category')).toBeNull();
+  });
 });

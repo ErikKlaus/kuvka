@@ -1,8 +1,14 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { ROUTE_PATHS, resolveRoutePath } from '@constants/app/routes';
 import { ModeVisuals } from '@constants/design/modeVisuals';
+import { COPY } from '@copy/copy';
+import {
+  formatOptionalSubjectText,
+  formatSubjectText,
+  resolveRoundSubject,
+} from '@game/partnerText';
 import { REALTIME_EVENTS } from '@game/realtimeEvents';
 import { useRoomChannel } from '@hooks/useRoomChannel';
 import { LoadingScreen } from '@screens/Loading/LoadingScreen';
@@ -29,11 +35,18 @@ export default function QuestionRoute() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const room = useRoomStore((s) => s.room);
   const round = useRoomStore((s) => s.activeRound);
+  const lockedPlayerIds = useRoomStore((s) => s.lockedPlayerIds);
   const lastRoundResult = useRoomStore((s) => s.lastRoundResult);
   const applyEvent = useRoomStore((s) => s.applyEvent);
+  const markPlayerLocked = useRoomStore((s) => s.markPlayerLocked);
   const clearRoom = useRoomStore((s) => s.clearRoom);
   const userId = useSessionStore((s) => s.session?.userId ?? '');
   const answerService = useMemo(() => createSubmitAnswerService(getSupabaseClient()), []);
+  const [h2hState, setH2hState] = useState<{
+    readonly roundNo: number;
+    readonly step: 1 | 2;
+    readonly guessChoiceId: string | null;
+  }>({ roundNo: 0, step: 1, guessChoiceId: null });
 
   const handleCloseRound = useCallback(
     (roomId: string, roundNo: number) => {
@@ -58,12 +71,28 @@ export default function QuestionRoute() {
     [],
   );
 
-  useRoomChannel({
+  const { notifyPlayerLocked } = useRoomChannel({
     client: getSupabaseClient() as never,
     roomId: room?.roomId ?? null,
     fetchSnapshot,
     deadlineMs: round?.deadline_ms ?? null,
   });
+
+  useEffect(() => {
+    if (!round) return;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    for (const [botId, delayMs] of Object.entries(round.bot_lock_ms ?? {})) {
+      const waitMs = Math.max(0, round.answers_open_ms - Date.now() + delayMs);
+      timers.push(
+        setTimeout(() => {
+          markPlayerLocked(round.round_no, botId);
+        }, waitMs),
+      );
+    }
+    return () => {
+      for (const t of timers) clearTimeout(t);
+    };
+  }, [round, markPlayerLocked]);
 
   useEffect(() => {
     if (!room || !lastRoundResult) return;
@@ -75,15 +104,49 @@ export default function QuestionRoute() {
   }
 
   const me = room.players.find((p) => p.userId === userId);
+  const mode = room.settings.mode;
   const categoryLabel = room.settings.category
     ? (CATEGORY_LABELS[room.settings.category] ?? room.settings.category)
     : 'Mixed';
+  const roundSubject = resolveRoundSubject(room.players, round.round_no, me?.id ?? '');
+
+  let displayText = round.text;
+  let displayContext = round.context;
+  let roleLabel: string | null = null;
+
+  const h2hStep: 1 | 2 = h2hState.roundNo === round.round_no ? h2hState.step : 1;
+  const h2hGuessSelected = h2hState.roundNo === round.round_no ? h2hState.guessChoiceId : null;
+
+  if (mode === 'KNOW_YOUR_PARTNER') {
+    const subjectReplacement = roundSubject
+      ? roundSubject.isCurrentPlayerSubject
+        ? 'kamu'
+        : roundSubject.subjectName
+      : 'kamu';
+    displayText = formatSubjectText(round.text, subjectReplacement);
+    displayContext = formatOptionalSubjectText(round.context, subjectReplacement);
+    if (roundSubject) {
+      roleLabel = roundSubject.isCurrentPlayerSubject
+        ? COPY.modes.knowYourPartner.subjectRole
+        : COPY.modes.knowYourPartner.guesserRole;
+    }
+  } else if (mode === 'HEART_TO_HEART') {
+    const subjectReplacement = h2hStep === 1 ? 'kamu' : (roundSubject?.partnerName ?? 'pasangan');
+    displayText = formatSubjectText(round.text, subjectReplacement);
+    displayContext = formatOptionalSubjectText(round.context, subjectReplacement);
+  }
+
+  const isStudyCase = Boolean(round.context) || round.answers_open_ms > round.server_now_ms;
 
   return (
     <QuestionScreen
-      mode={room.settings.mode}
-      modeLabel={ModeVisuals[room.settings.mode].shortLabel}
+      key={round.round_no}
+      mode={mode}
+      modeLabel={ModeVisuals[mode].shortLabel}
       categoryLabel={categoryLabel}
+      roleLabel={roleLabel}
+      heartToHeartStep={mode === 'HEART_TO_HEART' ? h2hStep : undefined}
+      heartToHeartSelectedId={mode === 'HEART_TO_HEART' ? h2hGuessSelected : null}
       roundNo={round.round_no}
       totalRounds={room.settings.rounds}
       myScore={me?.score ?? 0}
@@ -91,18 +154,60 @@ export default function QuestionRoute() {
       maxLives={room.settings.lives}
       currentPlayerId={me?.id ?? ''}
       players={room.players}
-      context={round.context}
-      text={round.text}
+      lockedPlayerIds={lockedPlayerIds}
+      context={displayContext}
+      text={displayText}
       choices={round.choices}
+      isStudyCase={isStudyCase}
       answersOpenMs={round.answers_open_ms}
       deadlineMs={round.deadline_ms}
       durationMs={Math.max(1000, round.deadline_ms - round.answers_open_ms)}
       onSelectChoice={(choiceId) => {
+        if (mode === 'HEART_TO_HEART') {
+          if (h2hStep === 1) {
+            setH2hState({ roundNo: round.round_no, step: 2, guessChoiceId: null });
+            void answerService.submitAnswer({
+              roomId: room.roomId,
+              roundNo: round.round_no,
+              choiceId,
+              kind: 'ANSWER',
+            });
+            return;
+          }
+          setH2hState({ roundNo: round.round_no, step: 2, guessChoiceId: choiceId });
+          if (me) {
+            markPlayerLocked(round.round_no, me.id);
+            notifyPlayerLocked(round.round_no, me.id);
+          }
+          void answerService
+            .submitAnswer({
+              roomId: room.roomId,
+              roundNo: round.round_no,
+              choiceId,
+              kind: 'GUESS',
+            })
+            .then((res) => {
+              if (res.allAnswered) {
+                handleCloseRound(room.roomId, round.round_no);
+              }
+            });
+          return;
+        }
+
+        const answerKind =
+          mode === 'KNOW_YOUR_PARTNER' && roundSubject && !roundSubject.isCurrentPlayerSubject
+            ? 'GUESS'
+            : 'ANSWER';
+        if (me) {
+          markPlayerLocked(round.round_no, me.id);
+          notifyPlayerLocked(round.round_no, me.id);
+        }
         void answerService
           .submitAnswer({
             roomId: room.roomId,
             roundNo: round.round_no,
             choiceId,
+            kind: answerKind,
           })
           .then((res) => {
             if (res.allAnswered) {

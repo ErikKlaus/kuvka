@@ -15,47 +15,6 @@ export interface LoginScreenProps {
   readonly errorCode?: string | null;
 }
 
-const WORDMARK_STYLE = { fontSize: 58, lineHeight: 64 } as const;
-const HALO_STYLE = { width: 228, height: 228, borderRadius: 9999 } as const;
-const FAILED_HALO_STYLE = { width: 192, height: 192, borderRadius: 9999 } as const;
-const MASCOT_STAGE_OVERLAP = { marginBottom: -28, zIndex: 2 } as const;
-const MEADOW_PANEL_STYLE = {
-  marginHorizontal: -20,
-  borderTopLeftRadius: 44,
-  borderTopRightRadius: 44,
-  paddingTop: 44,
-  paddingBottom: 32,
-  paddingHorizontal: 24,
-} as const;
-const LEFT_BOTANICAL_STYLE = {
-  position: 'absolute' as const,
-  left: 12,
-  top: -54,
-  zIndex: 1,
-};
-const RIGHT_BOTANICAL_STYLE = {
-  position: 'absolute' as const,
-  right: 12,
-  top: -54,
-  zIndex: 1,
-};
-const BUBBLE_SHADOW_STYLE = {
-  marginBottom: 14,
-  shadowColor: '#4A1D35',
-  shadowOpacity: 0.1,
-  shadowRadius: 14,
-  shadowOffset: { width: 0, height: 5 },
-  elevation: 5,
-} as const;
-const GOOGLE_BTN_STYLE = {
-  minHeight: 58,
-  shadowColor: '#4A1D35',
-  shadowOpacity: 0.12,
-  shadowRadius: 16,
-  shadowOffset: { width: 0, height: 6 },
-  elevation: 6,
-} as const;
-
 // Ikon huruf G empat warna resmi Google dalam SVG ringan.
 function GoogleMark() {
   return (
@@ -103,7 +62,7 @@ function LoginSparkles() {
 function MeadowBotanicals() {
   return (
     <>
-      <View pointerEvents="none" style={LEFT_BOTANICAL_STYLE}>
+      <View pointerEvents="none" className="absolute -top-[54px] left-3 z-[1]">
         <Svg width={86} height={86} viewBox="0 0 86 86" aria-hidden>
           <Ellipse
             cx="32"
@@ -122,7 +81,7 @@ function MeadowBotanicals() {
           <Circle cx="52" cy="50" r="7" fill={TOKENS.palette['butter-300']} />
         </Svg>
       </View>
-      <View pointerEvents="none" style={RIGHT_BOTANICAL_STYLE}>
+      <View pointerEvents="none" className="absolute -top-[54px] right-3 z-[1]">
         <Svg width={72} height={86} viewBox="0 0 72 86" aria-hidden>
           <Ellipse
             cx="40"
@@ -160,15 +119,10 @@ export function LoginScreen({ onSignInWithGoogle, errorCode = null }: LoginScree
           <LoginSparkles />
 
           <View className="items-center gap-3 px-1">
-            <View className="rounded-full bg-cream px-3.5 py-1">
-            </View>
             <Text variant="display" className="text-center">
               {COPY.auth.title}
             </Text>
-            <View
-              style={BUBBLE_SHADOW_STYLE}
-              className="w-full items-center gap-2 rounded-card border-2 border-pink-300 bg-cream px-5 py-4"
-            >
+            <View className="mb-3.5 w-full items-center gap-2 rounded-card border-2 border-pink-300 bg-cream px-5 py-4 shadow-md">
               <Text variant="body" tone="secondary" className="text-center">
                 {COPY.auth.body}
               </Text>
@@ -180,19 +134,16 @@ export function LoginScreen({ onSignInWithGoogle, errorCode = null }: LoginScree
             </View>
           </View>
 
-          <View className="items-center" style={MASCOT_STAGE_OVERLAP}>
-            <View style={BUBBLE_SHADOW_STYLE} className="mb-2 rounded-bubble bg-cream px-4 py-2">
+          <View className="z-[2] -mb-7 items-center">
+            <View className="mb-3.5 rounded-bubble bg-cream px-4 py-2 shadow-md">
               <Text variant="bodyBold">Coba sekali lagi yuk!</Text>
             </View>
-            <View
-              style={FAILED_HALO_STYLE}
-              className="items-center justify-center rounded-full bg-pink-50"
-            >
+            <View className="h-[192px] w-[192px] items-center justify-center rounded-full bg-pink-50">
               <Kuvi pose="softShock" size={164} />
             </View>
           </View>
 
-          <View style={MEADOW_PANEL_STYLE} className="relative bg-mint-300">
+          <View className="relative -mx-5 rounded-t-[44px] bg-mint-300 px-6 pb-8 pt-11">
             <MeadowBotanicals />
             <Button
               label={COPY.auth.retry}
@@ -213,8 +164,7 @@ export function LoginScreen({ onSignInWithGoogle, errorCode = null }: LoginScree
         <LoginSparkles />
 
         <View className="items-center gap-3 pt-2">
-          <View className="rounded-full bg-cream px-3.5 py-1"></View>
-          <Text variant="display" style={WORDMARK_STYLE} className="text-center text-plum-900">
+          <Text variant="display" className="text-center text-[58px] leading-[64px] text-plum-900">
             {COPY.brand.name}
           </Text>
           <View className="flex-row flex-wrap items-center justify-center gap-2">
@@ -236,19 +186,16 @@ export function LoginScreen({ onSignInWithGoogle, errorCode = null }: LoginScree
           </View>
         </View>
 
-        <View className="items-center" style={MASCOT_STAGE_OVERLAP}>
-          <View
-            style={BUBBLE_SHADOW_STYLE}
-            className="mb-2.5 self-end rounded-bubble bg-cream px-4 py-2"
-          >
+        <View className="z-[2] -mb-7 items-center">
+          <View className="mb-3.5 self-end rounded-bubble bg-cream px-4 py-2 shadow-md">
             <Text variant="bodyBold">Hai, yuk main!</Text>
           </View>
-          <View style={HALO_STYLE} className="items-center justify-center rounded-full bg-pink-50">
+          <View className="h-[228px] w-[228px] items-center justify-center rounded-full bg-pink-50">
             <Kuvi pose="greeting" size={198} />
           </View>
         </View>
 
-        <View style={MEADOW_PANEL_STYLE} className="relative gap-3 bg-mint-300">
+        <View className="relative -mx-5 gap-3 rounded-t-[44px] bg-mint-300 px-6 pb-8 pt-11">
           <MeadowBotanicals />
           <Pressable
             testID="login-google-btn"
@@ -257,8 +204,7 @@ export function LoginScreen({ onSignInWithGoogle, errorCode = null }: LoginScree
             accessibilityState={{ disabled: loading, busy: loading }}
             disabled={loading}
             onPress={() => void handlePress()}
-            style={GOOGLE_BTN_STYLE}
-            className="w-full flex-row items-center justify-center gap-3 rounded-full border-2 border-pink-100 bg-cream px-6 py-3.5"
+            className="min-h-[58px] w-full flex-row items-center justify-center gap-3 rounded-full border-2 border-pink-100 bg-cream px-6 py-3.5 shadow-md"
           >
             {loading ? (
               <LoadingDots />

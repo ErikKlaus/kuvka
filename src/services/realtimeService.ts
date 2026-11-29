@@ -31,6 +31,7 @@ export interface RoomSubscriptionHandlers {
 
 export interface RoomSubscription {
   readonly broadcastRoomRefresh: () => Promise<void>;
+  readonly broadcastPlayerLocked: (roundNo: number, playerId: string) => Promise<void>;
   readonly broadcastArcadeScore: (payload: unknown) => Promise<void>;
   readonly unsubscribe: () => Promise<void>;
 }
@@ -71,6 +72,13 @@ export function subscribeRoomChannel(
         type: 'broadcast',
         event: REALTIME_EVENTS.roomState,
         payload: { refresh: true },
+      });
+    },
+    async broadcastPlayerLocked(roundNo: number, playerId: string): Promise<void> {
+      await ch.send({
+        type: 'broadcast',
+        event: REALTIME_EVENTS.roomState,
+        payload: { locked: { round_no: roundNo, player_id: playerId } },
       });
     },
     async broadcastArcadeScore(payload: unknown): Promise<void> {

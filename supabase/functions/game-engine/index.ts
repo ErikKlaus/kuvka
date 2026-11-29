@@ -2,6 +2,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { handleEngineRequest } from '../_shared/game/engineRouter.ts';
 import type { EngineDeps, EngineRequestBody } from '../_shared/game/engineRouter.ts';
 import type { GameMode, TeamId } from '../_shared/game/gameMode.ts';
+import { MODE_RULES } from '../_shared/game/modeRules.ts';
 import type { BotLevel, DifficultySetting, RoomSettings } from '../_shared/game/roomSettings.ts';
 import type { QuestionStyle } from '../_shared/game/questionStyle.ts';
 
@@ -113,7 +114,8 @@ Deno.serve(async (req: Request) => {
     },
     listPlayableQuestionIds: async (settings) => {
       let categoryId: string | null = null;
-      if (settings.category) {
+      const allowedCategories = MODE_RULES[settings.mode].categories as readonly string[];
+      if (settings.category && allowedCategories.includes(settings.category)) {
         const { data: cat } = await admin
           .from('categories')
           .select('id')
@@ -125,6 +127,7 @@ Deno.serve(async (req: Request) => {
         p_category_id: categoryId,
         p_style: settings.questionStyle,
         p_difficulty: settings.difficulty,
+        p_mode: settings.mode,
       });
       return (data ?? []).map((row: { question_id: string }) => row.question_id);
     },

@@ -70,6 +70,29 @@ describe('QuestionScreen', () => {
 
     await rerender(
       <QuestionScreen
+        mode="SPEED_BATTLE"
+        modeLabel="Speed Battle"
+        categoryLabel="General Knowledge"
+        roundNo={3}
+        totalRounds={10}
+        myScore={340}
+        currentPlayerId="p1"
+        players={players}
+        lockedPlayerIds={['p1', 'p2']}
+        text="Candi Borobudur ada di provinsi mana?"
+        choices={CHOICES}
+        answersOpenMs={now}
+        deadlineMs={now + 10000}
+        durationMs={10000}
+        onSelectChoice={jest.fn()}
+      />,
+    );
+    expect(screen.getByTestId('question-locked-count').props.children).toBe(
+      '2 dari 2 pemain udah jawab',
+    );
+
+    await rerender(
+      <QuestionScreen
         mode="SURVIVAL"
         modeLabel="Survival"
         categoryLabel="Guess the Country"
@@ -127,5 +150,74 @@ describe('QuestionScreen', () => {
       />,
     );
     expect(screen.getByText(COPY.timeUp.banner)).toBeTruthy();
+  });
+
+  it('renders ThisOrThatView for THIS_OR_THAT, HeartToHeartView for HEART_TO_HEART, and role pill for KNOW_YOUR_PARTNER', async () => {
+    const onSelect = jest.fn();
+    const now = Date.now();
+    const { rerender } = await render(
+      <QuestionScreen
+        mode="THIS_OR_THAT"
+        modeLabel="This or That"
+        categoryLabel="Daily Vibes"
+        roundNo={1}
+        totalRounds={10}
+        text="Pantai atau gunung?"
+        choices={[
+          { id: 'o1', text: 'Pantai' },
+          { id: 'o2', text: 'Gunung' },
+        ]}
+        answersOpenMs={now}
+        deadlineMs={now + 10000}
+        durationMs={10000}
+        onSelectChoice={onSelect}
+      />,
+    );
+
+    expect(screen.getByTestId('this-or-that-view')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('this-or-that-first'));
+    expect(onSelect).toHaveBeenCalledWith('o1');
+
+    onSelect.mockClear();
+    await rerender(
+      <QuestionScreen
+        mode="HEART_TO_HEART"
+        modeLabel="Heart to Heart"
+        categoryLabel="Relationship"
+        heartToHeartStep={1}
+        heartToHeartSelectedId={null}
+        roundNo={1}
+        totalRounds={10}
+        text="Kalau lagi kangen, kamu biasanya ngapain?"
+        choices={CHOICES}
+        answersOpenMs={now}
+        deadlineMs={now + 30000}
+        durationMs={30000}
+        onSelectChoice={onSelect}
+      />,
+    );
+
+    expect(screen.getByTestId('heart-to-heart-view')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('answer-card-B'));
+    expect(onSelect).toHaveBeenCalledWith('c2');
+
+    await rerender(
+      <QuestionScreen
+        mode="KNOW_YOUR_PARTNER"
+        modeLabel="Know Your Partner"
+        categoryLabel="Relationship"
+        roleLabel="Kamu yang nebak"
+        roundNo={1}
+        totalRounds={10}
+        text="Kalau lagi bad mood, Sari paling butuh apa?"
+        choices={CHOICES}
+        answersOpenMs={now}
+        deadlineMs={now + 15000}
+        durationMs={15000}
+        onSelectChoice={onSelect}
+      />,
+    );
+
+    expect(screen.getByTestId('question-role-pill')).toBeTruthy();
   });
 });

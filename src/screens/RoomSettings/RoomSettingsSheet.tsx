@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { Banner } from '@components/Banner/Banner';
 import { BottomSheet } from '@components/BottomSheet/BottomSheet';
@@ -12,7 +12,8 @@ import { ModeVisuals } from '@constants/design/modeVisuals';
 import { COPY } from '@copy/copy';
 import { GAME_MODES } from '@game/gameMode';
 import type { GameMode } from '@game/gameMode';
-import { canUseBots, isPlayerCountAllowed } from '@game/modeRules';
+import { MODE_RULES, canUseBots, isPlayerCountAllowed } from '@game/modeRules';
+import type { CategorySlug } from '@game/modeRules';
 import {
   ANSWER_TIME_OPTIONS,
   DIFFICULTY_SETTINGS,
@@ -35,6 +36,18 @@ export interface RoomSettingsSheetProps {
   readonly onClose: () => void;
 }
 
+const CATEGORY_LABELS: Readonly<Record<CategorySlug, string>> = {
+  'general-knowledge': COPY.roomSettings.categories.generalKnowledge,
+  'guess-the-country': COPY.roomSettings.categories.guessTheCountry,
+  relationship: COPY.roomSettings.categories.relationship,
+  'partners-family': COPY.roomSettings.categories.partnersFamily,
+  'daily-vibes': COPY.roomSettings.categories.dailyVibes,
+  'date-travel': COPY.roomSettings.categories.dateAndTravel,
+  animals: COPY.roomSettings.categories.animals,
+  plants: COPY.roomSettings.categories.plants,
+  objects: COPY.roomSettings.categories.objects,
+};
+
 // Lembar bawah Room Settings (04 dan N6) yang menyembunyikan pengaturan tak berlaku dan mengunci mode tak cocok.
 export function RoomSettingsSheet({
   visible,
@@ -48,10 +61,15 @@ export function RoomSettingsSheet({
   const [draft, setDraft] = useState<RoomSettings>(initialSettings);
   const selectedModes = getSelectedModes(draft);
   const willRemoveBots = hasBots && !canUseBots(draft.mode);
+  const modeCategories = MODE_RULES[draft.mode].categories;
 
   const handleModeToggle = (mode: GameMode) => {
     if (!isHost || !isPlayerCountAllowed(mode, playerCount)) return;
-    setDraft((prev) => normalizeSettings(toggleModeInPlaylist(prev, mode)));
+    setDraft((prev) => {
+      const toggled = toggleModeInPlaylist(prev, mode);
+      const next = toggled.mode !== prev.mode ? { ...toggled, category: null } : toggled;
+      return normalizeSettings(next);
+    });
   };
 
   const validation = validateSettings(draft);
@@ -116,6 +134,46 @@ export function RoomSettingsSheet({
             </View>
           ) : null}
         </View>
+
+        {modeCategories.length > 0 ? (
+          <View className="gap-2" testID="settings-category">
+            <Text variant="bodyBold">{COPY.roomSettings.labels.category}</Text>
+            <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
+              {([null, ...modeCategories] as const).map((cat) => {
+                const isSelected = draft.category === cat;
+                const key = cat ?? 'mixed';
+                const label =
+                  cat === null ? COPY.roomSettings.categories.mixed : CATEGORY_LABELS[cat];
+                return (
+                  <Pressable
+                    key={key}
+                    testID={`settings-category-option-${key}`}
+                    disabled={!isHost}
+                    onPress={() => {
+                      if (isHost) setDraft((prev) => ({ ...prev, category: cat }));
+                    }}
+                    accessibilityRole="radio"
+                    accessibilityLabel={label}
+                    accessibilityState={{ checked: isSelected, disabled: !isHost }}
+                    className={`rounded-full px-3.5 py-2 ${
+                      isSelected
+                        ? 'border border-pink-500 bg-pink-200'
+                        : 'border border-pink-200 bg-cream'
+                    } ${!isHost ? 'opacity-40' : ''}`.trim()}
+                  >
+                    <Text
+                      variant="chip"
+                      tone={isSelected ? 'primary' : 'secondary'}
+                      className={isSelected ? 'text-plum-900' : undefined}
+                    >
+                      {label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
 
         <View className="gap-2">
           <Text variant="bodyBold">{COPY.roomSettings.labels.rounds}</Text>

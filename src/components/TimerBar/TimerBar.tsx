@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import { Text } from '@components/Text/Text';
 import { COPY } from '@copy/copy';
 import { useCountdown } from '@hooks/useCountdown';
-import { TOKENS } from '@theme/tokens';
 
 export interface TimerBarProps {
   readonly deadlineMs: number;
@@ -16,18 +15,6 @@ export interface TimerBarProps {
 
 const WARNING_THRESHOLD_SECONDS = 3;
 const SMOOTH_TICK_MS = 50;
-const TRACK_STYLE = {
-  height: 18,
-  borderRadius: 9999,
-  backgroundColor: TOKENS.palette['pink-100'],
-} as const;
-const TRACK_WARNING_STYLE = {
-  height: 18,
-  borderRadius: 9999,
-  backgroundColor: TOKENS.palette['pink-100'],
-  borderWidth: 2,
-  borderColor: TOKENS.palette['pink-500'],
-} as const;
 
 // Hitung rasio sisa waktu 0 sampai 1 dari tenggat server dan selisih jam. O(1)
 export function computeRemainingFraction(
@@ -65,12 +52,7 @@ export function TimerBar({
   }, [deadlineMs, durationMs, serverOffsetMs]);
 
   const widthPercent = `${Math.round(fraction * 1000) / 10}%` as `${number}%`;
-  const fillStyle = {
-    width: widthPercent,
-    height: '100%' as const,
-    borderRadius: 9999,
-    backgroundColor: isWarning ? TOKENS.palette['pink-500'] : TOKENS.palette['pink-400'],
-  };
+  const fillStyle = { width: widthPercent };
 
   return (
     <View
@@ -81,8 +63,7 @@ export function TimerBar({
     >
       <View
         testID={`${testID}-track`}
-        style={isWarning ? TRACK_WARNING_STYLE : TRACK_STYLE}
-        className="h-[18px] flex-1 overflow-hidden rounded-full bg-pink-100"
+        className={`h-[18px] flex-1 overflow-hidden rounded-full bg-pink-100 ${isWarning ? 'border-2 border-pink-500' : ''}`}
       >
         <View
           testID={`${testID}-fill`}

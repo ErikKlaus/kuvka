@@ -86,17 +86,20 @@ export default function LobbyRoute() {
     fetchSnapshot,
   });
 
+  const roomId = room?.roomId ?? null;
+  const roomStatus = room?.status ?? null;
+
   useEffect(() => {
-    if (!room || room.status !== 'LOBBY') return;
+    if (!roomId || roomStatus !== 'LOBBY') return;
     const interval = setInterval(() => {
-      void getRoomState(getSupabaseClient(), room.roomId)
+      void getRoomState(getSupabaseClient(), roomId)
         .then((snap) => applySnapshot(snap))
         .catch(() => {});
     }, 2500);
     return () => {
       clearInterval(interval);
     };
-  }, [room?.roomId, room?.status, applySnapshot]);
+  }, [roomId, roomStatus, applySnapshot]);
 
   const onBeat = useCallback((roomId: string) => sendHeartbeat(getSupabaseClient(), roomId), []);
   useHeartbeat({ roomId: room?.roomId ?? null, onBeat });

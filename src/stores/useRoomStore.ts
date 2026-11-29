@@ -14,19 +14,22 @@ import type { RoomSnapshot } from '@services/roomService';
 export interface RoomStoreState {
   readonly room: RoomSnapshot | null;
   readonly activeRound: RoundStartedPayload | null;
+  readonly lockedPlayerIds: readonly string[];
   readonly lastRoundResult: RoundClosedPayload | null;
   readonly finalResult: GameFinishedPayload | null;
   readonly isReconnecting: boolean;
   readonly applySnapshot: (snapshot: RoomSnapshot) => void;
   readonly applyEvent: (event: RealtimeEventName, payload: unknown) => void;
+  readonly markPlayerLocked: (roundNo: number, playerId: string) => void;
   readonly setReconnecting: (reconnecting: boolean) => void;
   readonly clearRoom: () => void;
 }
 
-// Store Zustand state room, ronde aktif, dan hasil pertandingan dengan penjagaan event basi.
+// Store Zustand state room, ronde aktif, status locked-in pemain, dan hasil pertandingan dengan penjagaan event basi.
 export const useRoomStore = create<RoomStoreState>((set, get) => ({
   room: null,
   activeRound: null,
+  lockedPlayerIds: [],
   lastRoundResult: null,
   finalResult: null,
   isReconnecting: false,
@@ -35,8 +38,16 @@ export const useRoomStore = create<RoomStoreState>((set, get) => ({
     set({
       room: snapshot,
       ...(snapshot.status === 'LOBBY'
-        ? { activeRound: null, lastRoundResult: null, finalResult: null }
+        ? { activeRound: null, lockedPlayerIds: [], lastRoundResult: null, finalResult: null }
         : {}),
+    });
+  },
+
+  markPlayerLocked: (roundNo, playerId) => {
+    set((state) => {
+      if (state.activeRound && state.activeRound.round_no !== roundNo) return state;
+      if (state.lockedPlayerIds.includes(playerId)) return state;
+      return { lockedPlayerIds: [...state.lockedPlayerIds, playerId] };
     });
   },
 
@@ -64,6 +75,7 @@ export const useRoomStore = create<RoomStoreState>((set, get) => ({
       const started = payload as RoundStartedPayload;
       set((state) => ({
         activeRound: started,
+        lockedPlayerIds: [],
         lastRoundResult: null,
         room: state.room
           ? { ...state.room, status: 'QUESTION', roundNo: started.round_no }
@@ -119,6 +131,7 @@ export const useRoomStore = create<RoomStoreState>((set, get) => ({
     set({
       room: null,
       activeRound: null,
+      lockedPlayerIds: [],
       lastRoundResult: null,
       finalResult: null,
       isReconnecting: false,

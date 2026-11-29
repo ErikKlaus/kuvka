@@ -25,12 +25,12 @@ Daftar kerja tunggal proyek, dipecah dari `PRD.md` (apa), `AGENTS.md` (bagaimana
 | Tahap | Prefix | Butir | Selesai | Berjalan | Terblokir | Batal | Sisa |
 |---|---|---|---|---|---|---|---|
 | Tahap 1 dan 2: Kerangka, tooling, tema, komponen dasar | SETUP 28, UI 46, DOC 12 | 86 | 79 | 0 | 7 | 0 | 0 |
-| Tahap 3 dan 4: Basis data, RLS, seed, autentikasi, navigasi | DB 40, AUTH 29 | 69 | 52 | 0 | 1 | 0 | 16 |
+| Tahap 3 dan 4: Basis data, RLS, seed, autentikasi, navigasi | DB 41, AUTH 29 | 70 | 64 | 0 | 1 | 0 | 5 |
 | Tahap 5 dan 6: Modul @game, room, lobi, realtime | GAME 33, ROOM 46 | 79 | 77 | 0 | 0 | 0 | 2 |
 | Tahap 7 sampai 10: Game engine, Speed Battle, bot, mode lain | ENG 33, BOT 12, MODE 33 | 78 | 76 | 0 | 0 | 0 | 2 |
 | Tahap 11 sampai 13: Doodle Date, Gallery, Arcade Rush, profil | DOODLE 32, ARC 27, PROF 28 | 87 | 0 | 0 | 0 | 0 | 87 |
 | Tahap 13 sampai 15: Negative case, aksesibilitas, rilis | NEG 23, A11Y 22, REL 16 | 61 | 23 | 0 | 0 | 0 | 38 |
-| **Total** | | **460** | **307** | **0** | **8** | **0** | **145** |
+| **Total** | | **461** | **319** | **0** | **8** | **0** | **134** |
 
 Prefix: SETUP kerangka dan tooling, UI tema dan komponen, DOC dokumen dan aset, DB basis data, AUTH autentikasi dan navigasi, GAME modul `@game`, ROOM lobi dan realtime, ENG game engine dan Speed Battle, BOT bot, MODE mode lain, DOODLE Doodle Date dan Gallery, ARC Arcade Rush, PROF profil dan pengaturan, NEG negative case, A11Y aksesibilitas dan performa, REL rilis.
 
@@ -546,57 +546,57 @@ Membangun skema Supabase lengkap beserta RLS, penjagaan bank soal, dan seed, lal
   - Selesai bila: sisip 9 kategori (`general-knowledge`, `guess-the-country`, `relationship`, `partner-family`, `daily-vibes`, `date-travel`, `draw-animals`, `draw-plants`, `draw-objects`); tiap blok seed melewati kategori yang sudah punya soal
   - Bergantung: DB-06, DB-07
 
-- [ ] **DB-26** Seed General Knowledge Quick (30 soal, 10 per kesulitan)
+- [x] **DB-26** Seed General Knowledge Quick (30 soal, 10 per kesulitan)
   - Rujukan: AGENTS.md 4.12; CR-01, CR-02, CR-05
   - Selesai bila: 30 soal Quick, opsi pertama kunci, konteks Indonesia, tanpa fakta berubah; lolos `/bahasa-inti`, `/humanizer-id`, `/stop-slop`
   - Bergantung: DB-25
 
-- [ ] **DB-27** Seed General Knowledge Study Case (30 soal: Daily Life, Money Smart, Work & Study, Health Basics)
+- [x] **DB-27** Seed General Knowledge Study Case (30 soal: Daily Life, Money Smart, Work & Study, Health Basics)
   - Rujukan: AGENTS.md 4.16; CR-01, CR-02, CR-04
   - Selesai bila: 30 soal dibagi rata tiga kesulitan, kunci dapat dihitung, Health Basics tanpa diagnosis atau dosis; panjang sesuai 4.16
   - Bergantung: DB-25
 
-- [ ] **DB-28** Seed Guess the Country Quick (30 soal: bendera, ibu kota, benua)
+- [x] **DB-28** Seed Guess the Country Quick (30 soal: bendera, ibu kota, benua)
   - Rujukan: AGENTS.md 4.12; CR-01, CR-02
   - Selesai bila: 30 soal dibagi rata tiga kesulitan; soal bendera memakai `image_path` `flags/{iso}.svg` tanpa pasangan bendera mirip
   - Bergantung: DB-25, DEP-06
 
-- [ ] **DB-29** Seed Guess the Country Study Case (30 soal)
+- [x] **DB-29** Seed Guess the Country Study Case (30 soal)
   - Rujukan: AGENTS.md 4.16; CR-01, CR-02
   - Selesai bila: 30 cerita situasi perjalanan atau geografi dengan kunci dapat dibuktikan; kesulitan rata
   - Bergantung: DB-25
 
-- [ ] **DB-30** Seed Relationship (60 soal, min. 30 Study Case)
+- [x] **DB-30** Seed Relationship (60 soal, min. 30 Study Case)
   - Rujukan: AGENTS.md 4.4, 4.13, 4.16; CR-01, CR-03, CR-04
   - Selesai bila: semua memuat `{subject}` di pertanyaan, empat opsi sama layaknya, tanpa kunci dan tanpa `difficulty`, lima tema Study Case pasangan tercakup
   - Bergantung: DB-25, DEP-10
 
-- [ ] **DB-31** Seed Partner's Family (60 soal, min. 30 Study Case)
+- [x] **DB-31** Seed Partner's Family (60 soal, min. 30 Study Case)
   - Rujukan: AGENTS.md 4.4, 4.16; CR-01, CR-03, CR-04
   - Selesai bila: topik keluarga netral, tanpa asumsi gender, status, atau agama; `{subject}` ada
   - Bergantung: DB-25, DEP-10
 
-- [ ] **DB-32** Seed Daily Vibes (60 soal dua opsi, min. 30 Study Case)
+- [x] **DB-32** Seed Daily Vibes (60 soal dua opsi, min. 30 Study Case)
   - Rujukan: AGENTS.md 4.5, 4.16; CR-01, CR-03
   - Selesai bila: tiap soal tepat 2 opsi; Study Case memuat judul pendek dan penjelasan paling banyak 3 baris
   - Bergantung: DB-25
 
-- [ ] **DB-33** Seed Date & Travel (60 soal dua opsi, min. 30 Study Case)
+- [x] **DB-33** Seed Date & Travel (60 soal dua opsi, min. 30 Study Case)
   - Rujukan: AGENTS.md 4.5, 4.16; CR-01, CR-03
   - Selesai bila: sama dengan DB-32 untuk tema kencan dan perjalanan
   - Bergantung: DB-25
 
-- [ ] **DB-34** Seed tema Doodle Date Animals (60 tema, min. 30 adegan)
+- [x] **DB-34** Seed tema Doodle Date Animals (60 tema, min. 30 adegan)
   - Rujukan: AGENTS.md 4.14, 4.16; CR-01
   - Selesai bila: tanpa opsi; Quick paling panjang 24 karakter, adegan paling panjang 90; benda konkret yang mudah digambar
   - Bergantung: DB-25
 
-- [ ] **DB-35** Seed tema Doodle Date Plants (60 tema, min. 30 adegan)
+- [x] **DB-35** Seed tema Doodle Date Plants (60 tema, min. 30 adegan)
   - Rujukan: AGENTS.md 4.14, 4.16; CR-01
   - Selesai bila: sama dengan DB-34
   - Bergantung: DB-25
 
-- [ ] **DB-36** Seed tema Doodle Date Objects (60 tema, min. 30 adegan)
+- [x] **DB-36** Seed tema Doodle Date Objects (60 tema, min. 30 adegan)
   - Rujukan: AGENTS.md 4.14, 4.16; CR-01
   - Selesai bila: sama dengan DB-34
   - Bergantung: DB-25
@@ -620,6 +620,11 @@ Membangun skema Supabase lengkap beserta RLS, penjagaan bank soal, dan seed, lal
   - Rujukan: AGENTS.md 12, 15 tahap 15
   - Selesai bila: `list_migrations` kedua proyek identik; advisor `kuvka-prod` bersih
   - Bergantung: DB-37, DB-19
+
+- [x] **DB-41** Filter `list_playable_question_ids` dan `get_room_state` berdasarkan mode (`p_mode`)
+  - Rujukan: AGENTS.md 4.10, 7.10; PRD 8.4
+  - Selesai bila: soal mode `KEYED` tidak pernah terpilih untuk `KNOW_YOUR_PARTNER`, `HEART_TO_HEART`, `THIS_OR_THAT`, `DOODLE_DATE`, atau `ARCADE_RUSH` saat `category_id` null; Edge Function `game-engine` meneruskan `p_mode` dan ter-deploy
+  - Bergantung: DB-22
 
 ### Autentikasi dan sesi (AUTH)
 

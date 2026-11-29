@@ -20,15 +20,6 @@ export interface PlayerSlotProps {
   readonly testID?: string;
 }
 
-const REMOVE_BTN_STYLE = {
-  position: 'absolute' as const,
-  top: 8,
-  right: 8,
-  width: 28,
-  height: 28,
-  borderRadius: 9999,
-};
-
 const AVATAR_BG_CLASSES: Record<AvatarColorKey, string> = {
   pink: 'bg-pink-200',
   pinkStrong: 'bg-pink-300',
@@ -103,10 +94,9 @@ export function PlayerSlot({
         <Pressable
           testID={`${testID}-remove`}
           onPress={onRemovePress}
-          style={REMOVE_BTN_STYLE}
           accessibilityRole="button"
           accessibilityLabel={isBot ? `Hapus bot ${displayName}` : `Keluarkan ${displayName}`}
-          className="items-center justify-center border border-pink-200 bg-pink-100"
+          className="absolute right-2 top-2 h-7 w-7 items-center justify-center rounded-full border border-pink-200 bg-pink-100"
         >
           <Icon name="close" size={14} color={TOKENS.palette['plum-600']} />
         </Pressable>

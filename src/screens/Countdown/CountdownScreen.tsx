@@ -16,8 +16,6 @@ const SEQUENCE = [...COPY.countdown.steps, COPY.countdown.go] as const;
 const RING_SIZE = 180;
 const RING_RADIUS = 74;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-const COUNTDOWN_VALUE_STYLE = { fontSize: 68, lineHeight: 74 } as const;
-const COUNTDOWN_GO_STYLE = { fontSize: 52, lineHeight: 58 } as const;
 
 // Layar hitung mundur (W4): "Get Ready!", cincin progres SVG 180 dp dengan angka 3, 2, 1, "Go!" besar dan jelas.
 export function CountdownScreen({ onComplete }: CountdownScreenProps) {
@@ -97,8 +95,7 @@ export function CountdownScreen({ onComplete }: CountdownScreenProps) {
             <Text
               variant="display"
               testID="countdown-value"
-              style={isGo ? COUNTDOWN_GO_STYLE : COUNTDOWN_VALUE_STYLE}
-              className="text-center text-plum-900"
+              className={`text-center text-plum-900 ${isGo ? 'text-[52px] leading-[58px]' : 'text-[68px] leading-[74px]'}`}
             >
               {currentLabel}
             </Text>
