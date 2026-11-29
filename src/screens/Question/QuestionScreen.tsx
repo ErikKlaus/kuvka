@@ -16,6 +16,7 @@ import { COPY } from '@copy/copy';
 import type { GameMode } from '@game/gameMode';
 import { useCountdown } from '@hooks/useCountdown';
 import { HeartToHeartView } from '@screens/Partner/HeartToHeartView';
+import { KnowYourPartnerView } from '@screens/Partner/KnowYourPartnerView';
 import { ThisOrThatView } from '@screens/ThisOrThat/ThisOrThatView';
 
 export interface QuestionChoice {
@@ -36,6 +37,9 @@ export interface QuestionScreenProps {
   readonly modeLabel?: string;
   readonly categoryLabel?: string | null;
   readonly roleLabel?: string | null;
+  readonly partnerName?: string;
+  readonly partnerQuestionText?: string;
+  readonly isDualLocked?: boolean;
   readonly heartToHeartStep?: 1 | 2;
   readonly heartToHeartSelectedId?: string | null;
   readonly roundNo: number;
@@ -57,6 +61,7 @@ export interface QuestionScreenProps {
   readonly serverOffsetMs?: number;
   readonly isTimeUp?: boolean;
   readonly onSelectChoice: (choiceId: string) => void;
+  readonly onSubmitDualAnswers?: (myChoiceId: string, partnerGuessChoiceId: string) => void;
   readonly onExpire?: () => void;
   readonly onLeaveGame?: () => void;
 }
@@ -70,6 +75,9 @@ export function QuestionScreen({
   modeLabel = 'Speed Battle',
   categoryLabel = null,
   roleLabel = null,
+  partnerName = 'Pasangan',
+  partnerQuestionText,
+  isDualLocked = false,
   heartToHeartStep,
   heartToHeartSelectedId = null,
   roundNo,
@@ -91,6 +99,7 @@ export function QuestionScreen({
   serverOffsetMs = 0,
   isTimeUp = false,
   onSelectChoice,
+  onSubmitDualAnswers,
   onExpire,
   onLeaveGame,
 }: QuestionScreenProps) {
@@ -105,6 +114,7 @@ export function QuestionScreen({
   const isSurvival = mode === 'SURVIVAL';
   const isThisOrThat = mode === 'THIS_OR_THAT' && choices.length === 2;
   const isHeartToHeart = mode === 'HEART_TO_HEART' && heartToHeartStep !== undefined;
+  const isKnowYourPartner = mode === 'KNOW_YOUR_PARTNER';
 
   const handleSelect = (choiceId: string) => {
     if (isReading || isTimeUp) return;
@@ -118,8 +128,9 @@ export function QuestionScreen({
     onSelectChoice(choiceId);
   };
 
+  const isMeLocked = selectedId !== null || Boolean(isDualLocked);
   const lockedSet = new Set(lockedPlayerIds);
-  if (selectedId && currentPlayerId) {
+  if (isMeLocked && currentPlayerId) {
     lockedSet.add(currentPlayerId);
   }
   const answeredCount = players.filter((p) => lockedSet.has(p.id)).length;
@@ -245,6 +256,35 @@ export function QuestionScreen({
                 choices={choices}
                 selectedChoiceId={heartToHeartSelectedId}
                 onSelect={handleSelect}
+              />
+            </View>
+          ) : isKnowYourPartner ? (
+            <View className="gap-4">
+              {categoryLabel ? (
+                <View
+                  testID="question-category-pill"
+                  className="self-start rounded-full bg-butter-300 px-3.5 py-1"
+                >
+                  <Text variant="caption" className="font-bold text-plum-900">
+                    {categoryLabel}
+                  </Text>
+                </View>
+              ) : null}
+              {context ? (
+                <View className="w-full rounded-story bg-pink-100 p-3">
+                  <Text variant="studyCaseContext">{context}</Text>
+                </View>
+              ) : null}
+              <KnowYourPartnerView
+                partnerName={partnerName}
+                myQuestionText={text}
+                partnerQuestionText={partnerQuestionText ?? text}
+                choices={choices}
+                isStudyCase={isStudyCase}
+                isReading={isReading}
+                isTimeUp={isTimeUp}
+                isLocked={isDualLocked}
+                onSubmitDualAnswers={onSubmitDualAnswers ?? (() => {})}
               />
             </View>
           ) : (
@@ -382,7 +422,7 @@ export function QuestionScreen({
             >
               <View className="gap-0.5">
                 <Text variant="bodyBold">
-                  {selectedId
+                  {isMeLocked
                     ? 'Locked in!'
                     : answeredCount > 0
                       ? 'Temanmu udah jawab!'

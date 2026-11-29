@@ -55,6 +55,12 @@ export interface RoundStartedPayload extends BaseEventPayload {
   readonly seed?: number;
 }
 
+// Rekap pilihan dan tebakan satu pemain pada mode pasangan.
+export interface PartnerRecapEntry {
+  readonly answer_choice_id: string | null;
+  readonly guess_choice_id: string | null;
+}
+
 // Payload round.closed: hasil ronde.
 export interface RoundClosedPayload extends BaseEventPayload {
   readonly correct_choice_id: string | null;
@@ -63,6 +69,8 @@ export interface RoundClosedPayload extends BaseEventPayload {
   readonly lives: Readonly<Record<string, number>>;
   readonly standings: readonly StandingEntry[];
   readonly next_image_path: string | null;
+  readonly partner_recap?: Readonly<Record<string, PartnerRecapEntry>>;
+  readonly perfect_sync_pairs?: readonly TeamId[];
 }
 
 // Payload game.finished: klasemen akhir dan pemenang.

@@ -152,8 +152,9 @@ describe('QuestionScreen', () => {
     expect(screen.getByText(COPY.timeUp.banner)).toBeTruthy();
   });
 
-  it('renders ThisOrThatView for THIS_OR_THAT, HeartToHeartView for HEART_TO_HEART, and role pill for KNOW_YOUR_PARTNER', async () => {
+  it('renders ThisOrThatView for THIS_OR_THAT, HeartToHeartView for HEART_TO_HEART, and KnowYourPartnerView for KNOW_YOUR_PARTNER', async () => {
     const onSelect = jest.fn();
+    const onSubmitDualAnswers = jest.fn();
     const now = Date.now();
     const { rerender } = await render(
       <QuestionScreen
@@ -206,18 +207,60 @@ describe('QuestionScreen', () => {
         mode="KNOW_YOUR_PARTNER"
         modeLabel="Know Your Partner"
         categoryLabel="Relationship"
-        roleLabel="Kamu yang nebak"
+        partnerName="Sari"
+        partnerQuestionText="Kalau lagi bad mood, Sari paling butuh apa?"
+        context="Kalian baru pulang kerja dan lagi capek banget."
+        currentPlayerId="p1"
+        players={[
+          { id: 'p1', displayName: 'Budi', isBot: false, score: 100, lives: 3 },
+          { id: 'p2', displayName: 'Sari', isBot: false, score: 100, lives: 3 },
+        ]}
         roundNo={1}
         totalRounds={10}
-        text="Kalau lagi bad mood, Sari paling butuh apa?"
+        text="Kalau lagi bad mood, kamu paling butuh apa?"
         choices={CHOICES}
         answersOpenMs={now}
         deadlineMs={now + 15000}
         durationMs={15000}
         onSelectChoice={onSelect}
+        onSubmitDualAnswers={onSubmitDualAnswers}
       />,
     );
 
-    expect(screen.getByTestId('question-role-pill')).toBeTruthy();
+    expect(screen.getByTestId('know-your-partner-view')).toBeTruthy();
+    expect(screen.getByText('Kalian baru pulang kerja dan lagi capek banget.')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('kyp-my-card-A'));
+    await fireEvent.press(screen.getByTestId('kyp-guess-card-D'));
+    await fireEvent.press(screen.getByTestId('kyp-submit-btn'));
+    expect(onSubmitDualAnswers).toHaveBeenCalledWith('c1', 'c4');
+
+    await rerender(
+      <QuestionScreen
+        mode="KNOW_YOUR_PARTNER"
+        modeLabel="Know Your Partner"
+        categoryLabel="Relationship"
+        partnerName="Sari"
+        partnerQuestionText="Kalau lagi bad mood, Sari paling butuh apa?"
+        isDualLocked
+        currentPlayerId="p1"
+        players={[
+          { id: 'p1', displayName: 'Budi', isBot: false, score: 100, lives: 3 },
+          { id: 'p2', displayName: 'Sari', isBot: false, score: 100, lives: 3 },
+        ]}
+        roundNo={1}
+        totalRounds={10}
+        text="Kalau lagi bad mood, kamu paling butuh apa?"
+        choices={CHOICES}
+        answersOpenMs={now}
+        deadlineMs={now + 15000}
+        durationMs={15000}
+        onSelectChoice={onSelect}
+        onSubmitDualAnswers={onSubmitDualAnswers}
+      />,
+    );
+
+    expect(screen.getByTestId('question-locked-count').props.children).toBe(
+      '1 dari 2 pemain udah jawab',
+    );
   });
 });

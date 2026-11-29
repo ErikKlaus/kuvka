@@ -12,6 +12,7 @@ import {
   survivalMode,
   tagTeamMode,
 } from './gameStrategy.ts';
+import type { PartnerDetail } from './gameStrategy.ts';
 
 describe('gameStrategy registry', () => {
   it('getStrategy covers every mode', () => {
@@ -113,24 +114,59 @@ describe('tagTeamMode', () => {
 });
 
 describe('matchMode and privacy', () => {
-  it('awards 100 to both on a matching guess in Know Your Partner and alternates subject', () => {
+  it('scores Know Your Partner in both directions with Perfect Sync and no answer key', () => {
     const players = [
       { id: 'p1', team: 'A' as const, score: 0, lives: 0 },
       { id: 'p2', team: 'A' as const, score: 0, lives: 0 },
     ];
-    const r1 = matchMode.scoreRound({
+    const bothRight = matchMode.scoreRound({
       mode: 'KNOW_YOUR_PARTNER',
       roundNo: 1,
       totalRounds: 10,
-      durationMs: 15000,
+      durationMs: 30000,
       correctChoiceId: null,
       players,
       answers: [
-        { playerId: 'p1', kind: 'ANSWER', choiceId: 'c2', value: null, elapsedMs: 2000 },
-        { playerId: 'p2', kind: 'GUESS', choiceId: 'c2', value: null, elapsedMs: 3000 },
+        { playerId: 'p1', kind: 'ANSWER', choiceId: 'c1', value: null, elapsedMs: 2000 },
+        { playerId: 'p2', kind: 'ANSWER', choiceId: 'c2', value: null, elapsedMs: 2500 },
+        { playerId: 'p1', kind: 'GUESS', choiceId: 'c2', value: null, elapsedMs: 5000 },
+        { playerId: 'p2', kind: 'GUESS', choiceId: 'c1', value: null, elapsedMs: 6000 },
       ],
     });
-    expect(r1.scoreDeltas).toEqual({ p1: 100, p2: 100 });
+    expect(bothRight.scoreDeltas).toEqual({ p1: 150, p2: 150 });
+    expect(bothRight.matches).toEqual({ p1: true, p2: true });
+    expect(bothRight.perfectSyncPairs).toEqual(['A']);
+
+    const oneRight = matchMode.scoreRound({
+      mode: 'KNOW_YOUR_PARTNER',
+      roundNo: 2,
+      totalRounds: 10,
+      durationMs: 30000,
+      correctChoiceId: null,
+      players,
+      answers: [
+        { playerId: 'p1', kind: 'ANSWER', choiceId: 'c1', value: null, elapsedMs: 2000 },
+        { playerId: 'p2', kind: 'ANSWER', choiceId: 'c2', value: null, elapsedMs: 2500 },
+        { playerId: 'p1', kind: 'GUESS', choiceId: 'c2', value: null, elapsedMs: 5000 },
+        { playerId: 'p2', kind: 'GUESS', choiceId: 'c3', value: null, elapsedMs: 6000 },
+      ],
+    });
+    expect(oneRight.scoreDeltas).toEqual({ p1: 100, p2: 0 });
+    expect(oneRight.matches).toEqual({ p1: true, p2: false });
+    expect(oneRight.perfectSyncPairs).toEqual([]);
+
+    const emptyOrWrong = matchMode.scoreRound({
+      mode: 'KNOW_YOUR_PARTNER',
+      roundNo: 3,
+      totalRounds: 10,
+      durationMs: 30000,
+      correctChoiceId: null,
+      players,
+      answers: [{ playerId: 'p1', kind: 'GUESS', choiceId: 'c2', value: null, elapsedMs: 5000 }],
+    });
+    expect(emptyOrWrong.scoreDeltas).toEqual({ p1: 0, p2: 0 });
+    expect(emptyOrWrong.matches).toEqual({ p1: false, p2: false });
+    expect(emptyOrWrong.perfectSyncPairs).toEqual([]);
   });
 
   it('grants perfect sync bonus when both guess right and counts guess on empty answer as wrong', () => {
@@ -187,13 +223,18 @@ describe('matchMode and privacy', () => {
     expect(compatibilityPercent(4, 5)).toBe(80);
   });
 
-  it('hides detail from the other team in 4-player Heart to Heart', () => {
-    const filtered = filterPartnerDetail('HEART_TO_HEART', 4, 'A', [
+  it('hides detail from the other team in 4-player Heart to Heart and Know Your Partner', () => {
+    const details: readonly PartnerDetail[] = [
       { team: 'A', answers: { p1: 'c1' }, guesses: { p2: 'c1' } },
       { team: 'B', answers: { p3: 'c2' }, guesses: { p4: 'c2' } },
-    ]);
-    expect(filtered).toHaveLength(1);
-    expect(filtered[0]?.team).toBe('A');
+    ];
+    const filteredH2H = filterPartnerDetail('HEART_TO_HEART', 4, 'A', details);
+    expect(filteredH2H).toHaveLength(1);
+    expect(filteredH2H[0]?.team).toBe('A');
+
+    const filteredKyp = filterPartnerDetail('KNOW_YOUR_PARTNER', 4, 'B', details);
+    expect(filteredKyp).toHaveLength(1);
+    expect(filteredKyp[0]?.team).toBe('B');
   });
 });
 

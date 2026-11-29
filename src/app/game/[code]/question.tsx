@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { ROUTE_PATHS, resolveRoutePath } from '@constants/app/routes';
 import { ModeVisuals } from '@constants/design/modeVisuals';
-import { COPY } from '@copy/copy';
 import {
   formatOptionalSubjectText,
   formatSubjectText,
@@ -14,6 +13,7 @@ import { useRoomChannel } from '@hooks/useRoomChannel';
 import { LoadingScreen } from '@screens/Loading/LoadingScreen';
 import { QuestionScreen } from '@screens/Question/QuestionScreen';
 import { closeRound } from '@services/gameEngineService';
+import type { RoomPlayerSnapshot } from '@services/roomService';
 import { getRoomState, leaveRoom } from '@services/roomService';
 import { createSubmitAnswerService } from '@services/submitAnswerService';
 import { getSupabaseClient } from '@services/supabaseClient';
@@ -28,6 +28,19 @@ const CATEGORY_LABELS: Record<string, string> = {
   'daily-vibes': 'Daily Vibes',
   'date-travel': 'Date & Travel',
 };
+
+// Mencari nama pasangan pemain aktif di room 2 atau 4 pemain.
+function findPartnerName(
+  players: readonly RoomPlayerSnapshot[],
+  me: RoomPlayerSnapshot | undefined,
+): string {
+  if (!me) return 'Pasangan';
+  if (players.length === 2) {
+    return players.find((p) => p.id !== me.id)?.displayName ?? 'Pasangan';
+  }
+  const sameTeam = players.find((p) => p.id !== me.id && p.team !== null && p.team === me.team);
+  return sameTeam?.displayName ?? players.find((p) => p.id !== me.id)?.displayName ?? 'Pasangan';
+}
 
 // Rute tipis Question: mengirim jawaban ke submit_answer dan menutup ronde via game-engine.
 export default function QuestionRoute() {
@@ -47,6 +60,7 @@ export default function QuestionRoute() {
     readonly step: 1 | 2;
     readonly guessChoiceId: string | null;
   }>({ roundNo: 0, step: 1, guessChoiceId: null });
+  const [kypLockedRound, setKypLockedRound] = useState<number>(0);
 
   const handleCloseRound = useCallback(
     (roomId: string, roundNo: number) => {
@@ -109,29 +123,22 @@ export default function QuestionRoute() {
     ? (CATEGORY_LABELS[room.settings.category] ?? room.settings.category)
     : 'Mixed';
   const roundSubject = resolveRoundSubject(room.players, round.round_no, me?.id ?? '');
+  const partnerName = findPartnerName(room.players, me);
 
   let displayText = round.text;
   let displayContext = round.context;
-  let roleLabel: string | null = null;
+  let partnerQuestionText: string | undefined;
 
   const h2hStep: 1 | 2 = h2hState.roundNo === round.round_no ? h2hState.step : 1;
   const h2hGuessSelected = h2hState.roundNo === round.round_no ? h2hState.guessChoiceId : null;
+  const isDualLocked = mode === 'KNOW_YOUR_PARTNER' && kypLockedRound === round.round_no;
 
   if (mode === 'KNOW_YOUR_PARTNER') {
-    const subjectReplacement = roundSubject
-      ? roundSubject.isCurrentPlayerSubject
-        ? 'kamu'
-        : roundSubject.subjectName
-      : 'kamu';
-    displayText = formatSubjectText(round.text, subjectReplacement);
-    displayContext = formatOptionalSubjectText(round.context, subjectReplacement);
-    if (roundSubject) {
-      roleLabel = roundSubject.isCurrentPlayerSubject
-        ? COPY.modes.knowYourPartner.subjectRole
-        : COPY.modes.knowYourPartner.guesserRole;
-    }
+    displayText = formatSubjectText(round.text, 'kamu');
+    partnerQuestionText = formatSubjectText(round.text, partnerName);
+    displayContext = formatOptionalSubjectText(round.context, 'kamu');
   } else if (mode === 'HEART_TO_HEART') {
-    const subjectReplacement = h2hStep === 1 ? 'kamu' : (roundSubject?.partnerName ?? 'pasangan');
+    const subjectReplacement = h2hStep === 1 ? 'kamu' : (roundSubject?.partnerName ?? partnerName);
     displayText = formatSubjectText(round.text, subjectReplacement);
     displayContext = formatOptionalSubjectText(round.context, subjectReplacement);
   }
@@ -144,7 +151,9 @@ export default function QuestionRoute() {
       mode={mode}
       modeLabel={ModeVisuals[mode].shortLabel}
       categoryLabel={categoryLabel}
-      roleLabel={roleLabel}
+      partnerName={partnerName}
+      partnerQuestionText={partnerQuestionText}
+      isDualLocked={isDualLocked}
       heartToHeartStep={mode === 'HEART_TO_HEART' ? h2hStep : undefined}
       heartToHeartSelectedId={mode === 'HEART_TO_HEART' ? h2hGuessSelected : null}
       roundNo={round.round_no}
@@ -162,6 +171,30 @@ export default function QuestionRoute() {
       answersOpenMs={round.answers_open_ms}
       deadlineMs={round.deadline_ms}
       durationMs={Math.max(1000, round.deadline_ms - round.answers_open_ms)}
+      onSubmitDualAnswers={(myChoiceId, guessChoiceId) => {
+        setKypLockedRound(round.round_no);
+        if (me) {
+          markPlayerLocked(round.round_no, me.id);
+          notifyPlayerLocked(round.round_no, me.id);
+        }
+        void (async () => {
+          await answerService.submitAnswer({
+            roomId: room.roomId,
+            roundNo: round.round_no,
+            choiceId: myChoiceId,
+            kind: 'ANSWER',
+          });
+          const res = await answerService.submitAnswer({
+            roomId: room.roomId,
+            roundNo: round.round_no,
+            choiceId: guessChoiceId,
+            kind: 'GUESS',
+          });
+          if (res.allAnswered) {
+            handleCloseRound(room.roomId, round.round_no);
+          }
+        })();
+      }}
       onSelectChoice={(choiceId) => {
         if (mode === 'HEART_TO_HEART') {
           if (h2hStep === 1) {
@@ -194,10 +227,6 @@ export default function QuestionRoute() {
           return;
         }
 
-        const answerKind =
-          mode === 'KNOW_YOUR_PARTNER' && roundSubject && !roundSubject.isCurrentPlayerSubject
-            ? 'GUESS'
-            : 'ANSWER';
         if (me) {
           markPlayerLocked(round.round_no, me.id);
           notifyPlayerLocked(round.round_no, me.id);
@@ -207,7 +236,7 @@ export default function QuestionRoute() {
             roomId: room.roomId,
             roundNo: round.round_no,
             choiceId,
-            kind: answerKind,
+            kind: 'ANSWER',
           })
           .then((res) => {
             if (res.allAnswered) {

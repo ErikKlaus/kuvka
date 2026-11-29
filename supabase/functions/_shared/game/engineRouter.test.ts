@@ -178,4 +178,94 @@ describe('handleEngineRequest', () => {
     );
     expect(res).toEqual({ ok: false, status: 409, code: 'STATUS_CONFLICT' });
   });
+
+  it('menggunakan durasi 2x Answer Time saat start pada mode dual-answer', async () => {
+    let capturedDurationMs = 0;
+    const { deps } = createMockDeps({
+      getRoom: async () => ({
+        id: 'room-1',
+        hostId: 'u1',
+        status: 'LOBBY',
+        roundNo: 0,
+        settings: { ...defaultSettingsFor('KNOW_YOUR_PARTNER'), answerTime: 15, rounds: 5 },
+        questionIds: [],
+        seed: 123,
+      }),
+      applyRoundStart: async (input) => {
+        capturedDurationMs = input.durationMs;
+        return {
+          answersOpenMs: 1000,
+          deadlineMs: 1000 + input.durationMs,
+          serverNowMs: 1000,
+        };
+      },
+    });
+    const res = await handleEngineRequest('u1', { action: 'start', roomId: 'room-1' }, deps);
+    expect(res).toMatchObject({ ok: true, data: { roundNo: 1 } });
+    expect(capturedDurationMs).toBe(30000);
+  });
+
+  it('menyertakan partner_recap dan perfect_sync_pairs saat close pada Know Your Partner', async () => {
+    const { deps, broadcasts } = createMockDeps({
+      getRoom: async () => ({
+        id: 'room-1',
+        hostId: 'u1',
+        status: 'QUESTION',
+        roundNo: 1,
+        settings: { ...defaultSettingsFor('KNOW_YOUR_PARTNER'), answerTime: 15, rounds: 5 },
+        questionIds: ['q1', 'q2', 'q3', 'q4', 'q5'],
+        seed: 123,
+      }),
+      getQuestion: async () => ({
+        id: 'q1',
+        style: 'QUICK',
+        context: null,
+        text: 'Kalau lagi bad mood, {subject} paling butuh apa?',
+        imagePath: null,
+        choices: [
+          { id: 'c1', text: 'Dipeluk', isCorrect: false },
+          { id: 'c2', text: 'Ditemenin ngobrol', isCorrect: false },
+          { id: 'c3', text: 'Me time', isCorrect: false },
+          { id: 'c4', text: 'Dibeliin makanan', isCorrect: false },
+        ],
+      }),
+      getAnswers: async () => [
+        { playerId: 'p1', kind: 'ANSWER', choiceId: 'c1', value: null, elapsedMs: 3000 },
+        { playerId: 'p2', kind: 'ANSWER', choiceId: 'c4', value: null, elapsedMs: 4000 },
+        { playerId: 'p1', kind: 'GUESS', choiceId: 'c4', value: null, elapsedMs: 8000 },
+        { playerId: 'p2', kind: 'GUESS', choiceId: 'c1', value: null, elapsedMs: 9000 },
+      ],
+    });
+
+    const res = await handleEngineRequest(
+      'u1',
+      { action: 'close', roomId: 'room-1', roundNo: 1 },
+      deps,
+    );
+    expect(res).toMatchObject({
+      ok: true,
+      data: {
+        nextStatus: 'REVEAL',
+        roundClosed: {
+          round_no: 1,
+          correct_choice_id: null,
+          matches: { p1: true, p2: true },
+          round_scores: { p1: 150, p2: 150 },
+          partner_recap: {
+            p1: { answer_choice_id: 'c1', guess_choice_id: 'c4' },
+            p2: { answer_choice_id: 'c4', guess_choice_id: 'c1' },
+          },
+          perfect_sync_pairs: ['A'],
+        },
+      },
+    });
+    expect(broadcasts[0]?.event).toBe('round.closed');
+    expect(broadcasts[0]?.payload).toMatchObject({
+      partner_recap: {
+        p1: { answer_choice_id: 'c1', guess_choice_id: 'c4' },
+        p2: { answer_choice_id: 'c4', guess_choice_id: 'c1' },
+      },
+      perfect_sync_pairs: ['A'],
+    });
+  });
 });

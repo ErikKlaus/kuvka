@@ -41,7 +41,13 @@ export function HeartToHeartView({
             key={choice.id}
             badge={BADGES[idx] ?? 'A'}
             label={choice.text}
-            state={selectedChoiceId === choice.id ? 'selected' : 'default'}
+            state={
+              selectedChoiceId === choice.id
+                ? 'selected'
+                : step === 2 && selectedChoiceId !== null
+                  ? 'disabled'
+                  : 'default'
+            }
             onPress={() => onSelect(choice.id)}
           />
         ))}

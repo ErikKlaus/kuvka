@@ -27,10 +27,10 @@ Daftar kerja tunggal proyek, dipecah dari `PRD.md` (apa), `AGENTS.md` (bagaimana
 | Tahap 1 dan 2: Kerangka, tooling, tema, komponen dasar | SETUP 28, UI 46, DOC 12 | 86 | 79 | 0 | 7 | 0 | 0 |
 | Tahap 3 dan 4: Basis data, RLS, seed, autentikasi, navigasi | DB 41, AUTH 29 | 70 | 64 | 0 | 1 | 0 | 5 |
 | Tahap 5 dan 6: Modul @game, room, lobi, realtime | GAME 33, ROOM 46 | 79 | 77 | 0 | 0 | 0 | 2 |
-| Tahap 7 sampai 10: Game engine, Speed Battle, bot, mode lain | ENG 33, BOT 12, MODE 33 | 78 | 76 | 0 | 0 | 0 | 2 |
+| Tahap 7 sampai 10: Game engine, Speed Battle, bot, mode lain | ENG 33, BOT 12, MODE 34 | 79 | 77 | 0 | 0 | 0 | 2 |
 | Tahap 11 sampai 13: Doodle Date, Gallery, Arcade Rush, profil | DOODLE 32, ARC 27, PROF 28 | 87 | 0 | 0 | 0 | 0 | 87 |
 | Tahap 13 sampai 15: Negative case, aksesibilitas, rilis | NEG 23, A11Y 22, REL 16 | 61 | 23 | 0 | 0 | 0 | 38 |
-| **Total** | | **461** | **319** | **0** | **8** | **0** | **134** |
+| **Total** | | **462** | **320** | **0** | **8** | **0** | **134** |
 
 Prefix: SETUP kerangka dan tooling, UI tema dan komponen, DOC dokumen dan aset, DB basis data, AUTH autentikasi dan navigasi, GAME modul `@game`, ROOM lobi dan realtime, ENG game engine dan Speed Battle, BOT bot, MODE mode lain, DOODLE Doodle Date dan Gallery, ARC Arcade Rush, PROF profil dan pengaturan, NEG negative case, A11Y aksesibilitas dan performa, REL rilis.
 
@@ -1609,6 +1609,11 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
   - Rujukan: AGENTS.md 19.2, 19.6, 9.6
   - Selesai bila: `roundPayload.test.ts` mencakup tiap mode; `rpcQueryBudget.test.ts` memeriksa maksimal 4 query per RPC dan snapshot maksimal 2 query pada deskripsi migrasi
   - Bergantung: ENG-08, MODE-31
+
+- [x] **MODE-34** Ubah Know Your Partner ke mekanisme 2 jawaban timbal-balik dalam 1 layar (`ANSWER` + `GUESS`), perbaiki `submit_answer` dual-answer, dan tampilkan perbandingan hasil pasangan
+  - Rujukan: AGENTS.md 4.4, 4.13, 10.5; PRD 8.4; Kuvka Mobile UI UX v2
+  - Selesai bila: `MODE_RULES.KNOW_YOUR_PARTNER.subjectRule` adalah `BOTH`; `submit_answer` baru mengembalikan `all_answered = true` setelah semua pemain mengirim `ANSWER` dan `GUESS`; `KnowYourPartnerView` (Tailwind CSS) menampilkan 2 bagian dalam 1 layar; `PartnerRoundResultView` menampilkan perbandingan dua arah ("Pilihan kamu" vs "Tebakan pasangan" dan sebaliknya) tanpa kotak kunci sistem; soal `PARTNER` simetris; `game-engine` ter-deploy dan seluruh unit test/lint/typecheck lulus
+  - Bergantung: MODE-09, DB-41
 
 ### Keputusan terbuka (ENG)
 

@@ -64,7 +64,7 @@ export const MODE_RULES: Readonly<Record<GameMode, ModeRule>> = {
     botsAllowed: false,
     format: 'PAIR',
     hasAnswerKey: false,
-    subjectRule: 'ALTERNATE',
+    subjectRule: 'BOTH',
     categories: ['relationship', 'partners-family'],
     hasScore: true,
     usesSpeedBonus: false,

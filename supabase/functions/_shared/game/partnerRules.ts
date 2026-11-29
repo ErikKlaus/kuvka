@@ -19,8 +19,18 @@ export const ANSWER_KINDS = ['ANSWER', 'GUESS', 'SCORE'] as const;
 // Tipe union jenis jawaban.
 export type AnswerKind = (typeof ANSWER_KINDS)[number];
 
-// Prefiks channel pasangan tempat rincian jawaban Heart to Heart dikirim.
-export const PRIVATE_DETAIL_MODES: readonly GameMode[] = ['HEART_TO_HEART'];
+// Mode pasangan yang rincian jawabannya privat pada room 4 pemain.
+export const PRIVATE_DETAIL_MODES: readonly GameMode[] = ['KNOW_YOUR_PARTNER', 'HEART_TO_HEART'];
+
+// Memeriksa apakah mode memakai alur dua langkah: jawab sendiri lalu tebak pasangan.
+export function isDualAnswerMode(mode: GameMode): boolean {
+  return mode === 'KNOW_YOUR_PARTNER' || mode === 'HEART_TO_HEART';
+}
+
+// Menghitung durasi total ronde dalam detik; mode dua langkah mendapat dua kali Answer Time.
+export function roundDurationSeconds(mode: GameMode, answerTime: number): number {
+  return isDualAnswerMode(mode) ? answerTime * HEART_TO_HEART_TIMER_FACTOR : answerTime;
+}
 
 // Total timer Heart to Heart dalam detik dari Answer Time per langkah.
 export function heartToHeartSeconds(answerSeconds: number): number {

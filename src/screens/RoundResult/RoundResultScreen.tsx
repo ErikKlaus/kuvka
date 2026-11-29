@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { Button } from '@components/Button/Button';
@@ -20,6 +21,8 @@ export interface RoundResultScreenProps {
   readonly isCorrect: boolean;
   readonly pointsGained: number;
   readonly correctAnswerText: string;
+  readonly headerTitle?: string;
+  readonly partnerResultNode?: ReactNode;
   readonly standings: readonly StandingRow[];
   readonly comparison?: {
     readonly leftValue: string;
@@ -38,10 +41,15 @@ export function RoundResultScreen({
   isCorrect,
   pointsGained,
   correctAnswerText,
+  headerTitle,
+  partnerResultNode = null,
   standings,
   comparison = null,
   onNext,
 }: RoundResultScreenProps) {
+  const hasCorrectAnswer = correctAnswerText.trim().length > 0;
+  const resolvedHeader = headerTitle ?? (isCorrect ? COPY.results.correct : COPY.results.wrong);
+
   return (
     <ScreenContainer variant="default" testID="round-result-screen">
       <ScrollView
@@ -68,7 +76,7 @@ export function RoundResultScreen({
               <Kuvi pose={isCorrect ? 'happy' : 'softShock'} size={84} />
             </View>
             <Text variant="display" className="text-center">
-              {isCorrect ? COPY.results.correct : COPY.results.wrong}
+              {resolvedHeader}
             </Text>
             <View className="rounded-full border border-pink-200 bg-cream px-4 py-1.5">
               <Text variant="title" testID="round-points-gained">
@@ -78,17 +86,24 @@ export function RoundResultScreen({
           </View>
         </View>
 
-        <View className="flex-row items-center gap-3 rounded-card border-2 border-success bg-mint-correct p-4">
-          <View className="h-10 w-10 items-center justify-center rounded-full bg-cream">
-            <Icon name="check" size={20} color={TOKENS.palette['plum-900']} />
+        {hasCorrectAnswer ? (
+          <View
+            testID="correct-answer-card"
+            className="flex-row items-center gap-3 rounded-card border-2 border-success bg-mint-correct p-4"
+          >
+            <View className="h-10 w-10 items-center justify-center rounded-full bg-cream">
+              <Icon name="check" size={20} color={TOKENS.palette['plum-900']} />
+            </View>
+            <View className="flex-1 gap-0.5">
+              <Text variant="caption" tone="secondary">
+                {COPY.results.correctAnswer}
+              </Text>
+              <Text variant="bodyBold">{correctAnswerText}</Text>
+            </View>
           </View>
-          <View className="flex-1 gap-0.5">
-            <Text variant="caption" tone="secondary">
-              {COPY.results.correctAnswer}
-            </Text>
-            <Text variant="bodyBold">{correctAnswerText}</Text>
-          </View>
-        </View>
+        ) : null}
+
+        {partnerResultNode}
 
         {comparison ? (
           <ComparisonCard

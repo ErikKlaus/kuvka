@@ -4,12 +4,14 @@ import type { GameErrorCode } from './errorCodes.ts';
 import type { GameMode, TeamId } from './gameMode.ts';
 import { determineWinner, getStrategy } from './gameStrategy.ts';
 import type { PlayerState, SubmittedAnswer } from './gameStrategy.ts';
+import { roundDurationSeconds } from './partnerRules.ts';
 import { buildRoundStartedPayload, pickQuestionIds } from './questionEngine.ts';
 import type { QuestionKind } from './questionStyle.ts';
 import { STUDY_CASE_READ_MS } from './questionStyle.ts';
 import { REALTIME_EVENTS, roomChannel } from './realtimeEvents.ts';
 import type {
   GameFinishedPayload,
+  PartnerRecapEntry,
   RoundClosedPayload,
   RoundStartedPayload,
 } from './realtimeEvents.ts';
@@ -87,6 +89,34 @@ export type EngineResponse =
   | { readonly ok: true; readonly data?: unknown }
   | { readonly ok: false; readonly status: number; readonly code: GameErrorCode };
 
+const PARTNER_RECAP_MODES: readonly GameMode[] = [
+  'KNOW_YOUR_PARTNER',
+  'HEART_TO_HEART',
+  'THIS_OR_THAT',
+];
+
+// Membangun rekap pilihan dan tebakan tiap pemain untuk mode pasangan. O(n)
+function buildPartnerRecap(
+  players: readonly EnginePlayerRow[],
+  answers: readonly SubmittedAnswer[],
+): Readonly<Record<string, PartnerRecapEntry>> {
+  const recap: Record<string, { answer_choice_id: string | null; guess_choice_id: string | null }> =
+    {};
+  for (const player of players) {
+    recap[player.id] = { answer_choice_id: null, guess_choice_id: null };
+  }
+  for (const answer of answers) {
+    const entry = recap[answer.playerId] ?? { answer_choice_id: null, guess_choice_id: null };
+    if (answer.kind === 'ANSWER') {
+      entry.answer_choice_id = answer.choiceId;
+    } else if (answer.kind === 'GUESS') {
+      entry.guess_choice_id = answer.choiceId;
+    }
+    recap[answer.playerId] = entry;
+  }
+  return recap;
+}
+
 // Membangun payload round.started dan menyiarkannya ke channel room.
 async function startSingleRound(
   deps: EngineDeps,
@@ -109,7 +139,7 @@ async function startSingleRound(
   }
 
   const readMs = question.style === 'STUDY_CASE' ? STUDY_CASE_READ_MS : 0;
-  const durationMs = room.settings.answerTime * 1000;
+  const durationMs = roundDurationSeconds(room.settings.mode, room.settings.answerTime) * 1000;
   const started = await deps.applyRoundStart({
     roomId: room.id,
     expectedStatus,
@@ -232,7 +262,7 @@ export async function handleEngineRequest(
     const question = questionId ? await deps.getQuestion(questionId) : null;
     const correctChoiceId = question?.choices.find((c) => c.isCorrect)?.id ?? null;
     const humanAnswers = await deps.getAnswers(room.id, roundNo);
-    const durationMs = room.settings.answerTime * 1000;
+    const durationMs = roundDurationSeconds(room.settings.mode, room.settings.answerTime) * 1000;
 
     const botAnswers: SubmittedAnswer[] = [];
     if (question) {
@@ -301,6 +331,7 @@ export async function handleEngineRequest(
     const nextQuestionId = room.questionIds[roundNo];
     const nextQuestion = nextQuestionId ? await deps.getQuestion(nextQuestionId) : null;
 
+    const isPartnerRecapMode = PARTNER_RECAP_MODES.includes(room.settings.mode);
     const closedPayload: RoundClosedPayload = {
       round_no: roundNo,
       correct_choice_id: correctChoiceId,
@@ -309,6 +340,12 @@ export async function handleEngineRequest(
       lives: result.nextLives,
       standings,
       next_image_path: nextQuestion?.imagePath ?? null,
+      ...(isPartnerRecapMode
+        ? {
+            partner_recap: buildPartnerRecap(players, humanAnswers),
+            perfect_sync_pairs: result.perfectSyncPairs,
+          }
+        : {}),
     };
     await deps.broadcast(roomChannel(room.id), REALTIME_EVENTS.roundClosed, closedPayload);
 

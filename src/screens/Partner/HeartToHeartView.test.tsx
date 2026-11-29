@@ -31,5 +31,18 @@ describe('HeartToHeartView', () => {
       />,
     );
     expect(getByText('Tebak Jawaban Pasangan')).toBeTruthy();
+
+    onSelect.mockClear();
+    await rerender(
+      <HeartToHeartView
+        step={2}
+        questionText="Kalau lagi bad mood, Sari paling butuh apa?"
+        choices={choices}
+        selectedChoiceId="c1"
+        onSelect={onSelect}
+      />,
+    );
+    await fireEvent.press(getByText('Ngobrol'));
+    expect(onSelect).not.toHaveBeenCalled();
   });
 });

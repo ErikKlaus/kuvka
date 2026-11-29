@@ -1,6 +1,7 @@
 import {
   formatOptionalSubjectText,
   formatSubjectText,
+  resolvePartnerForPlayer,
   resolveRoundSubject,
 } from './partnerText.ts';
 
@@ -14,6 +15,21 @@ describe('partnerText', () => {
       'Kalau Sari lagi bad mood, Sari paling butuh apa?',
     );
     expect(formatSubjectText('Date ideal versi kamu?', 'Sari')).toBe('Date ideal versi kamu?');
+  });
+
+  it('mengkapitalisasi Kamu di awal kalimat dan setelah tanda baca akhir kalimat', () => {
+    expect(formatSubjectText('{subject} paling suka liburan ke mana?', 'kamu')).toBe(
+      'Kamu paling suka liburan ke mana?',
+    );
+    expect(
+      formatSubjectText(
+        'Lagi capek. {subject} mau ngapain? Serius nih! {subject} yakin? {subject} pilih apa?',
+        'kamu',
+      ),
+    ).toBe('Lagi capek. Kamu mau ngapain? Serius nih! Kamu yakin? Kamu pilih apa?');
+    expect(formatSubjectText('{subject} lagi kangen, biasanya {subject} ngapain?', 'kamu')).toBe(
+      'Kamu lagi kangen, biasanya kamu ngapain?',
+    );
   });
 
   it('menangani teks konteks opsional dengan aman', () => {
@@ -91,5 +107,41 @@ describe('partnerText', () => {
       { id: 'p3', displayName: 'Dina', team: null },
     ] as const;
     expect(resolveRoundSubject(threePlayers, 1, 'p1')).toBeNull();
+    expect(resolvePartnerForPlayer(threePlayers, 'p1')).toBeNull();
+  });
+
+  it('menemukan pasangan pemain pada room 2 pemain dan 4 pemain bertim', () => {
+    const twoPlayers = [
+      { id: 'p1', displayName: 'Sari', team: null },
+      { id: 'p2', displayName: 'Budi', team: null },
+    ] as const;
+    expect(resolvePartnerForPlayer(twoPlayers, 'p1')).toEqual({
+      partnerId: 'p2',
+      partnerName: 'Budi',
+      team: 'A',
+    });
+    expect(resolvePartnerForPlayer(twoPlayers, 'p2')).toEqual({
+      partnerId: 'p1',
+      partnerName: 'Sari',
+      team: 'A',
+    });
+    expect(resolvePartnerForPlayer(twoPlayers, 'unknown')).toBeNull();
+
+    const fourPlayers = [
+      { id: 'a1', displayName: 'Sari', team: 'A' },
+      { id: 'a2', displayName: 'Budi', team: 'A' },
+      { id: 'b1', displayName: 'Dina', team: 'B' },
+      { id: 'b2', displayName: 'Raka', team: 'B' },
+    ] as const;
+    expect(resolvePartnerForPlayer(fourPlayers, 'a1')).toEqual({
+      partnerId: 'a2',
+      partnerName: 'Budi',
+      team: 'A',
+    });
+    expect(resolvePartnerForPlayer(fourPlayers, 'b2')).toEqual({
+      partnerId: 'b1',
+      partnerName: 'Dina',
+      team: 'B',
+    });
   });
 });

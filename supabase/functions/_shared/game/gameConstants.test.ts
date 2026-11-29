@@ -1,5 +1,6 @@
 import { GAME_MODES } from './gameMode.ts';
 import { MODE_RULES, canUseBots, isPlayerCountAllowed } from './modeRules.ts';
+import { isDetailPrivate, isDualAnswerMode, roundDurationSeconds } from './partnerRules.ts';
 import { speedScore, compatibilityPercent } from './scoring.ts';
 import { hashSeed, mulberry32, comboMultiplier } from './arcade.ts';
 import { ROOM_CODE_ALPHABET, canTransition } from './roomStatus.ts';
@@ -52,5 +53,17 @@ describe('game constants', () => {
     expect(clampPageLimit(0)).toBe(1);
     expect(clampPageLimit(Number.NaN)).toBe(HISTORY_PAGE_SIZE);
     expect(clampPageLimit(12.9)).toBe(12);
+
+    expect(MODE_RULES.KNOW_YOUR_PARTNER.subjectRule).toBe('BOTH');
+    expect(isDualAnswerMode('KNOW_YOUR_PARTNER')).toBe(true);
+    expect(isDualAnswerMode('HEART_TO_HEART')).toBe(true);
+    expect(isDualAnswerMode('SPEED_BATTLE')).toBe(false);
+    expect(isDualAnswerMode('THIS_OR_THAT')).toBe(false);
+    expect(roundDurationSeconds('KNOW_YOUR_PARTNER', 15)).toBe(30);
+    expect(roundDurationSeconds('HEART_TO_HEART', 15)).toBe(30);
+    expect(roundDurationSeconds('SPEED_BATTLE', 10)).toBe(10);
+    expect(roundDurationSeconds('THIS_OR_THAT', 10)).toBe(10);
+    expect(isDetailPrivate('KNOW_YOUR_PARTNER', 4)).toBe(true);
+    expect(isDetailPrivate('KNOW_YOUR_PARTNER', 2)).toBe(false);
   });
 });

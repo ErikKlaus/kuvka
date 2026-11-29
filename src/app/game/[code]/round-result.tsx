@@ -2,14 +2,49 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect } from 'react';
 
 import { resolveRoutePath } from '@constants/app/routes';
+import type { GameMode } from '@game/gameMode';
 import { REALTIME_EVENTS } from '@game/realtimeEvents';
 import { useRoomChannel } from '@hooks/useRoomChannel';
+import { PartnerRoundResultView } from '@screens/Partner/PartnerRoundResultView';
+import type { PartnerResultMode } from '@screens/Partner/PartnerRoundResultView';
 import { RoundResultScreen } from '@screens/RoundResult/RoundResultScreen';
 import { advanceRound } from '@services/gameEngineService';
 import { getRoomState } from '@services/roomService';
+import type { RoomPlayerSnapshot } from '@services/roomService';
 import { getSupabaseClient } from '@services/supabaseClient';
 import { useRoomStore } from '@stores/useRoomStore';
 import { useSessionStore } from '@stores/useSessionStore';
+
+const UNANSWERED_LABEL = 'Belum dijawab';
+
+// Memeriksa apakah mode aktif termasuk mode perbandingan pasangan.
+function isPartnerResultMode(mode: GameMode | undefined): mode is PartnerResultMode {
+  return mode === 'KNOW_YOUR_PARTNER' || mode === 'HEART_TO_HEART' || mode === 'THIS_OR_THAT';
+}
+
+// Menemukan pasangan pemain saat ini: pemain lain pada room 2 orang, atau rekan satu tim pada room 4 orang.
+function findPartner(
+  players: readonly RoomPlayerSnapshot[],
+  me: RoomPlayerSnapshot | undefined,
+): RoomPlayerSnapshot | undefined {
+  if (!me) return undefined;
+  if (players.length === 2) {
+    return players.find((p) => p.id !== me.id);
+  }
+  if (me.team) {
+    return players.find((p) => p.id !== me.id && p.team === me.team);
+  }
+  return players.find((p) => p.id !== me.id);
+}
+
+// Mengubah choice ID menjadi label teks dari pilihan ronde aktif dengan fallback Belum dijawab.
+function resolveChoiceLabel(
+  choices: readonly { readonly id: string; readonly text: string }[] | undefined,
+  choiceId: string | null | undefined,
+): string {
+  if (!choiceId || !choices) return UNANSWERED_LABEL;
+  return choices.find((c) => c.id === choiceId)?.text ?? UNANSWERED_LABEL;
+}
 
 // Rute tipis RoundResult: menampilkan hasil ronde dan lanjut ke ronde berikutnya via game-engine.
 export default function RoundResultRoute() {
@@ -42,11 +77,110 @@ export default function RoundResultRoute() {
     }
   }, [room, finalResult, activeRound, code, router]);
 
-  const me = room?.players.find((p) => p.userId === userId);
+  const players = room?.players ?? [];
+  const me = players.find((p) => p.userId === userId);
+  const partner = findPartner(players, me);
+  const mode = room?.settings.mode;
+  const partnerMode = isPartnerResultMode(mode) ? mode : null;
   const myDelta = me ? (lastResult?.round_scores[me.id] ?? 0) : 0;
   const correctChoice = activeRound?.choices.find((c) => c.id === lastResult?.correct_choice_id);
 
-  const standings = (room?.players ?? [])
+  const myRecap = me ? lastResult?.partner_recap?.[me.id] : undefined;
+  const partnerRecap = partner ? lastResult?.partner_recap?.[partner.id] : undefined;
+
+  const myAnswerId = myRecap?.answer_choice_id ?? null;
+  const myGuessId = myRecap?.guess_choice_id ?? null;
+  const partnerAnswerId = partnerRecap?.answer_choice_id ?? null;
+  const partnerGuessId = partnerRecap?.guess_choice_id ?? null;
+
+  const myAnswerLabel = resolveChoiceLabel(activeRound?.choices, myAnswerId);
+  const myGuessLabel = resolveChoiceLabel(activeRound?.choices, myGuessId);
+  const partnerAnswerLabel = resolveChoiceLabel(activeRound?.choices, partnerAnswerId);
+  const partnerGuessLabel = resolveChoiceLabel(activeRound?.choices, partnerGuessId);
+
+  const thisOrThatMatched =
+    Boolean(me && lastResult?.matches[me.id]) ||
+    Boolean(myAnswerId !== null && partnerAnswerId !== null && myAnswerId === partnerAnswerId);
+
+  const partnerGuessMatched =
+    myAnswerId !== null && partnerGuessId !== null
+      ? myAnswerId === partnerGuessId
+      : partner && lastResult?.matches[partner.id] !== undefined
+        ? Boolean(lastResult.matches[partner.id])
+        : Boolean(me && lastResult?.matches[me.id]);
+
+  const myGuessMatched =
+    partnerAnswerId !== null && myGuessId !== null
+      ? partnerAnswerId === myGuessId
+      : Boolean(me && lastResult?.matches[me.id]);
+
+  const syncPairs = lastResult?.perfect_sync_pairs ?? [];
+  const hasServerPerfectSync = Boolean(
+    me &&
+    ((me.team !== null && syncPairs.includes(me.team)) ||
+      (players.length === 2 && syncPairs.length > 0)),
+  );
+
+  const isDualMatched =
+    myAnswerId !== null &&
+    partnerGuessId !== null &&
+    partnerAnswerId !== null &&
+    myGuessId !== null &&
+    partnerGuessMatched &&
+    myGuessMatched;
+
+  const isPerfectSync =
+    partnerMode !== null &&
+    partnerMode !== 'THIS_OR_THAT' &&
+    (hasServerPerfectSync || isDualMatched);
+
+  const anyPartnerMatch =
+    partnerMode === 'THIS_OR_THAT' ? thisOrThatMatched : partnerGuessMatched || myGuessMatched;
+
+  const partnerHeaderTitle = partnerMode
+    ? isPerfectSync
+      ? 'Perfect Sync!'
+      : anyPartnerMatch
+        ? "It's a Match!"
+        : 'Belum match'
+    : undefined;
+
+  const isStudyCase =
+    Boolean(activeRound?.context) ||
+    (activeRound?.choices.some((c) => c.text.length > 24) ?? false);
+
+  const partnerResultNode =
+    partnerMode && me && partner ? (
+      partnerMode === 'THIS_OR_THAT' ? (
+        <PartnerRoundResultView
+          mode="THIS_OR_THAT"
+          matched={thisOrThatMatched}
+          myAnswer={myAnswerLabel}
+          partnerName={partner.displayName}
+          partnerAnswer={partnerAnswerLabel}
+          partnerGuess={partnerAnswerLabel}
+          isStudyCase={isStudyCase}
+          hideHeadline
+        />
+      ) : (
+        <PartnerRoundResultView
+          mode={partnerMode}
+          matched={anyPartnerMatch}
+          perfectSync={isPerfectSync}
+          myAnswer={myAnswerLabel}
+          partnerName={partner.displayName}
+          partnerGuess={partnerGuessLabel}
+          partnerAnswer={partnerAnswerLabel}
+          myGuess={myGuessLabel}
+          partnerGuessMatched={partnerGuessMatched}
+          myGuessMatched={myGuessMatched}
+          isStudyCase={isStudyCase}
+          hideHeadline
+        />
+      )
+    ) : null;
+
+  const standings = players
     .map((p) => {
       const authoritative = lastResult?.standings.find((s) => s.player_id === p.id)?.score;
       return {
@@ -60,9 +194,11 @@ export default function RoundResultRoute() {
 
   return (
     <RoundResultScreen
-      isCorrect={myDelta > 0}
+      isCorrect={partnerMode ? isPerfectSync || anyPartnerMatch : myDelta > 0}
       pointsGained={myDelta}
-      correctAnswerText={correctChoice?.text ?? ''}
+      correctAnswerText={partnerMode ? '' : (correctChoice?.text ?? '')}
+      headerTitle={partnerHeaderTitle}
+      partnerResultNode={partnerResultNode}
       standings={standings}
       onNext={() => {
         if (!room || !lastResult) return;

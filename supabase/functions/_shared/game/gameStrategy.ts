@@ -183,7 +183,7 @@ export const tagTeamMode: GameStrategy = {
   isFinished: ({ roundNo, totalRounds }) => roundNo >= totalRounds,
 };
 
-// Strategi gabungan untuk Know Your Partner (ALTERNATE), Heart to Heart (BOTH), dan This or That (NONE).
+// Strategi gabungan untuk Know Your Partner (BOTH), Heart to Heart (BOTH), dan This or That (NONE).
 export const matchMode: GameStrategy = {
   pickResponders: ({ players }) => players.map((p) => p.id),
   scoreRound: (ctx) => {
