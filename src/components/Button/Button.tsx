@@ -13,6 +13,7 @@ export interface ButtonProps {
   readonly onPress: () => void;
   readonly variant?: ButtonVariant;
   readonly sound?: SoundEffectName;
+  readonly compact?: boolean;
   readonly loading?: boolean;
   readonly disabled?: boolean;
   readonly accessibilityLabel?: string;
@@ -39,6 +40,7 @@ export function Button({
   onPress,
   variant = 'primary',
   sound,
+  compact = false,
   loading = false,
   disabled = false,
   accessibilityLabel,
@@ -71,9 +73,21 @@ export function Button({
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel ?? label}
         accessibilityState={{ disabled: isBlocked, busy: loading }}
-        className={`h-[56px] w-full flex-row items-center justify-center rounded-full px-6 ${SURFACE_CLASSES[variant]} ${isPressed && !isBlocked ? 'translate-y-[5px]' : ''}`.trim()}
+        className={`h-[56px] w-full flex-row items-center justify-center rounded-full ${compact ? 'px-3' : 'px-4'} ${SURFACE_CLASSES[variant]} ${isPressed && !isBlocked ? 'translate-y-[5px]' : ''}`.trim()}
       >
-        {loading ? <LoadingDots /> : <Text variant="button">{label}</Text>}
+        {loading ? (
+          <LoadingDots />
+        ) : (
+          <Text
+            variant="button"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.85}
+            className={`text-center ${compact ? 'text-[17px] leading-[20px]' : ''}`.trim()}
+          >
+            {label}
+          </Text>
+        )}
       </Pressable>
     </View>
   );

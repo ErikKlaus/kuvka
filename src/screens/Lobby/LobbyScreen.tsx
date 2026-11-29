@@ -135,11 +135,12 @@ export function LobbyScreen({
           <Text variant="display" testID="lobby-room-code" className="text-[40px] leading-[44px]">
             {room.code}
           </Text>
-          <View className="w-full flex-row gap-3">
+          <View className="w-full flex-row gap-2.5">
             <View className="flex-1">
               <Button
                 label={COPY.lobby.buttons.copyCode}
                 variant="secondary"
+                compact
                 onPress={() => onCopyCode?.(room.code)}
                 testID="lobby-copy-btn"
               />
@@ -148,6 +149,7 @@ export function LobbyScreen({
               <Button
                 label={COPY.lobby.buttons.invite}
                 variant="secondary"
+                compact
                 onPress={() => void handleShareInvite()}
                 testID="lobby-invite-btn"
               />

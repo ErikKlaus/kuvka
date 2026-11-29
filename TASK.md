@@ -2345,7 +2345,7 @@ Menutup seluruh keadaan gagal, memenuhi aksesibilitas dan anggaran performa, lal
   - Rujukan: AGENTS.md 17, 2 (aturan 6 sampai 8)
   - Selesai bila: semua kotak tahap 13 sampai 15 dicentang; laporan memuat asumsi, risiko, dan bagian belum teruji; lewat `/stop-slop`
   - Bergantung: REL-15
-- [x] **REL-17** Tambahkan PWA lintas OS (Android, Linux, iOS, Windows, macOS), SEO lengkap (`robots.txt`, `sitemap.xml`, `llms.txt`, meta/OG/JSON-LD), dan logo tab browser (`favicon.svg`)
+- [x] **REL-17** Tambahkan PWA lintas OS (Android, Linux, iOS, Windows, macOS), SEO lengkap (`robots.txt`, `sitemap.xml`, `llms.txt`, meta/OG/JSON-LD), dan logo tab browser (`favicon.svg` & `favicon.ico`)
   - Rujukan: AGENTS.md 10.6; Kuvka Mobile UI UX v2
-  - Selesai bila: `public/manifest.json`, `public/sw.js`, `public/robots.txt`, `public/sitemap.xml`, `public/llms.txt`, `public/favicon.svg`, `public/icons/*`, `public/og-image.png`, `src/app/+html.tsx`, dan `registerServiceWorker.ts` tersedia serta teruji lewat `registerServiceWorker.test.ts`
+  - Selesai bila: `public/index.html`, `public/manifest.json`, `public/sw.js`, `public/robots.txt`, `public/sitemap.xml`, `public/llms.txt`, `public/favicon.svg`, `public/icons/*`, `public/og-image.png`, `src/app/+html.tsx`, dan `registerServiceWorker.ts` tersedia; `npx expo export --platform web` menghasilkan `dist/` bersih dengan `favicon.ico` + SEO/PWA dan `registerServiceWorker.test.ts` lulus
   - Bergantung: SETUP-16, SETUP-25

@@ -23,7 +23,7 @@ const config: ExpoConfig = {
   web: {
     bundler: 'metro',
     output: 'single',
-    favicon: './public/favicon.svg',
+    favicon: './public/icons/icon-192.png',
     name: 'Kuvka — Kuis Pasangan & Teman',
     shortName: APP_NAME,
     themeColor: '#FF7FAE',
