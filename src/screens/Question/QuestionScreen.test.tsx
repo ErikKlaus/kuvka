@@ -264,14 +264,15 @@ describe('QuestionScreen', () => {
     );
   });
 
-  it('hides TimerBar and shows calm untimed badge for KNOW_YOUR_PARTNER and HEART_TO_HEART', async () => {
+  it('hides TimerBar and suppresses untimed, Study Case, and Mixed labels in-game for KNOW_YOUR_PARTNER and HEART_TO_HEART', async () => {
     const onExpire = jest.fn();
     const now = Date.now();
     const { rerender } = await render(
       <QuestionScreen
         mode="KNOW_YOUR_PARTNER"
         modeLabel="Know Your Partner"
-        categoryLabel="Relationship"
+        categoryLabel="Mixed"
+        isStudyCase
         partnerName="Sari"
         partnerQuestionText="Kalau lagi bad mood, Sari paling butuh apa?"
         roundNo={1}
@@ -289,15 +290,18 @@ describe('QuestionScreen', () => {
 
     expect(screen.queryByTestId('timer-bar')).toBeNull();
     expect(screen.queryByTestId('read-time-banner')).toBeNull();
-    expect(screen.getByTestId('question-untimed-badge')).toBeTruthy();
-    expect(screen.getByText('Tanpa timer · Jawab santai')).toBeTruthy();
+    expect(screen.queryByTestId('question-untimed-badge')).toBeNull();
+    expect(screen.queryByTestId('question-category-pill')).toBeNull();
+    expect(screen.queryByText('Tanpa timer · Jawab santai')).toBeNull();
+    expect(screen.queryByText(COPY.studyCase.chip)).toBeNull();
+    expect(screen.queryByText('Mixed')).toBeNull();
     expect(onExpire).not.toHaveBeenCalled();
 
     await rerender(
       <QuestionScreen
         mode="HEART_TO_HEART"
         modeLabel="Heart to Heart"
-        categoryLabel="Relationship"
+        categoryLabel="Mixed"
         heartToHeartStep={1}
         heartToHeartSelectedId={null}
         isStudyCase
@@ -315,7 +319,10 @@ describe('QuestionScreen', () => {
 
     expect(screen.queryByTestId('timer-bar')).toBeNull();
     expect(screen.queryByTestId('read-time-banner')).toBeNull();
-    expect(screen.getByTestId('question-untimed-badge')).toBeTruthy();
+    expect(screen.queryByTestId('question-untimed-badge')).toBeNull();
+    expect(screen.queryByTestId('question-category-pill')).toBeNull();
+    expect(screen.queryByText(COPY.studyCase.chip)).toBeNull();
+    expect(screen.queryByText('Mixed')).toBeNull();
     expect(onExpire).not.toHaveBeenCalled();
   });
 });

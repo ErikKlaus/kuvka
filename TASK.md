@@ -1626,7 +1626,7 @@ Membangun Edge Function `game-engine`, RPC `apply_*` dengan compare-and-set, Spe
 
 - [x] **MODE-35** Hilangkan timer sepenuhnya pada mode tebakan pasangan (`KNOW_YOUR_PARTNER` & `HEART_TO_HEART`) di DB, engine, dan UI
   - Rujukan: AGENTS.md 4.4, 4.13; Kuvka Mobile UI UX v2
-  - Selesai bila: `isUntimedMode` mengembalikan `true` untuk `KNOW_YOUR_PARTNER` dan `HEART_TO_HEART`; `apply_round_start` menyetel `deadline_at = null` bila `p_duration_ms <= 0`; `QuestionScreen` menyembunyikan `TimerBar`/`ReadTimeBanner` dan menampilkan lencana santai; `RoomSettingsSheet` menyembunyikan pengatur waktu jawab; `game-engine` ter-deploy dan unit test lulus
+  - Selesai bila: `isUntimedMode` mengembalikan `true` untuk `KNOW_YOUR_PARTNER` dan `HEART_TO_HEART`; `apply_round_start` menyetel `deadline_at = null` bila `p_duration_ms <= 0`; `QuestionScreen` menyembunyikan `TimerBar`/`ReadTimeBanner` serta label `"Tanpa timer · Jawab santai"`, `"Study Case"`, dan `"Mixed"` di dalam game; `RoomSettingsSheet` menyembunyikan pengatur waktu jawab; `game-engine` ter-deploy dan unit test lulus
   - Bergantung: MODE-34
 
 ### Keputusan terbuka (ENG)

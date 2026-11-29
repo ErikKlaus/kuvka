@@ -121,7 +121,7 @@ export default function QuestionRoute() {
   const mode = room.settings.mode;
   const categoryLabel = room.settings.category
     ? (CATEGORY_LABELS[room.settings.category] ?? room.settings.category)
-    : 'Mixed';
+    : '';
   const roundSubject = resolveRoundSubject(room.players, round.round_no, me?.id ?? '');
   const partnerName = findPartnerName(room.players, me);
 

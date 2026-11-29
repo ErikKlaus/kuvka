@@ -146,6 +146,7 @@ export function QuestionScreen({
   const sortedSurvivors = [...players].sort((a, b) => b.lives - a.lives || b.score - a.score);
   const firstChoice = choices[0];
   const secondChoice = choices[1];
+  const visibleCategory = categoryLabel && categoryLabel !== 'Mixed' ? categoryLabel : null;
 
   return (
     <ScreenContainer variant="default" testID="question-screen">
@@ -184,22 +185,7 @@ export function QuestionScreen({
           )}
         </View>
 
-        {isStudyCase ? (
-          <View className="self-start">
-            <Chip label={COPY.studyCase.chip} tone="studyCase" />
-          </View>
-        ) : null}
-
-        {isUntimed ? (
-          <View
-            testID="question-untimed-badge"
-            className="self-start rounded-full border border-mint-300 bg-mint-300/60 px-3 py-1"
-          >
-            <Text variant="caption" className="font-bold text-plum-900">
-              Tanpa timer · Jawab santai
-            </Text>
-          </View>
-        ) : effectiveTimeUp ? (
+        {isUntimed ? null : effectiveTimeUp ? (
           <Banner message={COPY.timeUp.banner} tone="butter" testID="times-up-banner" />
         ) : isStudyCase ? (
           <ReadTimeBanner
@@ -225,13 +211,13 @@ export function QuestionScreen({
         >
           {isThisOrThat && firstChoice && secondChoice ? (
             <View className="gap-4">
-              {categoryLabel ? (
+              {visibleCategory ? (
                 <View
                   testID="question-category-pill"
                   className="self-center rounded-full bg-butter-300 px-3.5 py-1"
                 >
                   <Text variant="caption" className="font-bold text-plum-900">
-                    {categoryLabel}
+                    {visibleCategory}
                   </Text>
                 </View>
               ) : null}
@@ -253,13 +239,13 @@ export function QuestionScreen({
             </View>
           ) : isHeartToHeart && heartToHeartStep ? (
             <View className="gap-4">
-              {categoryLabel ? (
+              {visibleCategory ? (
                 <View
                   testID="question-category-pill"
                   className="self-start rounded-full bg-butter-300 px-3.5 py-1"
                 >
                   <Text variant="caption" className="font-bold text-plum-900">
-                    {categoryLabel}
+                    {visibleCategory}
                   </Text>
                 </View>
               ) : null}
@@ -278,13 +264,13 @@ export function QuestionScreen({
             </View>
           ) : isKnowYourPartner ? (
             <View className="gap-4">
-              {categoryLabel ? (
+              {visibleCategory ? (
                 <View
                   testID="question-category-pill"
                   className="self-start rounded-full bg-butter-300 px-3.5 py-1"
                 >
                   <Text variant="caption" className="font-bold text-plum-900">
-                    {categoryLabel}
+                    {visibleCategory}
                   </Text>
                 </View>
               ) : null}
@@ -309,7 +295,7 @@ export function QuestionScreen({
             <>
               <View className="items-center gap-3 rounded-card border border-pink-200 bg-cream px-5 py-6">
                 <View className="flex-row flex-wrap items-center justify-center gap-2">
-                  {categoryLabel ? (
+                  {visibleCategory ? (
                     <View
                       testID="question-category-pill"
                       className={`rounded-full px-3.5 py-1 ${
@@ -317,7 +303,7 @@ export function QuestionScreen({
                       }`}
                     >
                       <Text variant="caption" className="font-bold text-plum-900">
-                        {categoryLabel}
+                        {visibleCategory}
                       </Text>
                     </View>
                   ) : null}
