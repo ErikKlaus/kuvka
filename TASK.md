@@ -24,13 +24,13 @@ Daftar kerja tunggal proyek, dipecah dari `PRD.md` (apa), `AGENTS.md` (bagaimana
 
 | Tahap | Prefix | Butir | Selesai | Berjalan | Terblokir | Batal | Sisa |
 |---|---|---|---|---|---|---|---|
-| Tahap 1 dan 2: Kerangka, tooling, tema, komponen dasar | SETUP 28, UI 47, DOC 12 | 87 | 80 | 0 | 7 | 0 | 0 |
+| Tahap 1 dan 2: Kerangka, tooling, tema, komponen dasar | SETUP 28, UI 47, DOC 13 | 88 | 81 | 0 | 7 | 0 | 0 |
 | Tahap 3 dan 4: Basis data, RLS, seed, autentikasi, navigasi | DB 41, AUTH 29 | 70 | 64 | 0 | 1 | 0 | 5 |
 | Tahap 5 dan 6: Modul @game, room, lobi, realtime | GAME 33, ROOM 47 | 80 | 78 | 0 | 0 | 0 | 2 |
 | Tahap 7 sampai 10: Game engine, Speed Battle, bot, mode lain | ENG 33, BOT 12, MODE 35 | 80 | 78 | 0 | 0 | 0 | 2 |
 | Tahap 11 sampai 13: Doodle Date, Gallery, Arcade Rush, profil | DOODLE 32, ARC 27, PROF 28 | 87 | 0 | 0 | 0 | 0 | 87 |
 | Tahap 13 sampai 15: Negative case, aksesibilitas, rilis | NEG 23, A11Y 22, REL 17 | 62 | 24 | 0 | 0 | 0 | 38 |
-| **Total** | | **466** | **324** | **0** | **8** | **0** | **134** |
+| **Total** | | **467** | **325** | **0** | **8** | **0** | **134** |
 
 Prefix: SETUP kerangka dan tooling, UI tema dan komponen, DOC dokumen dan aset, DB basis data, AUTH autentikasi dan navigasi, GAME modul `@game`, ROOM lobi dan realtime, ENG game engine dan Speed Battle, BOT bot, MODE mode lain, DOODLE Doodle Date dan Gallery, ARC Arcade Rush, PROF profil dan pengaturan, NEG negative case, A11Y aksesibilitas dan performa, REL rilis.
 
@@ -408,6 +408,11 @@ Menyiapkan kerangka Expo, tooling mutu, tema, komponen dasar, maskot, dan dokume
   - Rujukan: DEP-07; W2
   - Selesai bila: tautan yang dibaca W2 terdaftar di `copy.ts` atau konfigurasi; status menunggu teks pemilik tercatat di `ASSETS.md`
   - Bergantung: DEP-07, UI-02, DOC-01
+- [x] **DOC-13** Buat dokumen matriks Unit Test, Integration Test, dan Stress Test dalam format `.xlsx`
+  - Catatan: disetujui langsung oleh pemilik produk pada 2026-12-01 (pengecualian sementara terhadap AGENTS.md bagian 11 dan skill bahasa yang tidak tersedia); status eksekusi masih `NOT_RUN` karena `node_modules` belum terpasang di workspace.
+  - Rujukan: AGENTS.md 8, 11, 19; seluruh 122 berkas uji di `src/`, `supabase/`, dan `scripts/`
+  - Selesai bila: `docs/testing-documentation.xlsx` memuat sheet `Summary`, `Unit Test` (250 kasus), `Integration Test` (30 skenario), dan `Stress Test` (16 skenario) lengkap dengan expected output PASS dan FAIL serta dropdown status
+  - Bergantung: -
 
 ---
 
